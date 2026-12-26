@@ -968,7 +968,10 @@ def _extract_finite_gt_volume(gt: dict[str, Any], bucket_name: str) -> float | N
     val = rec.get("value")
     if type(val) not in (int, float):
         return None
-    fval = float(val)
+    try:
+        fval = float(val)
+    except OverflowError:
+        return None
     return fval if math.isfinite(fval) else None
 
 
@@ -1314,15 +1317,23 @@ def verify_holdout_manifest(holdout_dir: Path | str) -> dict[str, Any]:
             f"three_source_count_mismatch:expected={len(std_entries)},actual={checked_three_source}"
         )
 
-    raw_exporters_cov = manifest.get("exporters_covered", [])
-    if not isinstance(raw_exporters_cov, list) or not all(isinstance(x, str) and x.strip() for x in raw_exporters_cov):
+    raw_exporters_cov = manifest.get("exporters_covered")
+    if (
+        not isinstance(raw_exporters_cov, list)
+        or len(raw_exporters_cov) == 0
+        or not all(isinstance(x, str) and x.strip() for x in raw_exporters_cov)
+    ):
         errors.append("invalid_exporters_covered")
         exporters_cov: list[str] = []
     else:
         exporters_cov = list(raw_exporters_cov)
 
-    raw_exporters_not = manifest.get("exporters_not_yet_covered", [])
-    if not isinstance(raw_exporters_not, list) or not all(isinstance(x, str) and x.strip() for x in raw_exporters_not):
+    raw_exporters_not = manifest.get("exporters_not_yet_covered")
+    if (
+        not isinstance(raw_exporters_not, list)
+        or len(raw_exporters_not) == 0
+        or not all(isinstance(x, str) and x.strip() for x in raw_exporters_not)
+    ):
         errors.append("invalid_exporters_not_yet_covered")
         exporters_not: list[str] = []
     else:
@@ -1466,12 +1477,20 @@ def run_holdout_evaluation(
     by_exporter_counts: dict[str, dict[str, int]] = defaultdict(
         lambda: {"tp": 0, "fp": 0, "tn": 0, "fn": 0, "not_verified": 0}
     )
+    pub_exporter_counts: dict[str, dict[str, int]] = defaultdict(
+        lambda: {"tp": 0, "fp": 0, "tn": 0, "fn": 0, "not_verified": 0}
+    )
     meta_by_cid: dict[str, tuple[dict[str, Any], Path]] = {}
-    for mp in sorted((root / "adversarial").rglob("case_meta.json")):
-        m = json.loads(mp.read_text(encoding="utf-8"))
-        meta_by_cid[m["case_id"]] = (m, mp.parent / m["candidate_step"])
+    for sub in ("adversarial", "discrimination"):
+        sub_dir = root / sub
+        if not sub_dir.is_dir():
+            continue
+        for mp in sorted(sub_dir.rglob("case_meta.json")):
+            m = json.loads(mp.read_text(encoding="utf-8"))
+            meta_by_cid[m["case_id"]] = (m, mp.parent / m["candidate_step"])
 
     step_schema_notices: list[str] = []
+    pub_step_schema_notices: list[str] = []
     category_remaps: dict[str, str] = {}
     for r in suite_res["adversarial_results"]:
         cid = r["case_id"]
@@ -1485,18 +1504,26 @@ def run_holdout_evaluation(
                 step_schema_notices.append(
                     f"{cid}: case_meta exporter label '{raw_exp}' differs from actual STEP header '{ap_label} / {raw_schema}'; grouped under observed '{ap_label}'."
                 )
+                safe_cid = _sanitize_public_label(cid)
+                safe_raw_exp = _sanitize_public_label(raw_exp)
+                safe_ap_label = _sanitize_public_label(ap_label)
+                safe_raw_schema = _sanitize_public_label(raw_schema)
+                pub_step_schema_notices.append(
+                    f"{safe_cid}: case_meta exporter label '{safe_raw_exp}' differs from actual STEP header '{safe_ap_label} / {safe_raw_schema}'; grouped under observed '{safe_ap_label}'."
+                )
             raw_cat = str(r.get("error_category", ""))
             if "ap242" in raw_cat.lower() and ap_label == "STEP AP203":
                 category_remaps[raw_cat] = raw_cat.lower().replace("ap242", "ap203")
             exp_key = f"{base_exp} [{ap_label}]"
         else:
             exp_key = "unknown"
-        bucket = by_exporter_counts[exp_key]
+        pub_exp_key = _sanitize_public_label(exp_key)
         out = r["outcome"].lower()
-        if out in bucket:
-            bucket[out] += 1
-        else:
-            bucket["not_verified"] += 1
+        for bucket in (by_exporter_counts[exp_key], pub_exporter_counts[pub_exp_key]):
+            if out in bucket:
+                bucket[out] += 1
+            else:
+                bucket["not_verified"] += 1
 
     by_exporter = {}
     for exp_name, cnt in sorted(by_exporter_counts.items()):
@@ -1504,6 +1531,13 @@ def run_holdout_evaluation(
         m["not_verified"] = cnt["not_verified"]
         m["total"] = sum(cnt.values())
         by_exporter[exp_name] = m
+
+    pub_by_exporter = {}
+    for exp_name, cnt in sorted(pub_exporter_counts.items()):
+        m = _compute_prf(cnt["tp"], cnt["fp"], cnt["tn"], cnt["fn"])
+        m["not_verified"] = cnt["not_verified"]
+        m["total"] = sum(cnt.values())
+        pub_by_exporter[exp_name] = m
 
     # Sanitized public summary (ZERO absolute paths, ZERO stderr, ZERO private STEP payloads)
     pub_baselines: dict[str, Any] = {}
@@ -1562,14 +1596,45 @@ def run_holdout_evaluation(
 
     eval_status = "baseline_error" if baseline_error_codes else "completed"
 
-    # Remap any stale protocol category labels (e.g., equivalent_revolve_ap242 -> equivalent_revolve_ap203) in public summary
-    pub_by_cat = {
-        category_remaps.get(cat, cat): metrics
-        for cat, metrics in suite_res["adversarial_summary"]["by_category"].items()
-    }
+    # Remap stale protocol category labels and sanitize/merge colliding category keys before recomputing metrics
+    pub_cat_counts: dict[str, dict[str, Any]] = defaultdict(
+        lambda: {"tp": 0, "fp": 0, "tn": 0, "fn": 0, "not_verified": 0, "total_ms": 0.0}
+    )
+    if suite_res["adversarial_results"]:
+        for r in suite_res["adversarial_results"]:
+            raw_cat = str(r.get("error_category", ""))
+            pub_cat = _sanitize_public_label(category_remaps.get(raw_cat, raw_cat))
+            c = pub_cat_counts[pub_cat]
+            out = r["outcome"].lower()
+            if out in ("tp", "fp", "tn", "fn"):
+                c[out] += 1
+            else:
+                c["not_verified"] += 1
+            c["total_ms"] += float(r.get("elapsed_ms", 0.0))
+    else:
+        for cat, metrics in suite_res["adversarial_summary"]["by_category"].items():
+            pub_cat = _sanitize_public_label(category_remaps.get(cat, cat))
+            c = pub_cat_counts[pub_cat]
+            c["tp"] += int(metrics.get("tp", 0))
+            c["fp"] += int(metrics.get("fp", 0))
+            c["tn"] += int(metrics.get("tn", 0))
+            c["fn"] += int(metrics.get("fn", 0))
+            c["not_verified"] += int(metrics.get("not_verified", 0))
+            n_m = int(metrics.get("count", 0))
+            c["total_ms"] += float(metrics.get("avg_elapsed_ms", 0.0)) * n_m
+
+    pub_by_cat: dict[str, dict[str, Any]] = {}
+    for pub_cat, cnt in sorted(pub_cat_counts.items()):
+        m = _compute_prf(cnt["tp"], cnt["fp"], cnt["tn"], cnt["fn"])
+        m["not_verified"] = cnt["not_verified"]
+        n_cat = cnt["tp"] + cnt["fp"] + cnt["tn"] + cnt["fn"] + cnt["not_verified"]
+        m["count"] = n_cat
+        m["avg_elapsed_ms"] = round(cnt["total_ms"] / max(1, n_cat), 2)
+        pub_by_cat[pub_cat] = m
+
     pub_adv_summary = {
         "overall": suite_res["adversarial_summary"]["overall"],
-        "by_category": dict(sorted(pub_by_cat.items())),
+        "by_category": pub_by_cat,
     }
 
     full_report = {
@@ -1601,10 +1666,10 @@ def run_holdout_evaluation(
             "exporters_not_yet_covered": safe_exporters_not,
             "error_count": integrity["error_count"],
         },
-        "step_schema_notices": step_schema_notices,
+        "step_schema_notices": pub_step_schema_notices,
         "standard_summary": suite_res["standard_summary"],
         "adversarial_summary": pub_adv_summary,
-        "by_exporter": {_sanitize_public_label(k): v for k, v in by_exporter.items()},
+        "by_exporter": pub_by_exporter,
         "baselines_summary": pub_baselines,
     }
     return full_report, redacted_summary

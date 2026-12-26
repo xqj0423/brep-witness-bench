@@ -270,6 +270,8 @@ def test_verify_holdout_manifest_bidirectional_and_blocks_scoring(tmp_path: Path
     manifest = {
         "protocol_version": "0.2.0",
         "split_name": "synthetic_holdout",
+        "exporters_covered": ["SOLIDWORKS 2026 (Parasolid)"],
+        "exporters_not_yet_covered": ["ACIS/ASM"],
         "counts": {
             "standard_parts_count": 1,
             "adversarial_and_paired_count": 0,
@@ -362,6 +364,8 @@ def _build_minimal_holdout(hdir: Path) -> tuple[Path, dict]:
     manifest = {
         "protocol_version": "0.2.0",
         "split_name": "synthetic_holdout",
+        "exporters_covered": ["SOLIDWORKS 2026 (Parasolid)"],
+        "exporters_not_yet_covered": ["ACIS/ASM"],
         "counts": {
             "standard_parts_count": 1,
             "adversarial_and_paired_count": 0,
@@ -678,4 +682,144 @@ def test_run_holdout_explicit_missing_cadparts_bin_fails_closed(tmp_path: Path):
     assert summ["status"] == "baseline_error"
     assert "step_witness_v1_unavailable_or_failed" in summ["baseline_error_codes"]
     assert "does_not_exist_cadparts" not in summ_out.read_text(encoding="utf-8")
+
+
+def test_verify_holdout_manifest_rejects_missing_or_empty_exporters_and_huge_int_overflow(tmp_path: Path):
+    hdir = tmp_path / "h_exp_overflow"
+    pdir, manifest = _build_minimal_holdout(hdir)
+
+    # 1. Missing exporters_covered and empty exporters_not_yet_covered must both fail
+    m_missing = {k: v for k, v in manifest.items() if k != "exporters_covered"}
+    m_missing["exporters_not_yet_covered"] = []
+    (hdir / "holdout_manifest.json").write_text(json.dumps(m_missing), encoding="utf-8")
+    res_me = verify_holdout_manifest(hdir)
+    assert res_me["ok"] is False
+    assert "invalid_exporters_covered" in res_me["errors"]
+    assert "invalid_exporters_not_yet_covered" in res_me["errors"]
+
+    # 2. Empty exporters_covered and missing exporters_not_yet_covered must both fail
+    m_empty = {k: v for k, v in manifest.items() if k != "exporters_not_yet_covered"}
+    m_empty["exporters_covered"] = []
+    (hdir / "holdout_manifest.json").write_text(json.dumps(m_empty), encoding="utf-8")
+    res_em = verify_holdout_manifest(hdir)
+    assert res_em["ok"] is False
+    assert "invalid_exporters_covered" in res_em["errors"]
+    assert "invalid_exporters_not_yet_covered" in res_em["errors"]
+
+    # 3. Huge integer (10**400) in ground_truth volume must NOT raise OverflowError
+    gt_p = pdir / "ground_truth.json"
+    gt_p.write_text(
+        json.dumps(
+            {
+                "part_id": "H01",
+                "analytical_theory": {"volume_mm3": {"value": 10**400}},
+                "solidworks_measured": {"volume_mm3": {"value": 1000.0}},
+                "ocp_independent": {"volume_mm3": {"value": 1000.0}},
+            }
+        ),
+        encoding="utf-8",
+    )
+    manifest["standard_parts"][0]["ground_truth_sha256"] = hashlib.sha256(gt_p.read_bytes()).hexdigest()
+    (hdir / "holdout_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    res_ovf = verify_holdout_manifest(hdir)
+    assert res_ovf["ok"] is False
+    assert any("std_incomplete_three_source" in e for e in res_ovf["errors"])
+
+
+def test_run_holdout_completed_e2e_redacts_notices_categories_and_merges_colliding_buckets(tmp_path: Path):
+    """End-to-end real OCP holdout run returning exit 0 (completed) with two colliding path-like exporters & categories."""
+    import shutil
+
+    repo_root = Path(__file__).resolve().parents[1]
+    bench_root = repo_root / "benchmarks"
+    b01_dir = bench_root / "holes" / "B01_single_through_hole"
+    adv01_dir = bench_root / "adversarial" / "ADV02_hole_shift_0p1mm"
+    adv02_dir = bench_root / "adversarial" / "ADV03_hole_shift_1p0mm"
+
+    hdir = tmp_path / "synthetic_e2e_holdout"
+    std_dir = hdir / "holes" / "B01_single_through_hole"
+    std_dir.mkdir(parents=True)
+    for fn in ("B01_single_through_hole.step", "specification.json", "ground_truth.json"):
+        shutil.copy2(b01_dir / fn, std_dir / fn)
+
+    path_exp_1 = "".join(["C", ":", "\\", "Users", "\\", "secret_alpha", "\\", "cad AP242"])
+    path_exp_2 = "".join(["D", ":", "\\", "Users", "\\", "secret_beta", "\\", "cad"])
+    path_cat_1 = "".join(["C", ":", "\\", "Users", "\\", "secret_cat1", "\\", "shift"])
+    path_cat_2 = "".join(["D", ":", "\\", "Users", "\\", "secret_cat2", "\\", "shift"])
+
+    adv_entries = []
+    for cid, src_dir, exp_label, cat_label in (
+        ("SYN_ADV1", adv01_dir, path_exp_1, path_cat_1),
+        ("SYN_ADV2", adv02_dir, path_exp_2, path_cat_2),
+    ):
+        src_meta = json.loads((src_dir / "case_meta.json").read_text(encoding="utf-8"))
+        dst_dir = hdir / "adversarial" / cid
+        dst_dir.mkdir(parents=True)
+        step_name = f"{cid}.step"
+        shutil.copy2(src_dir / src_meta["candidate_step"], dst_dir / step_name)
+        meta_obj = {
+            "case_id": cid,
+            "expected_is_error": True,
+            "error_category": cat_label,
+            "exporter": exp_label,
+            "candidate_step": step_name,
+            "reference_step_relpath": "holes/B01_single_through_hole/B01_single_through_hole.step",
+            "tolerance_tier": "standard",
+        }
+        meta_path = dst_dir / "case_meta.json"
+        meta_path.write_text(json.dumps(meta_obj), encoding="utf-8")
+        adv_entries.append(
+            {
+                "case_id": cid,
+                "expected_is_error": True,
+                "step_relpath": f"adversarial/{cid}/{step_name}",
+                "step_sha256": hashlib.sha256((dst_dir / step_name).read_bytes()).hexdigest(),
+                "meta_sha256": hashlib.sha256(meta_path.read_bytes()).hexdigest(),
+            }
+        )
+
+    manifest = {
+        "protocol_version": "0.2.0",
+        "split_name": "synthetic_e2e",
+        "exporters_covered": ["SOLIDWORKS 2026 (Parasolid)"],
+        "exporters_not_yet_covered": ["ACIS/ASM"],
+        "counts": {
+            "standard_parts_count": 1,
+            "adversarial_and_paired_count": 2,
+            "positive_error_count": 2,
+            "negative_equivalent_count": 0,
+        },
+        "standard_parts": [
+            {
+                "part_id": "B01_single_through_hole",
+                "step_relpath": "holes/B01_single_through_hole/B01_single_through_hole.step",
+                "step_sha256": hashlib.sha256((std_dir / "B01_single_through_hole.step").read_bytes()).hexdigest(),
+                "spec_sha256": hashlib.sha256((std_dir / "specification.json").read_bytes()).hexdigest(),
+                "ground_truth_sha256": hashlib.sha256((std_dir / "ground_truth.json").read_bytes()).hexdigest(),
+            }
+        ],
+        "adversarial_cases": adv_entries,
+    }
+    (hdir / "holdout_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+    summ_out = tmp_path / "e2e_summary.json"
+    with patch("brep_witness_bench.adapters.step_witness_adapter.resolve_cadparts_bin", return_value=None):
+        rc = cli.main(["run-holdout", "--holdout-dir", str(hdir), "--summary-output", str(summ_out)])
+
+    assert rc == 0
+    raw_text = summ_out.read_text(encoding="utf-8")
+    for token in ("secret_alpha", "secret_beta", "secret_cat1", "secret_cat2"):
+        assert token not in raw_text
+
+    summ = json.loads(raw_text)
+    assert summ["status"] == "completed"
+    assert summ["standard_summary"]["pass"] == 1
+    assert summ["adversarial_summary"]["overall"]["tp"] == 2
+    assert len(summ["step_schema_notices"]) == 1
+    assert "[redacted]" in summ["step_schema_notices"][0]
+    assert summ["adversarial_summary"]["by_category"]["[redacted]"]["tp"] == 2
+    assert summ["adversarial_summary"]["by_category"]["[redacted]"]["count"] == 2
+    assert summ["by_exporter"]["[redacted]"]["tp"] == 2
+    assert summ["by_exporter"]["[redacted]"]["total"] == 2
+
 
