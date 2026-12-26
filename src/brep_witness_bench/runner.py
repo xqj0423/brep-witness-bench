@@ -921,3 +921,232 @@ def run_benchmark_suite(
         "standard_results": standard_results,
         "adversarial_results": adversarial_results,
     }
+
+
+def verify_holdout_manifest(holdout_dir: Path | str) -> dict[str, Any]:
+    """Verify an external private holdout directory against its `holdout_manifest.json`."""
+    root = Path(holdout_dir).resolve()
+    mpath = (root / "holdout_manifest.json").resolve(strict=False)
+    errors: list[str] = []
+    checked_hashes = 0
+    checked_three_source = 0
+
+    if not root.is_dir():
+        return {
+            "ok": False,
+            "holdout_dir": root.name,
+            "checked_hashes": 0,
+            "checked_three_source_parts": 0,
+            "error_count": 1,
+            "errors": ["holdout_dir_not_found"],
+        }
+    try:
+        mpath.relative_to(root)
+    except ValueError:
+        return {
+            "ok": False,
+            "holdout_dir": root.name,
+            "checked_hashes": 0,
+            "checked_three_source_parts": 0,
+            "error_count": 1,
+            "errors": ["holdout_manifest_symlink_escapes_root"],
+        }
+    if not mpath.is_file():
+        return {
+            "ok": False,
+            "holdout_dir": root.name,
+            "checked_hashes": 0,
+            "checked_three_source_parts": 0,
+            "error_count": 1,
+            "errors": ["missing_holdout_manifest_json"],
+        }
+
+    manifest = json.loads(mpath.read_text(encoding="utf-8"))
+    std_entries = manifest.get("standard_parts", [])
+    adv_entries = manifest.get("adversarial_cases", [])
+
+    for entry in std_entries:
+        pid = entry.get("part_id", "<unknown>")
+        step_p, err = _resolve_within_root(root, entry.get("step_relpath"), allow_benchmarks_prefix=False)
+        if err or step_p is None or not step_p.is_file():
+            errors.append(f"std_missing_step:{pid}:{err or 'not_found'}")
+            continue
+        spec_p = step_p.parent / "specification.json"
+        gt_p = step_p.parent / "ground_truth.json"
+        for label, fp, hkey in (
+            ("step", step_p, "step_sha256"),
+            ("spec", spec_p, "spec_sha256"),
+            ("gt", gt_p, "ground_truth_sha256"),
+        ):
+            exp_h = entry.get(hkey)
+            if not fp.is_file() or not _is_sha256_hex(exp_h):
+                errors.append(f"std_invalid_{label}:{pid}")
+                continue
+            if _sha256_file(fp) != exp_h:
+                errors.append(f"std_hash_mismatch:{pid}:{label}")
+            else:
+                checked_hashes += 1
+        if gt_p.is_file():
+            gt = json.loads(gt_p.read_text(encoding="utf-8"))
+            v_th = gt.get("analytical_theory", {}).get("volume_mm3", {}).get("value")
+            v_sw = gt.get("solidworks_measured", {}).get("volume_mm3", {}).get("value")
+            v_ocp = gt.get("ocp_independent", {}).get("volume_mm3", {}).get("value")
+            if isinstance(v_th, (int, float)) and isinstance(v_sw, (int, float)) and isinstance(v_ocp, (int, float)):
+                v_tol = max(1.0, abs(float(v_th)) * 1e-3)
+                if abs(float(v_sw) - float(v_th)) > v_tol or abs(float(v_ocp) - float(v_th)) > v_tol:
+                    errors.append(f"std_three_source_vol_mismatch:{pid}")
+                else:
+                    checked_three_source += 1
+            else:
+                errors.append(f"std_incomplete_three_source:{pid}")
+
+    for entry in adv_entries:
+        cid = entry.get("case_id", "<unknown>")
+        step_p, err = _resolve_within_root(root, entry.get("step_relpath"), allow_benchmarks_prefix=False)
+        if err or step_p is None or not step_p.is_file():
+            errors.append(f"adv_missing_step:{cid}:{err or 'not_found'}")
+            continue
+        meta_p = step_p.parent / "case_meta.json"
+        for label, fp, hkey in (("step", step_p, "step_sha256"), ("meta", meta_p, "meta_sha256")):
+            exp_h = entry.get(hkey)
+            if not fp.is_file() or not _is_sha256_hex(exp_h):
+                errors.append(f"adv_invalid_{label}:{cid}")
+                continue
+            if _sha256_file(fp) != exp_h:
+                errors.append(f"adv_hash_mismatch:{cid}:{label}")
+            else:
+                checked_hashes += 1
+
+    return {
+        "ok": len(errors) == 0 and (len(std_entries) + len(adv_entries)) > 0,
+        "split_name": manifest.get("split_name", root.name),
+        "protocol_version": manifest.get("protocol_version"),
+        "standard_parts_count": len(std_entries),
+        "adversarial_cases_count": len(adv_entries),
+        "checked_hashes": checked_hashes,
+        "checked_three_source_parts": checked_three_source,
+        "exporters_covered": manifest.get("exporters_covered", []),
+        "exporters_not_yet_covered": manifest.get("exporters_not_yet_covered", []),
+        "error_count": len(errors),
+        "errors": errors,
+    }
+
+
+def run_holdout_evaluation(
+    holdout_dir: Path | str,
+    *,
+    cadparts_bin: str | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Run full benchmark + baseline evaluation on an external private holdout split.
+
+    Returns `(full_report, redacted_public_summary)` where `redacted_public_summary`
+    contains zero local paths and only aggregate/category/exporter metrics safe to publish.
+    """
+    from brep_witness_bench.adapters.step_witness_adapter import (
+        resolve_cadparts_bin,
+        run_step_witness_adapter,
+    )
+    from brep_witness_bench.baselines import run_naive_baselines
+
+    root = Path(holdout_dir).resolve()
+    integrity = verify_holdout_manifest(root)
+    suite_res = run_benchmark_suite(root, suite="all")
+    baselines_res = run_naive_baselines(root)
+
+    sw_bin = resolve_cadparts_bin(cadparts_bin)
+    if sw_bin is not None:
+        baselines_res["step_witness_v1"] = run_step_witness_adapter(
+            root, cadparts_bin=sw_bin, schema_version=1
+        )
+        baselines_res["step_witness_v2"] = run_step_witness_adapter(
+            root, cadparts_bin=sw_bin, schema_version=2, include_holes_only=True
+        )
+
+    # Aggregate breakdown by exporter (from case_meta.json)
+    by_exporter_counts: dict[str, dict[str, int]] = defaultdict(
+        lambda: {"tp": 0, "fp": 0, "tn": 0, "fn": 0, "not_verified": 0}
+    )
+    meta_by_cid: dict[str, dict[str, Any]] = {}
+    for mp in sorted((root / "adversarial").rglob("case_meta.json")):
+        m = json.loads(mp.read_text(encoding="utf-8"))
+        meta_by_cid[m["case_id"]] = m
+    for r in suite_res["adversarial_results"]:
+        exp_name = meta_by_cid.get(r["case_id"], {}).get("exporter", "unknown")
+        bucket = by_exporter_counts[exp_name]
+        out = r["outcome"].lower()
+        if out in bucket:
+            bucket[out] += 1
+        else:
+            bucket["not_verified"] += 1
+
+    by_exporter = {}
+    for exp_name, cnt in sorted(by_exporter_counts.items()):
+        m = _compute_prf(cnt["tp"], cnt["fp"], cnt["tn"], cnt["fn"])
+        m["not_verified"] = cnt["not_verified"]
+        m["total"] = sum(cnt.values())
+        by_exporter[exp_name] = m
+
+    full_report = {
+        "split_name": integrity.get("split_name", "private_holdout"),
+        "holdout_integrity": integrity,
+        "suite_results": suite_res,
+        "baselines": baselines_res,
+        "by_exporter": by_exporter,
+    }
+
+    # Sanitized public summary (ZERO absolute paths, ZERO private STEP payloads)
+    pub_baselines: dict[str, Any] = {}
+    for k in ("naive_volume_only", "naive_volume_plus_bbox", "brep_witness_full"):
+        b = baselines_res[k]
+        pub_baselines[k] = {
+            "baseline": b["baseline"],
+            "total_cases": b["total_cases"],
+            "elapsed_ms": b["elapsed_ms"],
+            "metrics": b["metrics"],
+            "missed_count": len(b["missed_error_cases"]),
+        }
+    for k in ("step_witness_v1", "step_witness_v2"):
+        if k in baselines_res and baselines_res[k].get("available") and "in_scope_metrics" in baselines_res[k]:
+            sw = baselines_res[k]
+            entry = {
+                "tool": sw["tool"],
+                "schema_version": sw["schema_version"],
+                "cadparts_version": sw.get("cadparts_version"),
+                "total_cases": sw["total_cases"],
+                "adapter_prefiltered_cases": sw["adapter_prefiltered_cases"],
+                "adapter_prefilter_breakdown": sw["adapter_prefilter_breakdown"],
+                "tool_executed_cases": sw["tool_executed_cases"],
+                "tool_unsupported_cases": sw["tool_unsupported_cases"],
+                "error_cases": sw["error_cases"],
+                "scored_in_scope_cases": sw["scored_in_scope_cases"],
+                "scored_coverage_ratio": sw["scored_coverage_ratio"],
+                "in_scope_metrics": sw["in_scope_metrics"],
+                "full_suite_error_detection_rate": sw["full_suite_error_detection_rate"],
+                "batch_elapsed_ms": sw["batch_elapsed_ms"],
+            }
+            if "holes_only_attribution" in sw:
+                entry["holes_only_attribution"] = sw["holes_only_attribution"]
+            pub_baselines[k] = entry
+
+    redacted_summary = {
+        "benchmark_name": "BRep Witness Benchmark",
+        "split_name": integrity.get("split_name", "private_holdout_v0.2"),
+        "holdout_policy": "Private blind holdout kept strictly outside public repository & PyPI/Release archives; only sanitized aggregate metrics are published.",
+        "environment": suite_res["environment"],
+        "holdout_integrity": {
+            "ok": integrity["ok"],
+            "protocol_version": integrity.get("protocol_version"),
+            "standard_parts_count": integrity["standard_parts_count"],
+            "adversarial_cases_count": integrity["adversarial_cases_count"],
+            "checked_hashes": integrity["checked_hashes"],
+            "checked_three_source_parts": integrity["checked_three_source_parts"],
+            "exporters_covered": integrity["exporters_covered"],
+            "exporters_not_yet_covered": integrity["exporters_not_yet_covered"],
+            "error_count": integrity["error_count"],
+        },
+        "standard_summary": suite_res["standard_summary"],
+        "adversarial_summary": suite_res["adversarial_summary"],
+        "by_exporter": by_exporter,
+        "baselines_summary": pub_baselines,
+    }
+    return full_report, redacted_summary

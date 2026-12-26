@@ -1,0 +1,19 @@
+# Changelog
+
+## 0.2.0-rc1 (local release candidate, unreleased)
+
+- **STEP Witness v2 adapter support**: Upgraded `brep_witness_bench.adapters.step_witness_adapter` and `brep-witness-bench baselines --step-witness-schema {1,2,both}` to support `cadparts-witness >=0.2.0` (`version: 2` Z-axis through, flat-bottom blind `+Z/-Z`, counterbored, and multi-stage stepped holes) plus optional no-volume (`holes_only_attribution`) breakdown.
+- **External Private Holdout CLI & Manifest Gate**: Added `verify_holdout_manifest`, `run_holdout_evaluation`, and `brep-witness-bench run-holdout` to evaluate offline private holdout splits and emit sanitized public aggregate summaries with zero local paths.
+- **Private Blind Holdout (`private_holdout_v0.2`) Evaluation**: Built and froze 50 unseen models strictly outside the public tree (30 SOLIDWORKS 2026 standard parts passing `30/30` three-source arbitration + 20 boundary/adversarial/cross-exporter pairs across SOLIDWORKS AP214/AP242, FreeCAD 26.3.0, and build123d 0.15.0) and committed the sanitized summary in `reports/holdout_v0.2_summary.json`. Exposed and documented the `HEQ01` (`+0.04 mm`) `SymDiff` scaling FP without retuning frozen `0.1.0` tolerances.
+- **Refreshed `v0.2.0` Reports & Packaging Hardening**: Re-ran `reports/benchmark_results.json`, `reports/baselines_results.json`, and `reports/benchmark_report.html` live with `brep-witness-bench 0.2.0` and `cadparts-witness 0.2.0`. Hardened `scripts/build_release_candidate.py` to read version dynamically from `pyproject.toml`, export byte-exact Git HEAD blobs (`--from-git-head`), build both wheel and sdist, and verify frozen `public_dev_v0.1` integrity read-only without mutating `benchmarks/dataset_manifest.json`.
+- **Documentation & Tests**: Fixed bilingual README precision on Volume-Only (`14/27`) vs Volume+BBox (`12/27`) miss counts, archive filenames, and CI editable vs clean-room wheel evidence separation; expanded test suite to `46/46` pytest passing.
+
+## 0.1.1 · 2026-12-26
+
+- Restored true Python 3.10 compatibility (`(str, Enum)` replacing `StrEnum`, `timezone.utc` replacing `datetime.UTC`) and expanded CI matrix to 6 jobs (Ubuntu/Windows × Python 3.10/3.11/3.12).
+- Hardened `.github/workflows/publish.yml` into isolated unprivileged `verify-artifacts` and OIDC-only `pypi-publish` jobs with all 5 GitHub Actions pinned to immutable commit SHAs.
+- Added `[project.urls]`, updated SPDX license expression to `Apache-2.0 AND CC-BY-4.0`, and clarified PyPI wheel vs dataset archive separation in bilingual READMEs.
+
+## 0.1.0 · 2026-12-26
+
+- Initial public release of BRep Witness Benchmark (`public_dev_v0.1`: 62 STEP models + 5 AI Agent tasks + 5 synthetic B-Rep regressions), independent Open CASCADE verifier (`brep-witness-bench`), and STEP Witness v1 baseline adapter.

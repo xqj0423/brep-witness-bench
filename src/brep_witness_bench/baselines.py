@@ -181,12 +181,28 @@ def main() -> int:
     )
     parser.add_argument("--benchmarks-dir", default="benchmarks", help="Path to benchmarks directory.")
     parser.add_argument("--cadparts-bin", default=None, help="Optional path to STEP Witness `cadparts` CLI.")
+    parser.add_argument(
+        "--step-witness-schema",
+        default="1",
+        choices=["1", "2", "both"],
+        help="STEP Witness schema version to run (1=legacy through-bores, 2=v0.2.0 Z-axis holes, both=run v1 and v2).",
+    )
     parser.add_argument("--output", default="reports/baselines_results.json", help="Output JSON path.")
     args = parser.parse_args()
 
     res = run_naive_baselines(args.benchmarks_dir)
     if resolve_cadparts_bin(args.cadparts_bin) is not None or args.cadparts_bin:
-        res["step_witness_adapter"] = run_step_witness_adapter(args.benchmarks_dir, cadparts_bin=args.cadparts_bin)
+        if args.step_witness_schema in ("1", "both"):
+            res["step_witness_adapter"] = run_step_witness_adapter(
+                args.benchmarks_dir, cadparts_bin=args.cadparts_bin, schema_version=1
+            )
+        if args.step_witness_schema in ("2", "both"):
+            res["step_witness_v2_adapter"] = run_step_witness_adapter(
+                args.benchmarks_dir,
+                cadparts_bin=args.cadparts_bin,
+                schema_version=2,
+                include_holes_only=True,
+            )
 
     out = Path(args.output)
     out.parent.mkdir(parents=True, exist_ok=True)

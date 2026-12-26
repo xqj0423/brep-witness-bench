@@ -13,7 +13,11 @@ from brep_witness_bench.models import ToleranceSpec, Verdict
 from brep_witness_bench.ocp_analyzer import inspect_step_file
 from brep_witness_bench.privacy import audit_directory_privacy
 from brep_witness_bench.reporter import generate_html_report
-from brep_witness_bench.runner import run_benchmark_suite, verify_dataset_integrity
+from brep_witness_bench.runner import (
+    run_benchmark_suite,
+    run_holdout_evaluation,
+    verify_dataset_integrity,
+)
 from brep_witness_bench.validator import compare_step_files, validate_step_against_spec
 
 
@@ -273,8 +277,21 @@ def cmd_baselines(args: argparse.Namespace) -> int:
 
     bdir = Path(args.benchmarks_dir) if args.benchmarks_dir else _default_benchmarks_dir()
     res = run_naive_baselines(bdir)
+    sw_keys: list[str] = []
     if args.cadparts_bin or resolve_cadparts_bin(None) is not None:
-        res["step_witness_adapter"] = run_step_witness_adapter(bdir, cadparts_bin=args.cadparts_bin)
+        if args.step_witness_schema in ("1", "both"):
+            res["step_witness_adapter"] = run_step_witness_adapter(
+                bdir, cadparts_bin=args.cadparts_bin, schema_version=1
+            )
+            sw_keys.append("step_witness_adapter")
+        if args.step_witness_schema in ("2", "both"):
+            res["step_witness_v2_adapter"] = run_step_witness_adapter(
+                bdir,
+                cadparts_bin=args.cadparts_bin,
+                schema_version=2,
+                include_holes_only=True,
+            )
+            sw_keys.append("step_witness_v2_adapter")
     out = Path(args.output)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -285,8 +302,8 @@ def cmd_baselines(args: argparse.Namespace) -> int:
             f"| P={m['precision']} R={m['recall']} F1={m['f1_score']} | {res[k]['elapsed_ms']:.1f} ms"
         )
     sw_ok = True
-    if "step_witness_adapter" in res:
-        sw = res["step_witness_adapter"]
+    for swk in sw_keys:
+        sw = res[swk]
         if sw.get("available") and "in_scope_metrics" in sw:
             m = sw["in_scope_metrics"]
             print(
@@ -297,9 +314,40 @@ def cmd_baselines(args: argparse.Namespace) -> int:
             )
         else:
             sw_ok = False
-            print(f"STEP Witness Adapter unavailable/error: {sw.get('error')}")
+            print(f"STEP Witness Adapter ({swk}) unavailable/error: {sw.get('error')}")
     full_m = res["brep_witness_full"]["metrics"]
     if res["brep_witness_full"]["total_cases"] == 0 or full_m["not_verified"] > 0 or not sw_ok:
+        return 1
+    return 0
+
+
+def cmd_run_holdout(args: argparse.Namespace) -> int:
+    full_report, summary = run_holdout_evaluation(
+        args.holdout_dir,
+        cadparts_bin=args.cadparts_bin,
+    )
+    if args.output:
+        out = Path(args.output)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(full_report, indent=2, ensure_ascii=False), encoding="utf-8")
+    if args.summary_output:
+        sout = Path(args.summary_output)
+        sout.parent.mkdir(parents=True, exist_ok=True)
+        sout.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    hi = summary["holdout_integrity"]
+    s = summary["standard_summary"]
+    a = summary["adversarial_summary"]["overall"]
+    print(
+        f"Holdout {summary['split_name']}: integrity_ok={hi['ok']} "
+        f"(hashes={hi['checked_hashes']}, three_source={hi['checked_three_source_parts']})"
+    )
+    print(f"  Standard:    {s['pass']}/{s['total']} PASS (fail={s['fail']}, nv={s['not_verified']})")
+    print(
+        f"  Adversarial: TP={a['tp']} FP={a['fp']} TN={a['tn']} FN={a['fn']} NV={a['not_verified']} "
+        f"| P={a['precision']} R={a['recall']} F1={a['f1_score']}"
+    )
+    if not hi["ok"] or s["fail"] > 0 or s["not_verified"] > 0 or a["fp"] > 0 or a["fn"] > 0 or a["not_verified"] > 0:
         return 1
     return 0
 
@@ -377,8 +425,21 @@ def build_parser() -> argparse.ArgumentParser:
     p_base = sub.add_parser("baselines", help="Run Volume-Only, Volume+BBox, optional STEP Witness, and Full BRep Witness baselines.")
     p_base.add_argument("--benchmarks-dir", default=None, help="Path to benchmarks directory.")
     p_base.add_argument("--cadparts-bin", default=None, help="Optional path to STEP Witness `cadparts` CLI.")
+    p_base.add_argument(
+        "--step-witness-schema",
+        default="1",
+        choices=["1", "2", "both"],
+        help="STEP Witness schema version (1=legacy through-bores, 2=v0.2.0 Z-axis holes, both=v1+v2).",
+    )
     p_base.add_argument("--output", default="reports/baselines_results.json", help="Output JSON report path.")
     p_base.set_defaults(func=cmd_baselines)
+
+    p_hold = sub.add_parser("run-holdout", help="Verify and evaluate an external private holdout split directory.")
+    p_hold.add_argument("--holdout-dir", required=True, help="Path to private holdout root containing holdout_manifest.json.")
+    p_hold.add_argument("--cadparts-bin", default=None, help="Optional path to STEP Witness `cadparts` CLI.")
+    p_hold.add_argument("--output", default=None, help="Optional path to write full (private) evaluation JSON.")
+    p_hold.add_argument("--summary-output", default=None, help="Optional path to write redacted public summary JSON.")
+    p_hold.set_defaults(func=cmd_run_holdout)
 
     return parser
 
