@@ -1,0 +1,163 @@
+{
+  "part_id": "D01_linear_pattern_1d",
+  "name": "1D Linear 5-Hole Rail",
+  "category": "patterns",
+  "test_purpose": "Verifies 1D linear hole array count (5) and exact pitch (25 mm).",
+  "units": "mm",
+  "coordinate_system": "Right-handed Cartesian (X right, Y up/back, Z up/front), origin at part datum",
+  "design_parameters": {
+    "length_mm": 140.0,
+    "width_mm": 40.0,
+    "thickness_mm": 10.0,
+    "holes": [
+      {
+        "x": 20.0,
+        "y": 20.0,
+        "d": 8.0
+      },
+      {
+        "x": 45.0,
+        "y": 20.0,
+        "d": 8.0
+      },
+      {
+        "x": 70.0,
+        "y": 20.0,
+        "d": 8.0
+      },
+      {
+        "x": 95.0,
+        "y": 20.0,
+        "d": 8.0
+      },
+      {
+        "x": 120.0,
+        "y": 20.0,
+        "d": 8.0
+      }
+    ]
+  },
+  "expected_solid_count": 1,
+  "expected_volume_mm3": 53486.72587712816,
+  "expected_surface_area_mm2": 15553.98223686155,
+  "expected_centroid_mm": [
+    70.0,
+    20.0,
+    5.0
+  ],
+  "expected_bbox_mm": {
+    "min_mm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "max_mm": [
+      140.0,
+      40.0,
+      10.0
+    ],
+    "size_mm": [
+      140.0,
+      40.0,
+      10.0
+    ]
+  },
+  "expected_holes": [
+    {
+      "center_mm": [
+        20.0,
+        20.0,
+        5.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_mm": 8.0,
+      "depth_mm": 10.0,
+      "hole_kind": "through"
+    },
+    {
+      "center_mm": [
+        45.0,
+        20.0,
+        5.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_mm": 8.0,
+      "depth_mm": 10.0,
+      "hole_kind": "through"
+    },
+    {
+      "center_mm": [
+        70.0,
+        20.0,
+        5.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_mm": 8.0,
+      "depth_mm": 10.0,
+      "hole_kind": "through"
+    },
+    {
+      "center_mm": [
+        95.0,
+        20.0,
+        5.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_mm": 8.0,
+      "depth_mm": 10.0,
+      "hole_kind": "through"
+    },
+    {
+      "center_mm": [
+        120.0,
+        20.0,
+        5.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_mm": 8.0,
+      "depth_mm": 10.0,
+      "hole_kind": "through"
+    }
+  ],
+  "expected_fillet_radii_mm": null,
+  "expected_chamfer_sizes_mm": null,
+  "expected_pattern_params": null,
+  "tolerances": {
+    "volume_abs_mm3": 1.0,
+    "volume_rel": 0.001,
+    "surface_area_abs_mm2": 2.0,
+    "surface_area_rel": 0.002,
+    "centroid_mm": 0.05,
+    "bbox_mm": 0.05,
+    "hole_center_mm": 0.05,
+    "hole_diameter_mm": 0.05,
+    "hole_depth_mm": 0.05,
+    "hole_axis_deg": 0.5,
+    "fillet_radius_mm": 0.05,
+    "symmetric_diff_mm3": 1.0,
+    "surface_distance_mm": 0.05
+  },
+  "provenance_notes": {
+    "expected_values_source": "analytical_theory (brep_witness_bench.math_truth) — strictly independent of SOLIDWORKS and Open CASCADE"
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "part_id": "E02_flange",
+  "name": "Hubbed Pipe Flange",
+  "category": "mechanical",
+  "test_purpose": "Classic flanged hub with concentric through bore and 6-bolt pattern (also reference for unmerged-body error).",
+  "units": "mm",
+  "coordinate_system": "Right-handed Cartesian (X right, Y up/back, Z up/front), origin at part datum",
+  "design_parameters": {
+    "flange_od_mm": 100.0,
+    "flange_thickness_mm": 14.0,
+    "hub_od_mm": 52.0,
+    "total_height_mm": 32.0,
+    "bore_id_mm": 30.0,
+    "pcd_mm": 76.0,
+    "bolt_count": 6,
+    "bolt_diameter_mm": 10.0
+  },
+  "expected_solid_count": 1,
+  "expected_volume_mm3": 118965.83060613829,
+  "expected_surface_area_mm2": 26345.395993004007,
+  "expected_centroid_mm": [
+    0.0,
+    0.0,
+    10.43002
+  ],
+  "expected_bbox_mm": {
+    "min_mm": [
+      -50.0,
+      -50.0,
+      0.0
+    ],
+    "max_mm": [
+      50.0,
+      50.0,
+      32.0
+    ],
+    "size_mm": [
+      100.0,
+      100.0,
+      32.0
+    ]
+  },
+  "expected_holes": [
+    {
+      "center_mm": [
+        0.0,
+        0.0,
+        16.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_mm": 30.0,
+      "depth_mm": 32.0,
+      "hole_kind": "through"
+    },
+    {
+      "center_mm": [
+        38.0,
+        0.0,
+        7.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_mm": 10.0,
+      "depth_mm": 14.0,
+      "hole_kind": "through"
+    },
+    {
+      "center_mm": [
+        19.0,
+        32.90897,
+        7.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_mm": 10.0,
+      "depth_mm": 14.0,
+      "hole_kind": "through"
+    },
+    {
+      "center_mm": [
+        -19.0,
+        32.90897,
+        7.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_mm": 10.0,
+      "depth_mm": 14.0,
+      "hole_kind": "through"
+    },
+    {
+      "center_mm": [
+        -38.0,
+        0.0,
+        7.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_mm": 10.0,
+      "depth_mm": 14.0,
+      "hole_kind": "through"
+    },
+    {
+      "center_mm": [
+        -19.0,
+        -32.90897,
+        7.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_mm": 10.0,
+      "depth_mm": 14.0,
+      "hole_kind": "through"
+    },
+    {
+      "center_mm": [
+        19.0,
+        -32.90897,
+        7.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_mm": 10.0,
+      "depth_mm": 14.0,
+      "hole_kind": "through"
+    }
+  ],
+  "expected_fillet_radii_mm": null,
+  "expected_chamfer_sizes_mm": null,
+  "expected_pattern_params": null,
+  "tolerances": {
+    "volume_abs_mm3": 1.0,
+    "volume_rel": 0.001,
+    "surface_area_abs_mm2": 2.0,
+    "surface_area_rel": 0.002,
+    "centroid_mm": 0.05,
+    "bbox_mm": 0.05,
+    "hole_center_mm": 0.05,
+    "hole_diameter_mm": 0.05,
+    "hole_depth_mm": 0.05,
+    "hole_axis_deg": 0.5,
+    "fillet_radius_mm": 0.05,
+    "symmetric_diff_mm3": 1.0,
+    "surface_distance_mm": 0.05
+  },
+  "provenance_notes": {
+    "expected_values_source": "analytical_theory (brep_witness_bench.math_truth) — strictly independent of SOLIDWORKS and Open CASCADE"
+  }
+}

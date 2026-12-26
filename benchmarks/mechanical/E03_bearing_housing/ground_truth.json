@@ -1,0 +1,308 @@
+{
+  "part_id": "E03_bearing_housing",
+  "name": "Pillow-Block Bearing Housing",
+  "category": "mechanical",
+  "units": "mm",
+  "coordinate_system": "Right-handed Cartesian (X right, Y up/back, Z up/front), origin at part datum",
+  "design_parameters": {
+    "base_length_mm": 110.0,
+    "width_mm": 44.0,
+    "base_thickness_mm": 14.0,
+    "tower_radius_mm": 26.0,
+    "bore_center_z_mm": 40.0,
+    "bore_diameter_mm": 30.0,
+    "mount_hole_diameter_mm": 10.0,
+    "mount_x1_mm": 14.0,
+    "mount_x2_mm": 96.0
+  },
+  "design_intent": "Verifies multi-axis orthogonal hole detection (Y-axis D32 bearing bore + Z-axis D10 base mounting holes).",
+  "tolerances": {
+    "volume_abs_mm3": 1.0,
+    "volume_rel": 0.001,
+    "surface_area_abs_mm2": 2.0,
+    "surface_area_rel": 0.002,
+    "centroid_mm": 0.05,
+    "bbox_mm": 0.05,
+    "hole_center_mm": 0.05,
+    "hole_diameter_mm": 0.05,
+    "hole_depth_mm": 0.05,
+    "hole_axis_deg": 0.5,
+    "fillet_radius_mm": 0.05,
+    "symmetric_diff_mm3": 1.0,
+    "surface_distance_mm": 0.05
+  },
+  "analytical_theory": {
+    "volume_mm3": {
+      "value": 140668.883816,
+      "unit": "mm^3",
+      "provenance": "analytical_theory",
+      "formula_or_method": "V = (L*Tb + 2*Rt*(Zc-Tb) + 0.5*pi*Rt^2 - pi*Rb^2)*W - 2*pi*Rm^2*Tb"
+    },
+    "surface_area_mm2": {
+      "value": 25712.370916,
+      "unit": "mm^2",
+      "provenance": "analytical_theory",
+      "formula_or_method": "Exact analytical pillow-block bearing housing surface area"
+    },
+    "centroid_mm": {
+      "value": [
+        55.0,
+        22.0,
+        22.787305
+      ],
+      "unit": "mm",
+      "provenance": "analytical_theory",
+      "formula_or_method": "Exact composite centroid (symmetric in X and Y)"
+    },
+    "bbox_mm": {
+      "value": {
+        "min_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "max_mm": [
+          110.0,
+          44.0,
+          66.0
+        ],
+        "size_mm": [
+          110.0,
+          44.0,
+          66.0
+        ]
+      },
+      "unit": "mm",
+      "provenance": "analytical_theory",
+      "formula_or_method": "[0,L] x [0,W] x [0,Zc+Rt]"
+    }
+  },
+  "solidworks_measured": {
+    "volume_mm3": {
+      "value": 140668.883816,
+      "unit": "mm^3",
+      "provenance": "solidworks_measured",
+      "formula_or_method": "ISldWorks::CreateMassProperty2.Volume"
+    },
+    "surface_area_mm2": {
+      "value": 25712.370916,
+      "unit": "mm^2",
+      "provenance": "solidworks_measured",
+      "formula_or_method": "ISldWorks::CreateMassProperty2.SurfaceArea"
+    },
+    "centroid_mm": {
+      "value": [
+        55.0,
+        22.0,
+        22.787305
+      ],
+      "unit": "mm",
+      "provenance": "solidworks_measured",
+      "formula_or_method": "ISldWorks::CreateMassProperty2.CenterOfMass"
+    },
+    "bbox_mm": {
+      "value": {
+        "min_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "max_mm": [
+          110.0,
+          44.0,
+          66.0
+        ],
+        "size_mm": [
+          110.0,
+          44.0,
+          66.0
+        ]
+      },
+      "unit": "mm",
+      "provenance": "solidworks_measured",
+      "formula_or_method": "IBody2::GetBodyBox"
+    },
+    "solid_count": {
+      "value": 1,
+      "unit": "count",
+      "provenance": "solidworks_measured",
+      "formula_or_method": "IPartDoc::GetBodies2(0, True)"
+    },
+    "rebuild_errors": {
+      "value": [],
+      "unit": null,
+      "provenance": "solidworks_measured",
+      "formula_or_method": "IFeature::GetErrorCode"
+    },
+    "sketches": {
+      "value": [
+        {
+          "name": "草图1",
+          "status_code": 2,
+          "status_label": "UnderDefined"
+        },
+        {
+          "name": "草图2",
+          "status_code": 3,
+          "status_label": "FullyDefined"
+        },
+        {
+          "name": "草图3",
+          "status_code": 3,
+          "status_label": "FullyDefined"
+        }
+      ],
+      "unit": null,
+      "provenance": "solidworks_measured",
+      "formula_or_method": "ISketch::GetConstrainedStatus"
+    }
+  },
+  "ocp_independent": {
+    "topology_valid": {
+      "value": true,
+      "unit": null,
+      "provenance": "ocp_independent",
+      "formula_or_method": "BRepCheck_Analyzer::IsValid"
+    },
+    "volume_mm3": {
+      "value": 140668.883816,
+      "unit": "mm^3",
+      "provenance": "ocp_independent",
+      "formula_or_method": "BRepGProp::VolumeProperties_s"
+    },
+    "surface_area_mm2": {
+      "value": 25712.370916,
+      "unit": "mm^2",
+      "provenance": "ocp_independent",
+      "formula_or_method": "BRepGProp::SurfaceProperties_s"
+    },
+    "centroid_mm": {
+      "value": [
+        55.0,
+        22.0,
+        22.787305
+      ],
+      "unit": "mm",
+      "provenance": "ocp_independent",
+      "formula_or_method": "GProp_GProps::CentreOfMass"
+    },
+    "bbox_mm": {
+      "value": {
+        "min_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "max_mm": [
+          110.0,
+          44.0,
+          66.0
+        ],
+        "size_mm": [
+          110.0,
+          44.0,
+          66.0
+        ]
+      },
+      "unit": "mm",
+      "provenance": "ocp_independent",
+      "formula_or_method": "BRepBndLib::AddOptimal_s"
+    },
+    "solid_count": {
+      "value": 1,
+      "unit": "count",
+      "provenance": "ocp_independent",
+      "formula_or_method": "TopExp_Explorer(TopAbs_SOLID)"
+    },
+    "holes": {
+      "value": [
+        {
+          "center_mm": [
+            14.0,
+            22.0,
+            7.0
+          ],
+          "axis": [
+            -0.0,
+            -0.0,
+            1.0
+          ],
+          "diameter_mm": 10.0,
+          "radius_mm": 5.0,
+          "depth_mm": 14.0,
+          "axial_min_mm": 0.0,
+          "axial_max_mm": 14.0,
+          "hole_kind": "through",
+          "angular_coverage_deg": 360.0,
+          "face_count": 2,
+          "is_stepped_member": false
+        },
+        {
+          "center_mm": [
+            55.0,
+            22.0,
+            40.0
+          ],
+          "axis": [
+            -0.0,
+            1.0,
+            -0.0
+          ],
+          "diameter_mm": 30.0,
+          "radius_mm": 15.0,
+          "depth_mm": 44.0,
+          "axial_min_mm": 0.0,
+          "axial_max_mm": 44.0,
+          "hole_kind": "through",
+          "angular_coverage_deg": 360.0,
+          "face_count": 2,
+          "is_stepped_member": false
+        },
+        {
+          "center_mm": [
+            96.0,
+            22.0,
+            7.0
+          ],
+          "axis": [
+            -0.0,
+            -0.0,
+            1.0
+          ],
+          "diameter_mm": 10.0,
+          "radius_mm": 5.0,
+          "depth_mm": 14.0,
+          "axial_min_mm": 0.0,
+          "axial_max_mm": 14.0,
+          "hole_kind": "through",
+          "angular_coverage_deg": 360.0,
+          "face_count": 2,
+          "is_stepped_member": false
+        }
+      ],
+      "unit": "mm",
+      "provenance": "ocp_independent",
+      "formula_or_method": "BRepAdaptor_Surface + BRepClass3d_SolidClassifier"
+    },
+    "fillet_arcs": {
+      "value": [
+        {
+          "radius_mm": 26.0,
+          "concavity": "convex_external",
+          "angular_coverage_deg": 180.0,
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "length_mm": 44.0
+        }
+      ],
+      "unit": "mm",
+      "provenance": "ocp_independent",
+      "formula_or_method": "Partial cylindrical face classifier"
+    }
+  },
+  "reference_only": {},
+  "not_verified_fields": []
+}

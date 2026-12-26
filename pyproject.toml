@@ -1,0 +1,71 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "brep-witness-bench"
+version = "0.1.0"
+description = "BRep Witness Benchmark — parametric CAD geometry benchmark and independent Open CASCADE verification suite for CAD kernels, STEP translators, and AI CAD Agents."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "LICENSE-DATA"]
+requires-python = ">=3.10"
+keywords = ["cad", "brep", "step", "open-cascade", "ocp", "geometry", "benchmark", "verification"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering",
+]
+dependencies = [
+    "cadquery-ocp>=7.7.0",
+    "numpy>=1.26.0",
+    "scipy>=1.11.0",
+    "pydantic>=2.6.0",
+    "jsonschema>=4.20.0",
+    "jinja2>=3.1.0",
+    "pillow>=10.0.0",
+    "matplotlib>=3.8.0",
+]
+
+[project.optional-dependencies]
+solidworks = [
+    "pywin32>=305; sys_platform == 'win32'",
+    "comtypes>=1.2.0; sys_platform == 'win32'",
+]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.4.0",
+    "trimesh>=4.0.0",
+]
+
+[project.scripts]
+brep-witness-bench = "brep_witness_bench.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/brep_witness_bench"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"builders/solidworks/build_benchmark.py" = ["E402"]
+"builders/solidworks/rebuild_stability.py" = ["E402"]
+"scripts/generate_schemas_and_tasks.py" = ["E402"]
+"src/brep_witness_bench/renderer.py" = ["E402"]

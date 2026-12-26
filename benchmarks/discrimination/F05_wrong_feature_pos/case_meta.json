@@ -1,0 +1,57 @@
+{
+  "case_id": "F05_wrong_feature_pos",
+  "name": "Same-Volume & Same-Area Y-Flipped Features",
+  "suite_group": "discrimination",
+  "error_category": "equal_volume_area_feature_shift",
+  "expected_is_error": true,
+  "description": "Exact same volume, surface area, and outer bbox; boss and hole positions swapped across Y=30.",
+  "reference_part_id": "F05_same_vol_area_diff_feature_pos",
+  "reference_step_relpath": "discrimination/F05_same_vol_area_diff_feature_pos/F05_same_vol_area_diff_feature_pos.step",
+  "candidate_step": "F05_wrong_feature_pos.step",
+  "step_ap": 214,
+  "sw_measured": {
+    "volume_mm3": 61614.601837,
+    "surface_area_mm2": 15917.079633,
+    "centroid_mm": [
+      48.707531,
+      30.561957,
+      5.350566
+    ],
+    "bbox_mm": {
+      "min_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "max_mm": [
+        100.0,
+        60.0,
+        18.0
+      ],
+      "size_mm": [
+        100.0,
+        60.0,
+        18.0
+      ]
+    },
+    "solid_count": 1,
+    "sketches": [
+      {
+        "name": "草图1",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      },
+      {
+        "name": "草图2",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      },
+      {
+        "name": "草图3",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      }
+    ],
+    "rebuild_errors": []
+  }
+}

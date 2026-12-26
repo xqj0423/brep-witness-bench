@@ -1,0 +1,57 @@
+{
+  "case_id": "ADV12_mirror_direction_wrong",
+  "name": "Wrong Mirror Plane / Inverted Symmetry",
+  "suite_group": "adversarial",
+  "error_category": "mirror_direction",
+  "expected_is_error": true,
+  "description": "Second half rotated 180 deg (Y-flipped) instead of mirrored across X=0; identical volume & surface area.",
+  "reference_part_id": "D04_asymmetric_mirror",
+  "reference_step_relpath": "patterns/D04_asymmetric_mirror/D04_asymmetric_mirror.step",
+  "candidate_step": "ADV12_mirror_direction_wrong.step",
+  "step_ap": 214,
+  "sw_measured": {
+    "volume_mm3": 74303.36318,
+    "surface_area_mm2": 18624.601656,
+    "centroid_mm": [
+      -0.0,
+      30.0,
+      6.798639
+    ],
+    "bbox_mm": {
+      "min_mm": [
+        -50.0,
+        0.0,
+        0.0
+      ],
+      "max_mm": [
+        50.0,
+        60.0,
+        22.0
+      ],
+      "size_mm": [
+        100.0,
+        60.0,
+        22.0
+      ]
+    },
+    "solid_count": 1,
+    "sketches": [
+      {
+        "name": "草图1",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      },
+      {
+        "name": "草图2",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      },
+      {
+        "name": "草图3",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      }
+    ],
+    "rebuild_errors": []
+  }
+}

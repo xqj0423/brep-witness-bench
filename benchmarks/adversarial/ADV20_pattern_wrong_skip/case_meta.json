@@ -1,0 +1,52 @@
+{
+  "case_id": "ADV20_pattern_wrong_skip",
+  "name": "Wrong Skipped Instance in 4x2 Grid",
+  "suite_group": "adversarial",
+  "error_category": "pattern_skip_error",
+  "expected_is_error": true,
+  "description": "Skips (50,18) instead of (50,42): identical volume, surface area, bbox, and hole count (6).",
+  "reference_part_id": "D05_pattern_skip_instance",
+  "reference_step_relpath": "patterns/D05_pattern_skip_instance/D05_pattern_skip_instance.step",
+  "candidate_step": "ADV20_pattern_wrong_skip.step",
+  "step_ap": 214,
+  "sw_measured": {
+    "volume_mm3": 74984.071053,
+    "surface_area_mm2": 20304.778684,
+    "centroid_mm": [
+      65.0,
+      29.839116,
+      5.0
+    ],
+    "bbox_mm": {
+      "min_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "max_mm": [
+        130.0,
+        60.0,
+        10.0
+      ],
+      "size_mm": [
+        130.0,
+        60.0,
+        10.0
+      ]
+    },
+    "solid_count": 1,
+    "sketches": [
+      {
+        "name": "草图1",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      },
+      {
+        "name": "草图2",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      }
+    ],
+    "rebuild_errors": []
+  }
+}

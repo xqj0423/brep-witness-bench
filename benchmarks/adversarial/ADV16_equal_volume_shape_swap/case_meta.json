@@ -1,0 +1,47 @@
+{
+  "case_id": "ADV16_equal_volume_shape_swap",
+  "name": "Equal-Volume Cylinder Replacing Block",
+  "suite_group": "adversarial",
+  "error_category": "equal_volume_swap",
+  "expected_is_error": true,
+  "description": "Solid cylinder with EXACT 80,000.00 mm^3 volume replacing 80x50x20 mm block.",
+  "reference_part_id": "A01_rect_block",
+  "reference_step_relpath": "primitives/A01_rect_block/A01_rect_block.step",
+  "candidate_step": "ADV16_equal_volume_shape_swap.step",
+  "step_ap": 214,
+  "sw_measured": {
+    "volume_mm3": 80000.0,
+    "surface_area_mm2": 12483.992973,
+    "centroid_mm": [
+      40.0,
+      25.0,
+      10.0
+    ],
+    "bbox_mm": {
+      "min_mm": [
+        4.31752,
+        -10.68248,
+        0.0
+      ],
+      "max_mm": [
+        75.68248,
+        60.68248,
+        20.0
+      ],
+      "size_mm": [
+        71.36496,
+        71.36496,
+        20.0
+      ]
+    },
+    "solid_count": 1,
+    "sketches": [
+      {
+        "name": "草图1",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      }
+    ],
+    "rebuild_errors": []
+  }
+}

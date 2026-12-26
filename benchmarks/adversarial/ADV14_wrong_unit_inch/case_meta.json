@@ -1,0 +1,49 @@
+{
+  "case_id": "ADV14_wrong_unit_inch",
+  "name": "Wrong Length Unit (Inch / 25.4x Scale)",
+  "suite_group": "adversarial",
+  "error_category": "wrong_unit",
+  "expected_is_error": true,
+  "description": "Model built in IPS (inches) with 80x50x20 inch dimensions (25.4x scale mismatch + inch STEP unit).",
+  "reference_part_id": "A01_rect_block",
+  "reference_step_relpath": "primitives/A01_rect_block/A01_rect_block.step",
+  "candidate_step": "ADV14_wrong_unit_inch.step",
+  "step_ap": 214,
+  "verified_step_schema": "AUTOMOTIVE_DESIGN_CC2 { 1 2 10303 214 -1 1 5 4 }",
+  "verified_step_length_unit": "inch",
+  "sw_measured": {
+    "volume_mm3": 1310965120.0,
+    "surface_area_mm2": 8516112.0,
+    "centroid_mm": [
+      1016.0,
+      635.0,
+      254.0
+    ],
+    "bbox_mm": {
+      "min_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "max_mm": [
+        2032.0,
+        1270.0,
+        508.0
+      ],
+      "size_mm": [
+        2032.0,
+        1270.0,
+        508.0
+      ]
+    },
+    "solid_count": 1,
+    "sketches": [
+      {
+        "name": "草图1",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      }
+    ],
+    "rebuild_errors": []
+  }
+}

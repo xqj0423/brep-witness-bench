@@ -1,0 +1,52 @@
+{
+  "case_id": "F01_wrong_hole_pos",
+  "name": "Equal-Volume Shifted Hole Positions",
+  "suite_group": "discrimination",
+  "error_category": "equal_volume_hole_shift",
+  "expected_is_error": true,
+  "description": "Identical volume, area, bbox, hole count & diameter; both holes shifted +10 mm in X.",
+  "reference_part_id": "F01_same_vol_hole_pos",
+  "reference_step_relpath": "discrimination/F01_same_vol_hole_pos/F01_same_vol_hole_pos.step",
+  "candidate_step": "F01_wrong_hole_pos.step",
+  "step_ap": 214,
+  "sw_measured": {
+    "volume_mm3": 57738.053289,
+    "surface_area_mm2": 15501.592895,
+    "centroid_mm": [
+      49.60824,
+      30.0,
+      5.0
+    ],
+    "bbox_mm": {
+      "min_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "max_mm": [
+        100.0,
+        60.0,
+        10.0
+      ],
+      "size_mm": [
+        100.0,
+        60.0,
+        10.0
+      ]
+    },
+    "solid_count": 1,
+    "sketches": [
+      {
+        "name": "草图1",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      },
+      {
+        "name": "草图2",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      }
+    ],
+    "rebuild_errors": []
+  }
+}

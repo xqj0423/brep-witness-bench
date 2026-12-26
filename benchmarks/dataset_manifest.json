@@ -1,0 +1,784 @@
+{
+  "benchmark_name": "BRep Witness Benchmark",
+  "package_name": "brep-witness-bench",
+  "protocol_version": "0.1.0",
+  "frozen_at_utc": "2026-12-26T05:10:10Z",
+  "native_sldprt_distributed": false,
+  "licenses": {
+    "code": "Apache-2.0",
+    "original_dataset_and_docs": "CC-BY-4.0",
+    "dutchman_2092_cc0_reused_count": 0,
+    "dutchman_2092_cc0_rule": "Zero specimens reused in v0.1.0; any future reuse remains CC0-1.0."
+  },
+  "splits": {
+    "public_dev_v0.1": {
+      "standard_parts_count": 30,
+      "adversarial_and_paired_count": 32,
+      "positive_error_count": 27,
+      "negative_equivalent_count": 5,
+      "agent_tasks_count": 5
+    },
+    "synthetic_unit_regressions": {
+      "location": "tests/test_codex_regressions.py",
+      "count": 5,
+      "cases": [
+        "1x1x1 mm closed internal cavity inside 80x50x20 mm solid",
+        "0.10 mm thin-floor blind hole",
+        "disjoint coaxial blind holes separated by thick wall",
+        "0.10 mm solid septum between opposing coaxial blind holes",
+        "obfuscated unparseable STEP length unit (single & both sides)"
+      ]
+    },
+    "private_holdout_v0.2": {
+      "status": "reserved_not_released_in_v0.1",
+      "planned_standard_parts": 30,
+      "planned_unseen_adversarial_and_cross_kernel_equiv": 20
+    }
+  },
+  "scoring_rules_frozen": {
+    "positive_class": "controlled_error_model (expected_is_error=True)",
+    "negative_class": "geometrically_equivalent_model (expected_is_error=False)",
+    "default_coordinate_mode": "strict_world_coordinates",
+    "rigid_alignment": "opt_in_only_diagnostic",
+    "unknown_or_failed_check_policy": "fail_closed_NOT_VERIFIED_nonzero_exit_never_awarded_TP_or_TN",
+    "tolerance_tiers": {
+      "standard": {
+        "hole_center_mm": 0.05,
+        "hole_diameter_mm": 0.05,
+        "surface_distance_mm": 0.05
+      },
+      "precision_B01": {
+        "hole_center_mm": 0.005,
+        "symmetric_diff_mm3": 0.5
+      }
+    }
+  },
+  "standard_parts": [
+    {
+      "part_id": "A01_rect_block",
+      "category": "primitives",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "tolerance_tier": "standard",
+      "step_relpath": "benchmarks/primitives/A01_rect_block/A01_rect_block.step",
+      "step_sha256": "3bb52bf56d69e0d4991ab1c8f6f1f52098f126afd066d431178d9aeb577bebf5",
+      "spec_sha256": "8d0dff9107d014a122752a4a57443e677c92f71047c25699d1641a7eb937acb0",
+      "ground_truth_sha256": "8b2de9ed872123a0125b2833182aa6c7125ac481f310829053a86300bd5fbce0"
+    },
+    {
+      "part_id": "A02_cylinder",
+      "category": "primitives",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "tolerance_tier": "standard",
+      "step_relpath": "benchmarks/primitives/A02_cylinder/A02_cylinder.step",
+      "step_sha256": "1e47628f334c1da68bc57eb0179d845b6aea0ef6c6f52db74e9b28cc6ba02d4f",
+      "spec_sha256": "3e5a4f6bfb475b36a4ff5e019c833765ff1245bb4ae29fc485f4d55cc5dc21f7",
+      "ground_truth_sha256": "1a86b956c8be84fb8beed69b134f53238a1cfacf70d04d509f7d4a6f90a94c35"
+    },
+    {
+      "part_id": "A03_cone_frustum",
+      "category": "primitives",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "tolerance_tier": "standard",
+      "step_relpath": "benchmarks/primitives/A03_cone_frustum/A03_cone_frustum.step",
+      "step_sha256": "d43a8fe236d95dad3747d5250df00d929cd7e06c428af4c450bb13c1c7365048",
+      "spec_sha256": "dd045a20c5636af4557859bc0a12d5bd4cd355759cd37e47316394bcf2ad2ce4",
+      "ground_truth_sha256": "0b62fbaf6c40595749e57fe03da675f1521d9e9b250bb19150cb0f656dde774c"
+    },
+    {
+      "part_id": "A04_sphere",
+      "category": "primitives",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "tolerance_tier": "standard",
+      "step_relpath": "benchmarks/primitives/A04_sphere/A04_sphere.step",
+      "step_sha256": "951b6a6d3e61bfaa9e02c526473c797ef8ffed8248a6d0c9754a71d8326c6378",
+      "spec_sha256": "c8c18973f1bdb23803aa35e09dce1cc2d9ff977c820da81371d487261928a0e8",
+      "ground_truth_sha256": "66bfda5e383d637e39babdfb35c0b1ba16f6894b09e54f42695577c2cc75b3ea"
+    },
+    {
+      "part_id": "A05_hollow_tube",
+      "category": "primitives",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "tolerance_tier": "standard",
+      "step_relpath": "benchmarks/primitives/A05_hollow_tube/A05_hollow_tube.step",
+      "step_sha256": "d0e85a742483fce76225ecfef163341a65206e4991b419e9bfdfe23f4575cc82",
+      "spec_sha256": "a475f2ef141c39510924cf9c189c2c8333faec50be142888bb1543ad563f8c2c",
+      "ground_truth_sha256": "a36273b26a3805ef4211d71d40d72e12fde385a1dc343090bbcc6a2c8a35cc63"
+    },
+    {
+      "part_id": "B01_single_through_hole",
+      "category": "holes",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "tolerance_tier": "precision",
+      "step_relpath": "benchmarks/holes/B01_single_through_hole/B01_single_through_hole.step",
+      "step_sha256": "5e93e37807130d5e0699d8f08385131e8af95949f6eb5c9652b7fa9ecf393491",
+      "spec_sha256": "a96e79cf1c564c7cc776c41c86efd00a35ae4d9c662a5adeeaa12c68ab729360",
+      "ground_truth_sha256": "2acb760456627e9cb3a9f7a803502582e04e68221099e22fa10c8d54066103e7"
+    },
+    {
+      "part_id": "B02_blind_hole",
+      "category": "holes",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "tolerance_tier": "standard",
+      "step_relpath": "benchmarks/holes/B02_blind_hole/B02_blind_hole.step",
+      "step_sha256": "48200f12b0ff31d02c62e514c5fb40613d5d30e70caff7ca9b9d9e39941bb970",
+      "spec_sha256": "31123f4df4372f004c7a2e2df152a27191f50600736a467ef5adf0381c07e019",
+      "ground_truth_sha256": "951baa082654ed7c0ca10d8133a945d657bcd93a56c0dbcd5f966f9f5ee3f192"
+    },
+    {
+      "part_id": "B03_stepped_hole",
+      "category": "holes",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "tolerance_tier": "standard",
+      "step_relpath": "benchmarks/holes/B03_stepped_hole/B03_stepped_hole.step",
+      "step_sha256": "ddf681412e185f9fda379090306ec7e21cb8e601bc9ca742cb7414502bc16577",
+      "spec_sha256": "a21760ee628660be2b0e39610813e49e2ac164f2b859e3302d627fabd752b922",
+      "ground_truth_sha256": "106e8218f1c960085ea2049191d09e06859a9dd6a1fb451e30adef10f0b5bfaa"
+    },
+    {
+      "part_id": "B04_countersunk_hole",
+      "category": "holes",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "tolerance_tier": "standard",
+      "step_relpath": "benchmarks/holes/B04_countersunk_hole/B04_countersunk_hole.step",
+      "step_sha256": "eec7e630fcefbaf455250206650b042bd123809c8315480bfbd4557aa305f15a",
+      "spec_sha256": "fde5534992ebe1fac83c6653ee2735a8039ea05c5ff9dec7a554420c99fc807c",
+      "ground_truth_sha256": "5a6d08298d3e66b5eeae16f71e2f829ae77cc2632707c1645542535e0028854d"
+    },
+    {
+      "part_id": "B05_asymmetric_multi_hole_plate",
+      "category": "holes",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "tolerance_tier": "standard",
+      "step_relpath": "benchmarks/holes/B05_asymmetric_multi_hole_plate/B05_asymmetric_multi_hole_plate.step",
+      "step_sha256": "d7f990e33dc64b58e871142fd46f6b73358520658217e043e9e01bdba23b9e85",
+      "spec_sha256": "e6786fc2648b37410a2fddb2abc652fd7937b1ff03b19c99f46cea52ab0e28a0",
+      "ground_truth_sha256": "fc4e22962194802d02b73bb5e4f82899dd23a80c7b3af65cd2809d153f0c5eda"
+    },
+    {
+      "part_id": "C01_single_edge_fillet",
+      "category": "fillets",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "tolerance_tier": "standard",
+      "step_relpath": "benchmarks/fillets/C01_single_edge_fillet/C01_single_edge_fillet.step",
+      "step_sha256": "4523a35659dd5e4cbcdd20aa5818cae77f7e136d103658422dcf4721afb405a9",
+      "spec_sha256": "11d40441b5f5c8aebe474235f8208d3c0fc6f13d149bab12863b30079c91e788",
+      "ground_truth_sha256": "158b8ed9273ea3ea6a49ea8a6aae52eb334ba0977712c48f2c6b3d823b5e54f2"
+    },
+    {
+      "part_id": "C02_multi_edge_fillet",
+      "category": "fillets",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "tolerance_tier": "standard",
+      "step_relpath": "benchmarks/fillets/C02_multi_edge_fillet/C02_multi_edge_fillet.step",
+      "step_sha256": "a35f42df7401046c4eb8453af653e5a14045e91f4342d55dff268b92cbbcba0f",
+      "spec_sha256": "1e16663bc6cc9428cc50ddec1b69d7d16f32b8ad8925eb639a040df0172a53f7",
+      "ground_truth_sha256": "db5d3611e417357683dcb925c9e08bbe287b5251062d7000dbbf8bf95b269b7a"
+    },
+    {
+      "part_id": "C03_internal_fillet",
+      "category": "fillets",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "tolerance_tier": "standard",
+      "step_relpath": "benchmarks/fillets/C03_internal_fillet/C03_internal_fillet.step",
+      "step_sha256": "65ed9b3cd04456a4a7834fe2337abe5759c9549eb87f979abe84a825d0efea44",
+      "spec_sha256": "3e7c2bc8201275a73e2b7e963ca81c591627ef5b886d34b1d8c46670c0dc8d40",
+      "ground_truth_sha256": "1bfc031d5a5d4495c7fdceb8f90e76712b6264c221e66f925930fd60665c82e7"
+    },
+    {
+      "part_id": "C04_equal_chamfer",
+      "category": "fillets",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "tolerance_tier": "standard",
+      "step_relpath": "benchmarks/fillets/C04_equal_chamfer/C04_equal_chamfer.step",
+      "step_sha256": "a8bff0143cad098263527e5109453b62aefe5433fc592f58522968dfbde12888",
+      "spec_sha256": "4cd94b7f64bf159cf36b3cce17f8c168221d2dbe7dbbb957254819b587c4fca8",
+      "ground_truth_sha256": "d20d9dcf43587ee6b530c4e6e38efa962394df42df74fc19e416e9706ab5761b"
+    },
+    {
+      "part_id": "C05_asymmetric_chamfer",
+      "category": "fillets",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "tolerance_tier": "standard",
+      "step_relpath": "benchmarks/fillets/C05_asymmetric_chamfer/C05_asymmetric_chamfer.step",
+      "step_sha256": "bb678e5783a16ece7cefe9f67152cab0829cecdbe4ac60e76669a91c6e6518df",
+      "spec_sha256": "25b4f33245051b3c79f5d1ace96713a2dc75b2dcafeb4db982a4b0763a1b7157",
+      "ground_truth_sha256": "ca4dc3ed9dc8e40a92f8d75ba047bf9287c71317203526ea05e340cb7826c906"
+    },
+    {
+      "part_id": "D01_linear_pattern_1d",
+      "category": "patterns",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "tolerance_tier": "standard",
+      "step_relpath": "benchmarks/patterns/D01_linear_pattern_1d/D01_linear_pattern_1d.step",
+      "step_sha256": "679f1ec4bf279c6c7d4c4b3d646733868f3410febaa07528217d3a5e5a9a89bb",
+      "spec_sha256": "54c3c8863181c7570cf9475296b81ca486e695b77b48a425e2ba5eabca5ea721",
+      "ground_truth_sha256": "a898d9c444f3e3f41c873e336c471f94860acf95ba949123a11cd6eda2b353da"
+    },
+    {
+      "part_id": "D02_linear_pattern_2d",
+      "category": "patterns",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "tolerance_tier": "standard",
+      "step_relpath": "benchmarks/patterns/D02_linear_pattern_2d/D02_linear_pattern_2d.step",
+      "step_sha256": "47ef3f11930fabf8702fad3481b28de45d1c94a2935f81966aa9bd90638e05a1",
+      "spec_sha256": "ba6d85a1fb10ff9fd8ed48277729d92d009cdb3ab8d0baf25b5c8125bd1c6e1b",
+      "ground_truth_sha256": "f72686517cb04f74c3da4903dfb4dab19828ce9158bbadf2a7bec5930441760f"
+    },
+    {
+      "part_id": "D03_circular_pattern",
+      "category": "patterns",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "tolerance_tier": "standard",
+      "step_relpath": "benchmarks/patterns/D03_circular_pattern/D03_circular_pattern.step",
+      "step_sha256": "1d84fc134c4f90e35fca798e4908138bacada72c75ffff64403de6f9a7c92ac7",
+      "spec_sha256": "a13b0632bba66b2dde514c656cd75f26c7d140e0558c60a167a058a2a700f0c3",
+      "ground_truth_sha256": "98d21e6b57409d3dfc02a4aaa9d99790253d85ed289942ae82dfede5eab96d6a"
+    },
+    {
+      "part_id": "D04_asymmetric_mirror",
+      "category": "patterns",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "tolerance_tier": "standard",
+      "step_relpath": "benchmarks/patterns/D04_asymmetric_mirror/D04_asymmetric_mirror.step",
+      "step_sha256": "95b9fe32f7d6c99282d32948019febe7c653c1a3ca92450cfac078961d74b2a1",
+      "spec_sha256": "d680ba903a1c2536d3974326da942b87b2fd2af732656047a533620ec25d73a5",
+      "ground_truth_sha256": "ae017c4745e5be88d1ba0add909333d0d0347b9ed9d4aa1605c22db9cf2eeec1"
+    },
+    {
+      "part_id": "D05_pattern_skip_instance",
+      "category": "patterns",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "tolerance_tier": "standard",
+      "step_relpath": "benchmarks/patterns/D05_pattern_skip_instance/D05_pattern_skip_instance.step",
+      "step_sha256": "08e53f2edbd96378609decd235a6ebfd0b4cde47efa809de782a76fea0d65190",
+      "spec_sha256": "deda6b00ee7ba5afa80213a4fcb3e52f421b34f54096aad00e2593e804ca395b",
+      "ground_truth_sha256": "186642bbf5f3d2620de7fa213a17a2862a0e9616ae407d003aca825705266e30"
+    },
+    {
+      "part_id": "E01_keyed_stepped_shaft",
+      "category": "mechanical",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "tolerance_tier": "standard",
+      "step_relpath": "benchmarks/mechanical/E01_keyed_stepped_shaft/E01_keyed_stepped_shaft.step",
+      "step_sha256": "c29c13ac93b679f413937bf709fbedc04c498101f236f3b532b43de3a6b17c1f",
+      "spec_sha256": "a40f5e736dfb93e90c1262bb17ddac946b2a1a74bf22641ea0322b6cf7def589",
+      "ground_truth_sha256": "363f6cbe1ff6a4ce03d49e472a2fee7d175c09d7d2b0cb9e4458981dfff3be1c"
+    },
+    {
+      "part_id": "E02_flange",
+      "category": "mechanical",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "tolerance_tier": "standard",
+      "step_relpath": "benchmarks/mechanical/E02_flange/E02_flange.step",
+      "step_sha256": "cd285e3bc9702fd04a29de09baa5e1e6d52ec0eae97d67edf7753673bc2e7132",
+      "spec_sha256": "45719e809ecd42f07ea57a5f5379c6840d3d58a7243b59ac65e98d1beef2b2cf",
+      "ground_truth_sha256": "0e2f6af81b04d688262b4b9afc96ba4b917ef05ad47b8f4a7a09c1276d964df4"
+    },
+    {
+      "part_id": "E03_bearing_housing",
+      "category": "mechanical",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "tolerance_tier": "standard",
+      "step_relpath": "benchmarks/mechanical/E03_bearing_housing/E03_bearing_housing.step",
+      "step_sha256": "f34d4920302cfd7eb6a596578f5d52374e7c167076def5a748ac3519d145ed5a",
+      "spec_sha256": "71536e2c6c597f025a1478f8dd1178024df9fae322c5263a5a5c59fb928494cf",
+      "ground_truth_sha256": "ce5544cb94e0a509ee6dab8e7a1d13605c76e97289400c9f409660d9c03720fb"
+    },
+    {
+      "part_id": "E04_l_bracket",
+      "category": "mechanical",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "tolerance_tier": "standard",
+      "step_relpath": "benchmarks/mechanical/E04_l_bracket/E04_l_bracket.step",
+      "step_sha256": "b329abe62c261678b55c060145d0596c5f7d2a6c806e1551ae8599332d6fb81a",
+      "spec_sha256": "a56fbf109180cefbe918a7fb509b4b58a25e190027ae9bfedbc8e34bd724801d",
+      "ground_truth_sha256": "9d7eff6ee27a4f221df65bf253127d675f20f5baffca3420a93baa705171db2f"
+    },
+    {
+      "part_id": "E05_ribbed_bracket",
+      "category": "mechanical",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "tolerance_tier": "standard",
+      "step_relpath": "benchmarks/mechanical/E05_ribbed_bracket/E05_ribbed_bracket.step",
+      "step_sha256": "4f98a9c058d856c52834f50004709e8fc91440e6068069fe7a3ab50dc71ee39e",
+      "spec_sha256": "2c4f4430ec804883ff3acf11454030fa53dba9d839048bfcaafc1a1b04c9ca51",
+      "ground_truth_sha256": "0eed66b1bda008119bc0697206e8f99911bd90708327a77c66b2cc3900fa0c92"
+    },
+    {
+      "part_id": "F01_same_vol_hole_pos",
+      "category": "discrimination",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "tolerance_tier": "standard",
+      "step_relpath": "benchmarks/discrimination/F01_same_vol_hole_pos/F01_same_vol_hole_pos.step",
+      "step_sha256": "3d3f47fac73055e26620fb6fbf49f319797f026f324a12918ffc5dba992e7753",
+      "spec_sha256": "ca033485c1a38ce590415a2a3e18dfda69b9e6733aa3daa6f56f33b91e6b994f",
+      "ground_truth_sha256": "b56317f420310eda6226d8b2e9c05caff7b464f5994455e38ed839e4ca49f60f"
+    },
+    {
+      "part_id": "F02_same_bbox_internal_struct",
+      "category": "discrimination",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "tolerance_tier": "standard",
+      "step_relpath": "benchmarks/discrimination/F02_same_bbox_internal_struct/F02_same_bbox_internal_struct.step",
+      "step_sha256": "38c45104570333d862d4979f89e9f5eaaee0006c4fdb5aba2f426b96fa4ecb9a",
+      "spec_sha256": "de74655e33d6fced70fcf48b70b1ba2c3af1879320a17df32b3631f5e815d533",
+      "ground_truth_sha256": "d53766faff446c7ba999a1a6abda5031bae46e14e121b80cace60af9cd0d34c8"
+    },
+    {
+      "part_id": "F03_same_hole_count_diff_dia",
+      "category": "discrimination",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "tolerance_tier": "standard",
+      "step_relpath": "benchmarks/discrimination/F03_same_hole_count_diff_dia/F03_same_hole_count_diff_dia.step",
+      "step_sha256": "ced607eb7f2f886e61b679c92071dfc50172b51dd0af6b8c6cb934aed2e2dc0d",
+      "spec_sha256": "408a81c209325fbc2e1209156655f060920dd6205292dcf15ea72e74711d432c",
+      "ground_truth_sha256": "f003a7736ca3f87ec2bd5f2d0f639100773a9890a5cc174a910a07615d5631ea"
+    },
+    {
+      "part_id": "F04_same_outer_diff_blind_depth",
+      "category": "discrimination",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "tolerance_tier": "standard",
+      "step_relpath": "benchmarks/discrimination/F04_same_outer_diff_blind_depth/F04_same_outer_diff_blind_depth.step",
+      "step_sha256": "6196be798f1ca849c64958a71e3ff30e2cb46f4ee1e44fe6c083df1426662f56",
+      "spec_sha256": "1008fae24dcd9b531aadf63e77fc791213c980882b4e7b995bfb9907e83c0aad",
+      "ground_truth_sha256": "0d3d81b36fbade13734e3a39ccbdc8a4b703ebc3d8eb53d47d4d993a9219a424"
+    },
+    {
+      "part_id": "F05_same_vol_area_diff_feature_pos",
+      "category": "discrimination",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "tolerance_tier": "standard",
+      "step_relpath": "benchmarks/discrimination/F05_same_vol_area_diff_feature_pos/F05_same_vol_area_diff_feature_pos.step",
+      "step_sha256": "ca7013ee82518c1f25097811720ca0200dd14effbecb1c979d50b1093cbbae65",
+      "spec_sha256": "b3e7fb892ca3ac912c8150e18b7e27ece10ac61e23e8e7b08670aff83e536993",
+      "ground_truth_sha256": "03829d968eecc2cde5b042b8bfc930e03a6c0713b43ba528a974d4cce37841b2"
+    }
+  ],
+  "adversarial_cases": [
+    {
+      "case_id": "ADV01_hole_shift_0p01mm",
+      "suite_group": "adversarial",
+      "error_category": "hole_center_shift_micro",
+      "expected_is_error": true,
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "step_relpath": "benchmarks/adversarial/ADV01_hole_shift_0p01mm/ADV01_hole_shift_0p01mm.step",
+      "step_sha256": "1e4f290ee1d4628e6c1cd78d74b595b5c45480e0fe0380e76bed9b634af8a59c",
+      "meta_sha256": "e423d311b54f45c6dbe3c2d9c66b3394b327ab86ebe59a6b4184f2ac3bde3cd0"
+    },
+    {
+      "case_id": "ADV02_hole_shift_0p1mm",
+      "suite_group": "adversarial",
+      "error_category": "hole_center_shift",
+      "expected_is_error": true,
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "step_relpath": "benchmarks/adversarial/ADV02_hole_shift_0p1mm/ADV02_hole_shift_0p1mm.step",
+      "step_sha256": "260b1b35ef5e080ce26c2753f69d5fbd7df2207eeaa60004027e55433677ab7c",
+      "meta_sha256": "680900aad526d46181f71daf549992bfd141058ecbf77737c2a658a3c8fea8f6"
+    },
+    {
+      "case_id": "ADV03_hole_shift_1p0mm",
+      "suite_group": "adversarial",
+      "error_category": "hole_center_shift",
+      "expected_is_error": true,
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "step_relpath": "benchmarks/adversarial/ADV03_hole_shift_1p0mm/ADV03_hole_shift_1p0mm.step",
+      "step_sha256": "d998d669b82cc833ce9944a2fb7e914f1fc614c903c401ddf07e507c136bceab",
+      "meta_sha256": "3eaec7035b4ec4a0d2ddea53754c9841e7a1a59693350c3ee9d5b168b9a39ab0"
+    },
+    {
+      "case_id": "ADV04_hole_diameter_change",
+      "suite_group": "adversarial",
+      "error_category": "hole_diameter_error",
+      "expected_is_error": true,
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "step_relpath": "benchmarks/adversarial/ADV04_hole_diameter_change/ADV04_hole_diameter_change.step",
+      "step_sha256": "f0d4196e92e3dafd259c54a0465d234f9b46272520cea9cb4c8e86e55ce8aea8",
+      "meta_sha256": "fe1df67bc88c81b468ab7baec0e47ff17a47e1d878da1d6b9994758ebedbf2c3"
+    },
+    {
+      "case_id": "ADV05_missing_hole",
+      "suite_group": "adversarial",
+      "error_category": "missing_hole",
+      "expected_is_error": true,
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "step_relpath": "benchmarks/adversarial/ADV05_missing_hole/ADV05_missing_hole.step",
+      "step_sha256": "0ae3d04f2c51e32076fde7de078a8599f45fc202be06d6377f9c42416325f6b9",
+      "meta_sha256": "c1f720e016a9e16acbe5adba88b34b1df3fb771d6046cdfc87d68f14b49239a1"
+    },
+    {
+      "case_id": "ADV06_extra_hole",
+      "suite_group": "adversarial",
+      "error_category": "extra_hole",
+      "expected_is_error": true,
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "step_relpath": "benchmarks/adversarial/ADV06_extra_hole/ADV06_extra_hole.step",
+      "step_sha256": "5354a95816f2d6db6e6b7a584be81f25eb3f823504883b5ea9bd412297a5d5ec",
+      "meta_sha256": "a739315222d6e9379765e0b243fdf1c542b405bf81d9472e745adafaca07ff3a"
+    },
+    {
+      "case_id": "ADV07_blind_to_through",
+      "suite_group": "adversarial",
+      "error_category": "blind_to_through",
+      "expected_is_error": true,
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "step_relpath": "benchmarks/adversarial/ADV07_blind_to_through/ADV07_blind_to_through.step",
+      "step_sha256": "de01ffc4b6b7115692e22faa64fbf0cdc20f6f7626fe9401182698a3dabc8d57",
+      "meta_sha256": "e0ca072b65bbfe3bf825bb539012a69c2f879c0129fb062bbd3ab0d42ee45866"
+    },
+    {
+      "case_id": "ADV08_fillet_radius_wrong",
+      "suite_group": "adversarial",
+      "error_category": "fillet_radius_error",
+      "expected_is_error": true,
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "step_relpath": "benchmarks/adversarial/ADV08_fillet_radius_wrong/ADV08_fillet_radius_wrong.step",
+      "step_sha256": "7b66de4423a067a20f2e9d998fc0667dea2bd2c4567c61bf3bc56cea14bd5955",
+      "meta_sha256": "2c4965a290e4488a1ede121be70a0bf60b69500f6758e4a7d0e19fe61e1e1452"
+    },
+    {
+      "case_id": "ADV09_chamfer_direction_wrong",
+      "suite_group": "adversarial",
+      "error_category": "chamfer_direction_error",
+      "expected_is_error": true,
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "step_relpath": "benchmarks/adversarial/ADV09_chamfer_direction_wrong/ADV09_chamfer_direction_wrong.step",
+      "step_sha256": "d917193b0fc81846c9541c2bd7f78099ff66dc7152d1f1f473a6ffcea33ff421",
+      "meta_sha256": "533a6dddb5e2ec3b68a073c99d6d145ed517bdc1967aeb4633d1fdf78b716015"
+    },
+    {
+      "case_id": "ADV10_pattern_spacing_wrong",
+      "suite_group": "adversarial",
+      "error_category": "pattern_spacing_error",
+      "expected_is_error": true,
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "step_relpath": "benchmarks/adversarial/ADV10_pattern_spacing_wrong/ADV10_pattern_spacing_wrong.step",
+      "step_sha256": "625da10e768a98889c49418972699fe39aa8de09d5bb2c5a6fc419ab1bc40443",
+      "meta_sha256": "e0ba8d71f832eb24154960e37167577d62b498c3d271c6ee174a69cd627263e5"
+    },
+    {
+      "case_id": "ADV11_pattern_count_wrong",
+      "suite_group": "adversarial",
+      "error_category": "pattern_count_error",
+      "expected_is_error": true,
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "step_relpath": "benchmarks/adversarial/ADV11_pattern_count_wrong/ADV11_pattern_count_wrong.step",
+      "step_sha256": "ef6997d137b65dcc4000eb7b0369f0b7fbbad5b03f63a87d640906a0ffc1c739",
+      "meta_sha256": "4d4b97de5540634b358ab010569b6e5e2b69d4c1a3c26d5b4432be1c6789ba6c"
+    },
+    {
+      "case_id": "ADV12_mirror_direction_wrong",
+      "suite_group": "adversarial",
+      "error_category": "mirror_direction",
+      "expected_is_error": true,
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "step_relpath": "benchmarks/adversarial/ADV12_mirror_direction_wrong/ADV12_mirror_direction_wrong.step",
+      "step_sha256": "1db6fcfbcac606599b811b4def0e2d07b31820db7cbe45aed685d973c2d4e050",
+      "meta_sha256": "9950d8026d2cf46b3f4d87b9e20d3c8417597b370acdc38a6cda928cbe0ed686"
+    },
+    {
+      "case_id": "ADV13_unmerged_bodies",
+      "suite_group": "adversarial",
+      "error_category": "unmerged_bodies",
+      "expected_is_error": true,
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "step_relpath": "benchmarks/adversarial/ADV13_unmerged_bodies/ADV13_unmerged_bodies.step",
+      "step_sha256": "a4414c709c803bcc4448877bc89ccd42da783eb17d7717239030f5edcd4651c4",
+      "meta_sha256": "a528480b928c6a416d341b684ce29933d43710001306e4b16e447ddab367b13e"
+    },
+    {
+      "case_id": "ADV14_wrong_unit_inch",
+      "suite_group": "adversarial",
+      "error_category": "wrong_unit",
+      "expected_is_error": true,
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "step_relpath": "benchmarks/adversarial/ADV14_wrong_unit_inch/ADV14_wrong_unit_inch.step",
+      "step_sha256": "d9a0779d9f1f52bdf34d5bfceffdeb088136ddac8922904dd1ea9896424ce800",
+      "meta_sha256": "7786c101b6942bcb94ef11a67575b90dc8bc3b65d9f9693a6df84f05cb95abbe"
+    },
+    {
+      "case_id": "ADV15_coord_rotation_90z",
+      "suite_group": "adversarial",
+      "error_category": "coordinate_rotation",
+      "expected_is_error": true,
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "step_relpath": "benchmarks/adversarial/ADV15_coord_rotation_90z/ADV15_coord_rotation_90z.step",
+      "step_sha256": "702c2ce2ab175ea7dc6b3aa2a8aed1c85440e5e4ba96c8bac05bc15575f34b3d",
+      "meta_sha256": "b064925f90de5bdbdbcf22e49b3eac691b571cca275fdeefce7b445651000e01"
+    },
+    {
+      "case_id": "ADV16_equal_volume_shape_swap",
+      "suite_group": "adversarial",
+      "error_category": "equal_volume_swap",
+      "expected_is_error": true,
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "step_relpath": "benchmarks/adversarial/ADV16_equal_volume_shape_swap/ADV16_equal_volume_shape_swap.step",
+      "step_sha256": "e1b1b71aaaabf9a7af91d18f8ab6b9b5d97dcf364c7b3ba79a1283ede5fbd1e0",
+      "meta_sha256": "36002200d3d696acd25cd4c91667db2279bdbba51beb6531180b4b6420c83589"
+    },
+    {
+      "case_id": "ADV17_circular_pattern_angle_offset",
+      "suite_group": "adversarial",
+      "error_category": "pattern_phase_error",
+      "expected_is_error": true,
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "step_relpath": "benchmarks/adversarial/ADV17_circular_pattern_angle_offset/ADV17_circular_pattern_angle_offset.step",
+      "step_sha256": "125ccb73fea0cfd59eb7f453f2aa668c1a8528df823c415ab1f49a8bf3e59242",
+      "meta_sha256": "f433ad917791a9ad8393ff053bd6a91eb139f57872dd22cd6298fc48fc5cec86"
+    },
+    {
+      "case_id": "ADV18_stepped_hole_inverted",
+      "suite_group": "adversarial",
+      "error_category": "stepped_hole_inverted",
+      "expected_is_error": true,
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "step_relpath": "benchmarks/adversarial/ADV18_stepped_hole_inverted/ADV18_stepped_hole_inverted.step",
+      "step_sha256": "ca5d1dd89a84a894e3fc036cce0946d5b672142bd06a08a14116b4b0dfe93fac",
+      "meta_sha256": "c262432a877c3c4ce5eb690ffaebd826ae14aff3ca2f84b4f5368e08840b38e9"
+    },
+    {
+      "case_id": "ADV19_countersink_angle_wrong",
+      "suite_group": "adversarial",
+      "error_category": "countersink_angle_error",
+      "expected_is_error": true,
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "step_relpath": "benchmarks/adversarial/ADV19_countersink_angle_wrong/ADV19_countersink_angle_wrong.step",
+      "step_sha256": "b3f605c67d0d7d805d086383990275d4e67b715ae9ef4f7ab67239edea8cd898",
+      "meta_sha256": "331f67c312b52ba6338caeb6648bb0112f200faa4106a7d7c44cd8e4e770dd1d"
+    },
+    {
+      "case_id": "ADV20_pattern_wrong_skip",
+      "suite_group": "adversarial",
+      "error_category": "pattern_skip_error",
+      "expected_is_error": true,
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "step_relpath": "benchmarks/adversarial/ADV20_pattern_wrong_skip/ADV20_pattern_wrong_skip.step",
+      "step_sha256": "7ca126604dedfff9e92cd452dbe096761ed277f444b383586140776f468f6eea",
+      "meta_sha256": "1951743157c9d5167295cc8e1649eb05de1ff03857afa5f63962202c070315e7"
+    },
+    {
+      "case_id": "ADV21_keyway_depth_wrong",
+      "suite_group": "adversarial",
+      "error_category": "feature_depth_error",
+      "expected_is_error": true,
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "step_relpath": "benchmarks/adversarial/ADV21_keyway_depth_wrong/ADV21_keyway_depth_wrong.step",
+      "step_sha256": "b0974ef7f219f802adc4db8fd473c20b95e93d26dd9aca67d9546d1ea6b085e5",
+      "meta_sha256": "466bd6499445270ad96728dad485aafe57803c93e839347ec2a25c3012a9a3e2"
+    },
+    {
+      "case_id": "ADV22_plate_thickness_error",
+      "suite_group": "adversarial",
+      "error_category": "dimensional_thickness_error",
+      "expected_is_error": true,
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "step_relpath": "benchmarks/adversarial/ADV22_plate_thickness_error/ADV22_plate_thickness_error.step",
+      "step_sha256": "1ef5654b0bbb1e0af51a89b2a340fec374f47d8b1e56dd1bfa63d1ad4ae956ce",
+      "meta_sha256": "c62c79eb92370e29dbdfb94127f85edac98fe479be76d0886642ce682bf53bd9"
+    },
+    {
+      "case_id": "EQ01_block_two_extrudes_merged",
+      "suite_group": "adversarial",
+      "error_category": "equivalent_topology_split",
+      "expected_is_error": false,
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "step_relpath": "benchmarks/adversarial/EQ01_block_two_extrudes_merged/EQ01_block_two_extrudes_merged.step",
+      "step_sha256": "de62bb7e0e4896e396359b818c65e2bd2b9ec7ef3e6758f6c9f4ea7c2d69f59d",
+      "meta_sha256": "47e42b1e52b0f66150715a3ab6ea9ee6876c83ebb447fae530186217e7f1c927"
+    },
+    {
+      "case_id": "EQ02_cylinder_revolve_vs_extrude",
+      "suite_group": "adversarial",
+      "error_category": "equivalent_construction_method",
+      "expected_is_error": false,
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "step_relpath": "benchmarks/adversarial/EQ02_cylinder_revolve_vs_extrude/EQ02_cylinder_revolve_vs_extrude.step",
+      "step_sha256": "959526e06a70b069c7805a749072b3ec8febaca831fd17c62389c3ead0138a68",
+      "meta_sha256": "818094ce3e502f60a6cc5e4fc9e34ff92a0fde1a4a4565d95e5ea3645b453627"
+    },
+    {
+      "case_id": "EQ03_holes_individual_vs_batch",
+      "suite_group": "adversarial",
+      "error_category": "equivalent_feature_tree",
+      "expected_is_error": false,
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "step_relpath": "benchmarks/adversarial/EQ03_holes_individual_vs_batch/EQ03_holes_individual_vs_batch.step",
+      "step_sha256": "47b0af9b13802087e3817e784edf0a6926cc9e4723374572b750222580d6d2bb",
+      "meta_sha256": "6fc32d85ad1f39883752cef661d926f7df5b3cf6d39df0f33ad359ba2c7002bc"
+    },
+    {
+      "case_id": "EQ04_fillet_in_sketch_vs_feature",
+      "suite_group": "adversarial",
+      "error_category": "equivalent_fillet_history",
+      "expected_is_error": false,
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "step_relpath": "benchmarks/adversarial/EQ04_fillet_in_sketch_vs_feature/EQ04_fillet_in_sketch_vs_feature.step",
+      "step_sha256": "4a394509b8ee287be7c032efba3a5920950d5b2136a791ad14433abe5bc266dc",
+      "meta_sha256": "b5b5a505f71503706f82583ae389d129985c1ce9a39ce9ee872a32fed0d1ffc5"
+    },
+    {
+      "case_id": "EQ05_step_ap242_vs_ap214",
+      "suite_group": "adversarial",
+      "error_category": "equivalent_step_protocol",
+      "expected_is_error": false,
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "step_relpath": "benchmarks/adversarial/EQ05_step_ap242_vs_ap214/EQ05_step_ap242_vs_ap214.step",
+      "step_sha256": "d3a89630b10daa6580dd0ae428c84ef8dc4b9db75f9b5e4470db158e70e18582",
+      "meta_sha256": "d027f5f07490d0e0cc5c80d16b8bb6c1db94e141a68cd16f938ed16bf1212ee7"
+    },
+    {
+      "case_id": "F01_wrong_hole_pos",
+      "suite_group": "discrimination",
+      "error_category": "equal_volume_hole_shift",
+      "expected_is_error": true,
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "step_relpath": "benchmarks/discrimination/F01_wrong_hole_pos/F01_wrong_hole_pos.step",
+      "step_sha256": "fb32ee70fd85befa78102c35becbd19c1d759af6f958bf7a6b0ed5227b170231",
+      "meta_sha256": "c6ce4c2fc74e52711881ccffeced872b7934ecfb1abe284f24b3b64024f9d51a"
+    },
+    {
+      "case_id": "F02_wrong_internal_struct",
+      "suite_group": "discrimination",
+      "error_category": "same_bbox_internal_diff",
+      "expected_is_error": true,
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "step_relpath": "benchmarks/discrimination/F02_wrong_internal_struct/F02_wrong_internal_struct.step",
+      "step_sha256": "d50659b86881aa2c4acd919da731be096d4baf8994f857d4838a0d84a6f34c3b",
+      "meta_sha256": "728b45c50963fc1cd17e57b9a6c9faf4e13133343e7190cb4ee57156362f8fd3"
+    },
+    {
+      "case_id": "F03_wrong_hole_dia",
+      "suite_group": "discrimination",
+      "error_category": "hole_diameter_error",
+      "expected_is_error": true,
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "step_relpath": "benchmarks/discrimination/F03_wrong_hole_dia/F03_wrong_hole_dia.step",
+      "step_sha256": "3f036b5a5d3288b4833fe9a85e5308c3fe371eb107f1e3f5b528f94f53e72768",
+      "meta_sha256": "0db6dfd1da1d1d8f2ab409f0337e1ffbe880c2735c9d06cd87823747dbf8cdc4"
+    },
+    {
+      "case_id": "F04_wrong_blind_depth",
+      "suite_group": "discrimination",
+      "error_category": "blind_hole_depth_error",
+      "expected_is_error": true,
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "step_relpath": "benchmarks/discrimination/F04_wrong_blind_depth/F04_wrong_blind_depth.step",
+      "step_sha256": "7af187752b0f32e11afaa4702f548f4a913e125cf12b4277c9d7afa0187163d7",
+      "meta_sha256": "6b1952f584ac55522c3b943b40d504c5b4e85d58525191a6e364b36859519c46"
+    },
+    {
+      "case_id": "F05_wrong_feature_pos",
+      "suite_group": "discrimination",
+      "error_category": "equal_volume_area_feature_shift",
+      "expected_is_error": true,
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "step_relpath": "benchmarks/discrimination/F05_wrong_feature_pos/F05_wrong_feature_pos.step",
+      "step_sha256": "ccbd5f036f5d7e769ed3df460398cc6b31bfa1381a3787c034337d4a9b157ccd",
+      "meta_sha256": "7ae848fbb4252275462058c1a57c61a6b683d1910b95d5cc883290da6e6df5e8"
+    }
+  ],
+  "agent_tasks": [
+    {
+      "task_id": "TASK01_mounting_plate_r3_4holes",
+      "difficulty": "easy",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "relpath": "benchmarks/agent_tasks/TASK01_mounting_plate_r3_4holes.json",
+      "sha256": "edac3fa7c6dbab52a744e38e701f142f37c362f5a6ffe4f0aa1fafd42345d336"
+    },
+    {
+      "task_id": "TASK02_blind_hole_block",
+      "difficulty": "easy",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "relpath": "benchmarks/agent_tasks/TASK02_blind_hole_block.json",
+      "sha256": "d9fed13aa7460afefeb54cd59ca7e10c65784478d9e2ce729ff77901140f951c"
+    },
+    {
+      "task_id": "TASK03_hubbed_pipe_flange",
+      "difficulty": "medium",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "relpath": "benchmarks/agent_tasks/TASK03_hubbed_pipe_flange.json",
+      "sha256": "74aacfffc5cf68b53503e9076d52147328c1e85171c8388300c95dc37858d985"
+    },
+    {
+      "task_id": "TASK04_l_mounting_bracket",
+      "difficulty": "hard",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "relpath": "benchmarks/agent_tasks/TASK04_l_mounting_bracket.json",
+      "sha256": "8c515a00cc56f05655c9ae3f7d933a77100a044daac1d9e39e0ba6e0ec29b07d"
+    },
+    {
+      "task_id": "TASK05_bearing_housing",
+      "difficulty": "hard",
+      "split": "public_dev_v0.1",
+      "license": "CC-BY-4.0",
+      "relpath": "benchmarks/agent_tasks/TASK05_bearing_housing.json",
+      "sha256": "809b077c4f2f9598e8687ac50c9fd5494e20bdf46deedcc82cf06e0dde411fb4"
+    }
+  ]
+}

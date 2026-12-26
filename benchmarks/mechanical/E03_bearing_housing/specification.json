@@ -1,0 +1,112 @@
+{
+  "part_id": "E03_bearing_housing",
+  "name": "Pillow-Block Bearing Housing",
+  "category": "mechanical",
+  "test_purpose": "Verifies multi-axis orthogonal hole detection (Y-axis D32 bearing bore + Z-axis D10 base mounting holes).",
+  "units": "mm",
+  "coordinate_system": "Right-handed Cartesian (X right, Y up/back, Z up/front), origin at part datum",
+  "design_parameters": {
+    "base_length_mm": 110.0,
+    "width_mm": 44.0,
+    "base_thickness_mm": 14.0,
+    "tower_radius_mm": 26.0,
+    "bore_center_z_mm": 40.0,
+    "bore_diameter_mm": 30.0,
+    "mount_hole_diameter_mm": 10.0,
+    "mount_x1_mm": 14.0,
+    "mount_x2_mm": 96.0
+  },
+  "expected_solid_count": 1,
+  "expected_volume_mm3": 140668.8838161356,
+  "expected_surface_area_mm2": 25712.370915802705,
+  "expected_centroid_mm": [
+    55.0,
+    22.0,
+    22.787305
+  ],
+  "expected_bbox_mm": {
+    "min_mm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "max_mm": [
+      110.0,
+      44.0,
+      66.0
+    ],
+    "size_mm": [
+      110.0,
+      44.0,
+      66.0
+    ]
+  },
+  "expected_holes": [
+    {
+      "center_mm": [
+        55.0,
+        22.0,
+        40.0
+      ],
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "diameter_mm": 30.0,
+      "depth_mm": 44.0,
+      "hole_kind": "through"
+    },
+    {
+      "center_mm": [
+        14.0,
+        22.0,
+        7.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_mm": 10.0,
+      "depth_mm": 14.0,
+      "hole_kind": "through"
+    },
+    {
+      "center_mm": [
+        96.0,
+        22.0,
+        7.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_mm": 10.0,
+      "depth_mm": 14.0,
+      "hole_kind": "through"
+    }
+  ],
+  "expected_fillet_radii_mm": null,
+  "expected_chamfer_sizes_mm": null,
+  "expected_pattern_params": null,
+  "tolerances": {
+    "volume_abs_mm3": 1.0,
+    "volume_rel": 0.001,
+    "surface_area_abs_mm2": 2.0,
+    "surface_area_rel": 0.002,
+    "centroid_mm": 0.05,
+    "bbox_mm": 0.05,
+    "hole_center_mm": 0.05,
+    "hole_diameter_mm": 0.05,
+    "hole_depth_mm": 0.05,
+    "hole_axis_deg": 0.5,
+    "fillet_radius_mm": 0.05,
+    "symmetric_diff_mm3": 1.0,
+    "surface_distance_mm": 0.05
+  },
+  "provenance_notes": {
+    "expected_values_source": "analytical_theory (brep_witness_bench.math_truth) — strictly independent of SOLIDWORKS and Open CASCADE"
+  }
+}

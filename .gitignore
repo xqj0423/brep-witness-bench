@@ -1,0 +1,26 @@
+# Virtual environments & Python caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Release staging & temporary outputs
+release-candidate/
+reports/minimal_report.html
+reports/minimal_results.json
+reports/benchmark_report.html
+
+# Native commercial CAD binaries (distributed separately as GitHub Release assets, not in Git tree)
+*.sldprt
+*.SLDPRT
+*.sldasm
+*.SLDASM
+*.bmp
+
+# OS & editor junk
+.DS_Store
+Thumbs.db

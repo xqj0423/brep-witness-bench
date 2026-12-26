@@ -1,0 +1,65 @@
+{
+  "part_id": "F02_same_bbox_internal_struct",
+  "name": "Same-BBox Internal Pocket Pair (Ref)",
+  "category": "discrimination",
+  "test_purpose": "Reference pocketed housing whose paired decoy shares an identical 80x60x24 outer BBox with a different internal feature.",
+  "units": "mm",
+  "coordinate_system": "Right-handed Cartesian (X right, Y up/back, Z up/front), origin at part datum",
+  "design_parameters": {
+    "length_mm": 80.0,
+    "width_mm": 60.0,
+    "height_mm": 24.0,
+    "pocket_length_mm": 50.0,
+    "pocket_width_mm": 30.0,
+    "pocket_depth_mm": 12.0,
+    "boss_diameter_mm": 16.0,
+    "boss_height_mm": 10.0
+  },
+  "expected_solid_count": 1,
+  "expected_volume_mm3": 99210.61929829746,
+  "expected_surface_area_mm2": 18742.654824574365,
+  "expected_centroid_mm": [
+    40.0,
+    30.0,
+    11.012738
+  ],
+  "expected_bbox_mm": {
+    "min_mm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "max_mm": [
+      80.0,
+      60.0,
+      24.0
+    ],
+    "size_mm": [
+      80.0,
+      60.0,
+      24.0
+    ]
+  },
+  "expected_holes": [],
+  "expected_fillet_radii_mm": null,
+  "expected_chamfer_sizes_mm": null,
+  "expected_pattern_params": null,
+  "tolerances": {
+    "volume_abs_mm3": 1.0,
+    "volume_rel": 0.001,
+    "surface_area_abs_mm2": 2.0,
+    "surface_area_rel": 0.002,
+    "centroid_mm": 0.05,
+    "bbox_mm": 0.05,
+    "hole_center_mm": 0.05,
+    "hole_diameter_mm": 0.05,
+    "hole_depth_mm": 0.05,
+    "hole_axis_deg": 0.5,
+    "fillet_radius_mm": 0.05,
+    "symmetric_diff_mm3": 1.0,
+    "surface_distance_mm": 0.05
+  },
+  "provenance_notes": {
+    "expected_values_source": "analytical_theory (brep_witness_bench.math_truth) — strictly independent of SOLIDWORKS and Open CASCADE"
+  }
+}

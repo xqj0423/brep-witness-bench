@@ -1,0 +1,60 @@
+{
+  "part_id": "A03_cone_frustum",
+  "name": "Truncated Cone Frustum",
+  "category": "primitives",
+  "test_purpose": "Verifies revolved conical B-Rep surface detection, frustum volume/area, and non-midpoint Z centroid.",
+  "units": "mm",
+  "coordinate_system": "Right-handed Cartesian (X right, Y up/back, Z up/front), origin at part datum",
+  "design_parameters": {
+    "bottom_radius_mm": 25.0,
+    "top_radius_mm": 12.0,
+    "height_mm": 45.0
+  },
+  "expected_solid_count": 1,
+  "expected_volume_mm3": 50375.43820031234,
+  "expected_surface_area_mm2": 7860.534014305173,
+  "expected_centroid_mm": [
+    0.0,
+    0.0,
+    17.438026
+  ],
+  "expected_bbox_mm": {
+    "min_mm": [
+      -25.0,
+      -25.0,
+      0.0
+    ],
+    "max_mm": [
+      25.0,
+      25.0,
+      45.0
+    ],
+    "size_mm": [
+      50.0,
+      50.0,
+      45.0
+    ]
+  },
+  "expected_holes": [],
+  "expected_fillet_radii_mm": null,
+  "expected_chamfer_sizes_mm": null,
+  "expected_pattern_params": null,
+  "tolerances": {
+    "volume_abs_mm3": 1.0,
+    "volume_rel": 0.001,
+    "surface_area_abs_mm2": 2.0,
+    "surface_area_rel": 0.002,
+    "centroid_mm": 0.05,
+    "bbox_mm": 0.05,
+    "hole_center_mm": 0.05,
+    "hole_diameter_mm": 0.05,
+    "hole_depth_mm": 0.05,
+    "hole_axis_deg": 0.5,
+    "fillet_radius_mm": 0.05,
+    "symmetric_diff_mm3": 1.0,
+    "surface_distance_mm": 0.05
+  },
+  "provenance_notes": {
+    "expected_values_source": "analytical_theory (brep_witness_bench.math_truth) — strictly independent of SOLIDWORKS and Open CASCADE"
+  }
+}

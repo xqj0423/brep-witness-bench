@@ -1,0 +1,230 @@
+{
+  "task_id": "TASK03_hubbed_pipe_flange",
+  "title_zh": "带凸台六孔管法兰",
+  "title_en": "Six-Bolt Hubbed Pipe Flange",
+  "prompt_zh": "创建一个以Z轴为中心的单实体管法兰：法兰底盘外径100 mm、厚14 mm（Z∈[0,14]），同轴凸台外径52 mm、总高32 mm（Z∈[0,32]），中心贯穿内孔直径30 mm；在分度圆直径PCD=76 mm上均布6个直径10 mm贯穿螺栓孔（起始角0°）。法兰盘与凸台必须合并为单个实体。",
+  "prompt_en": "Create a single-body hubbed pipe flange centered on the Z axis: flange OD 100 mm, thickness 14 mm (Z in [0,14]); concentric hub OD 52 mm extending to total height 32 mm; through central bore ID 30 mm; 6 equally spaced 10 mm through bolt holes on PCD 76 mm starting at 0 deg. Flange and hub must be merged into 1 solid.",
+  "category": "mechanical",
+  "difficulty": "medium",
+  "parameters": {
+    "flange_od_mm": 100.0,
+    "flange_thickness_mm": 14.0,
+    "hub_od_mm": 52.0,
+    "total_height_mm": 32.0,
+    "bore_id_mm": 30.0,
+    "pcd_mm": 76.0,
+    "bolt_count": 6,
+    "bolt_diameter_mm": 10.0
+  },
+  "geometric_constraints": [
+    "Merged single solid body (solid_count == 1)",
+    "Central bore D = 30.0 mm through Z in [0,32]",
+    "6 bolt holes D = 10.0 mm on R = 38.0 mm circle at 0, 60, 120, 180, 240, 300 deg"
+  ],
+  "tolerances": {
+    "volume_abs_mm3": 1.0,
+    "volume_rel": 0.001,
+    "surface_area_abs_mm2": 2.0,
+    "surface_area_rel": 0.002,
+    "centroid_mm": 0.05,
+    "bbox_mm": 0.05,
+    "hole_center_mm": 0.05,
+    "hole_diameter_mm": 0.05,
+    "hole_depth_mm": 0.05,
+    "hole_axis_deg": 0.5,
+    "fillet_radius_mm": 0.05,
+    "symmetric_diff_mm3": 1.0,
+    "surface_distance_mm": 0.05
+  },
+  "specification": {
+    "part_id": "E02_flange",
+    "name": "Hubbed Pipe Flange",
+    "category": "mechanical",
+    "test_purpose": "Classic flanged hub with concentric through bore and 6-bolt pattern (also reference for unmerged-body error).",
+    "units": "mm",
+    "coordinate_system": "Right-handed Cartesian (X right, Y up/back, Z up/front), origin at part datum",
+    "design_parameters": {
+      "flange_od_mm": 100.0,
+      "flange_thickness_mm": 14.0,
+      "hub_od_mm": 52.0,
+      "total_height_mm": 32.0,
+      "bore_id_mm": 30.0,
+      "pcd_mm": 76.0,
+      "bolt_count": 6,
+      "bolt_diameter_mm": 10.0
+    },
+    "expected_solid_count": 1,
+    "expected_volume_mm3": 118965.83060613829,
+    "expected_surface_area_mm2": 26345.395993004007,
+    "expected_centroid_mm": [
+      0.0,
+      0.0,
+      10.43002
+    ],
+    "expected_bbox_mm": {
+      "min_mm": [
+        -50.0,
+        -50.0,
+        0.0
+      ],
+      "max_mm": [
+        50.0,
+        50.0,
+        32.0
+      ],
+      "size_mm": [
+        100.0,
+        100.0,
+        32.0
+      ]
+    },
+    "expected_holes": [
+      {
+        "center_mm": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "diameter_mm": 30.0,
+        "depth_mm": 32.0,
+        "hole_kind": "through"
+      },
+      {
+        "center_mm": [
+          38.0,
+          0.0,
+          7.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "diameter_mm": 10.0,
+        "depth_mm": 14.0,
+        "hole_kind": "through"
+      },
+      {
+        "center_mm": [
+          19.0,
+          32.90897,
+          7.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "diameter_mm": 10.0,
+        "depth_mm": 14.0,
+        "hole_kind": "through"
+      },
+      {
+        "center_mm": [
+          -19.0,
+          32.90897,
+          7.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "diameter_mm": 10.0,
+        "depth_mm": 14.0,
+        "hole_kind": "through"
+      },
+      {
+        "center_mm": [
+          -38.0,
+          0.0,
+          7.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "diameter_mm": 10.0,
+        "depth_mm": 14.0,
+        "hole_kind": "through"
+      },
+      {
+        "center_mm": [
+          -19.0,
+          -32.90897,
+          7.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "diameter_mm": 10.0,
+        "depth_mm": 14.0,
+        "hole_kind": "through"
+      },
+      {
+        "center_mm": [
+          19.0,
+          -32.90897,
+          7.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "diameter_mm": 10.0,
+        "depth_mm": 14.0,
+        "hole_kind": "through"
+      }
+    ],
+    "expected_fillet_radii_mm": null,
+    "expected_chamfer_sizes_mm": null,
+    "expected_pattern_params": null,
+    "tolerances": {
+      "volume_abs_mm3": 1.0,
+      "volume_rel": 0.001,
+      "surface_area_abs_mm2": 2.0,
+      "surface_area_rel": 0.002,
+      "centroid_mm": 0.05,
+      "bbox_mm": 0.05,
+      "hole_center_mm": 0.05,
+      "hole_diameter_mm": 0.05,
+      "hole_depth_mm": 0.05,
+      "hole_axis_deg": 0.5,
+      "fillet_radius_mm": 0.05,
+      "symmetric_diff_mm3": 1.0,
+      "surface_distance_mm": 0.05
+    },
+    "provenance_notes": {}
+  },
+  "reference_step_relpath": "mechanical/E02_flange/E02_flange.step",
+  "scoring_weights": {
+    "geometry_validity": 0.2,
+    "dimensional_accuracy": 0.25,
+    "feature_completeness": 0.2,
+    "geometric_consistency": 0.25,
+    "parameter_satisfaction": 0.1
+  },
+  "step_verifiable_scope": [
+    "B-Rep topology validity & closed solid manifoldness",
+    "Solid body count (merged vs unmerged bodies)",
+    "Global dimensions: volume (mm^3), surface area (mm^2), centroid (mm), exact bounding box (mm)",
+    "Cylindrical hole count, center position (mm), diameter (mm), depth (mm), axis direction, through vs blind classification",
+    "Analytic fillet radii and oblique planar chamfer faces",
+    "Strict world-coordinate 3D geometric consistency via bidirectional Boolean symmetric difference and surface distance"
+  ],
+  "step_unverifiable_scope": [
+    "Native CAD feature tree ordering and feature names (e.g., Extrude vs Revolve vs Mirror history)",
+    "Sketch constraint state (Fully Defined vs Under Defined) and parametric driving dimensions/equations",
+    "Parametric rebuild stability when design parameters are edited in native CAD",
+    "Design intent metadata, material assignment, GD&T annotations (unless AP242 PMI present), and assembly mates"
+  ]
+}

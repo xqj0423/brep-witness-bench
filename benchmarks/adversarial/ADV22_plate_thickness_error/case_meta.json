@@ -1,0 +1,52 @@
+{
+  "case_id": "ADV22_plate_thickness_error",
+  "name": "Plate Thickness Error (10.5 vs 10.0 mm)",
+  "suite_group": "adversarial",
+  "error_category": "dimensional_thickness_error",
+  "expected_is_error": true,
+  "description": "Mounting plate thickness increased from 10.0 mm to 10.5 mm.",
+  "reference_part_id": "C02_multi_edge_fillet",
+  "reference_step_relpath": "fillets/C02_multi_edge_fillet/C02_multi_edge_fillet.step",
+  "candidate_step": "ADV22_plate_thickness_error.step",
+  "step_ap": 214,
+  "sw_measured": {
+    "volume_mm3": 60807.730243,
+    "surface_area_mm2": 15943.920277,
+    "centroid_mm": [
+      50.0,
+      30.0,
+      5.25
+    ],
+    "bbox_mm": {
+      "min_mm": [
+        -0.0,
+        -0.0,
+        0.0
+      ],
+      "max_mm": [
+        100.0,
+        60.0,
+        10.5
+      ],
+      "size_mm": [
+        100.0,
+        60.0,
+        10.5
+      ]
+    },
+    "solid_count": 1,
+    "sketches": [
+      {
+        "name": "草图1",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      },
+      {
+        "name": "草图2",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      }
+    ],
+    "rebuild_errors": []
+  }
+}

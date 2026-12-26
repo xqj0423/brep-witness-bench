@@ -1,0 +1,62 @@
+{
+  "case_id": "ADV13_unmerged_bodies",
+  "name": "Unmerged Multi-Body Flange (2 solids vs 1)",
+  "suite_group": "adversarial",
+  "error_category": "unmerged_bodies",
+  "expected_is_error": true,
+  "description": "Raised hub extruded with merge=False: identical outer geometry & volume, but 2 separate solid bodies!",
+  "reference_part_id": "E02_flange",
+  "reference_step_relpath": "mechanical/E02_flange/E02_flange.step",
+  "candidate_step": "ADV13_unmerged_bodies.step",
+  "step_ap": 214,
+  "sw_measured": {
+    "volume_mm3": 118965.830606,
+    "surface_area_mm2": 29179.112567,
+    "centroid_mm": [
+      -0.0,
+      -0.0,
+      10.43002
+    ],
+    "bbox_mm": {
+      "min_mm": [
+        -50.0,
+        -50.0,
+        0.0
+      ],
+      "max_mm": [
+        50.0,
+        50.0,
+        32.0
+      ],
+      "size_mm": [
+        100.0,
+        100.0,
+        32.0
+      ]
+    },
+    "solid_count": 2,
+    "sketches": [
+      {
+        "name": "草图1",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      },
+      {
+        "name": "草图2",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      },
+      {
+        "name": "草图3",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      },
+      {
+        "name": "草图4",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      }
+    ],
+    "rebuild_errors": []
+  }
+}

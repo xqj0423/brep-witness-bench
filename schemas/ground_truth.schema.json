@@ -1,0 +1,205 @@
+{
+  "$defs": {
+    "ProvenanceKind": {
+      "enum": [
+        "analytical_theory",
+        "solidworks_measured",
+        "ocp_independent",
+        "reference_only",
+        "NOT_VERIFIED"
+      ],
+      "title": "ProvenanceKind",
+      "type": "string"
+    },
+    "ToleranceSpec": {
+      "properties": {
+        "volume_abs_mm3": {
+          "default": 1.0,
+          "title": "Volume Abs Mm3",
+          "type": "number"
+        },
+        "volume_rel": {
+          "default": 0.001,
+          "title": "Volume Rel",
+          "type": "number"
+        },
+        "surface_area_abs_mm2": {
+          "default": 2.0,
+          "title": "Surface Area Abs Mm2",
+          "type": "number"
+        },
+        "surface_area_rel": {
+          "default": 0.002,
+          "title": "Surface Area Rel",
+          "type": "number"
+        },
+        "centroid_mm": {
+          "default": 0.05,
+          "title": "Centroid Mm",
+          "type": "number"
+        },
+        "bbox_mm": {
+          "default": 0.05,
+          "title": "Bbox Mm",
+          "type": "number"
+        },
+        "hole_center_mm": {
+          "default": 0.05,
+          "title": "Hole Center Mm",
+          "type": "number"
+        },
+        "hole_diameter_mm": {
+          "default": 0.05,
+          "title": "Hole Diameter Mm",
+          "type": "number"
+        },
+        "hole_depth_mm": {
+          "default": 0.05,
+          "title": "Hole Depth Mm",
+          "type": "number"
+        },
+        "hole_axis_deg": {
+          "default": 0.5,
+          "title": "Hole Axis Deg",
+          "type": "number"
+        },
+        "fillet_radius_mm": {
+          "default": 0.05,
+          "title": "Fillet Radius Mm",
+          "type": "number"
+        },
+        "symmetric_diff_mm3": {
+          "default": 1.0,
+          "title": "Symmetric Diff Mm3",
+          "type": "number"
+        },
+        "surface_distance_mm": {
+          "default": 0.05,
+          "title": "Surface Distance Mm",
+          "type": "number"
+        }
+      },
+      "title": "ToleranceSpec",
+      "type": "object"
+    },
+    "ValueRecord": {
+      "properties": {
+        "value": {
+          "default": null,
+          "title": "Value"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "provenance": {
+          "$ref": "#/$defs/ProvenanceKind",
+          "default": "NOT_VERIFIED"
+        },
+        "formula_or_method": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Formula Or Method"
+        }
+      },
+      "title": "ValueRecord",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "part_id": {
+      "title": "Part Id",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "category": {
+      "title": "Category",
+      "type": "string"
+    },
+    "units": {
+      "default": "mm",
+      "title": "Units",
+      "type": "string"
+    },
+    "coordinate_system": {
+      "title": "Coordinate System",
+      "type": "string"
+    },
+    "design_parameters": {
+      "additionalProperties": true,
+      "title": "Design Parameters",
+      "type": "object"
+    },
+    "design_intent": {
+      "title": "Design Intent",
+      "type": "string"
+    },
+    "tolerances": {
+      "$ref": "#/$defs/ToleranceSpec"
+    },
+    "analytical_theory": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ValueRecord"
+      },
+      "title": "Analytical Theory",
+      "type": "object"
+    },
+    "solidworks_measured": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ValueRecord"
+      },
+      "title": "Solidworks Measured",
+      "type": "object"
+    },
+    "ocp_independent": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ValueRecord"
+      },
+      "title": "Ocp Independent",
+      "type": "object"
+    },
+    "reference_only": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ValueRecord"
+      },
+      "title": "Reference Only",
+      "type": "object"
+    },
+    "not_verified_fields": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Not Verified Fields",
+      "type": "array"
+    }
+  },
+  "required": [
+    "part_id",
+    "name",
+    "category",
+    "coordinate_system",
+    "design_parameters",
+    "design_intent",
+    "tolerances"
+  ],
+  "title": "GroundTruthDocument",
+  "type": "object"
+}

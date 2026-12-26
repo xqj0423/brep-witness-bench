@@ -1,0 +1,923 @@
+"""Benchmark suite execution and confusion-matrix analytics.
+
+Strictly defines error models as POSITIVE (expected_is_error=True) and valid or
+geometrically equivalent models as NEGATIVE (expected_is_error=False).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import platform
+import sys
+import time
+from collections import defaultdict
+from pathlib import Path
+from typing import Any
+
+from brep_witness_bench import __version__
+from brep_witness_bench.models import PartSpecification, ToleranceSpec, Verdict
+from brep_witness_bench.validator import compare_step_files, validate_step_against_spec
+
+
+def _compute_prf(tp: int, fp: int, tn: int, fn: int) -> dict[str, Any]:
+    precision = tp / (tp + fp) if (tp + fp) > 0 else None
+    recall = tp / (tp + fn) if (tp + fn) > 0 else None
+    f1 = (
+        (2.0 * precision * recall / (precision + recall))
+        if (precision is not None and recall is not None and (precision + recall) > 0)
+        else None
+    )
+    return {
+        "tp": tp,
+        "fp": fp,
+        "tn": tn,
+        "fn": fn,
+        "precision": round(precision, 4) if precision is not None else None,
+        "recall": round(recall, 4) if recall is not None else None,
+        "f1_score": round(f1, 4) if f1 is not None else None,
+    }
+
+
+def _collect_env_info() -> dict[str, Any]:
+    info: dict[str, Any] = {
+        "bwb_version": __version__,
+        "python_version": sys.version.split()[0],
+        "platform": platform.platform(),
+    }
+    for mod_name in ("OCP", "numpy", "scipy", "pydantic", "trimesh"):
+        try:
+            m = __import__(mod_name)
+            info[f"{mod_name.lower()}_version"] = getattr(m, "__version__", "installed")
+        except Exception:
+            info[f"{mod_name.lower()}_version"] = "not_installed"
+    try:
+        from importlib.metadata import version as pkg_version
+        info["ocp_package_version"] = pkg_version("cadquery-ocp")
+    except Exception:
+        pass
+    return info
+
+
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+FROZEN_PROTOCOL_VERSION = "0.1.0"
+STANDARD_CATEGORIES = (
+    "primitives",
+    "holes",
+    "fillets",
+    "patterns",
+    "mechanical",
+    "discrimination",
+)
+EXPECTED_STANDARD_COUNT = 30
+EXPECTED_ADVERSARIAL_COUNT = 32
+EXPECTED_POSITIVE_COUNT = 27
+EXPECTED_NEGATIVE_COUNT = 5
+EXPECTED_AGENT_TASK_COUNT = 5
+EXPECTED_TOTAL_HASHES = EXPECTED_STANDARD_COUNT * 3 + EXPECTED_ADVERSARIAL_COUNT * 2 + EXPECTED_AGENT_TASK_COUNT
+
+
+def _is_sha256_hex(val: Any) -> bool:
+    return isinstance(val, str) and len(val) == 64 and all(c in "0123456789abcdefABCDEF" for c in val)
+
+
+def _resolve_within_root(root: Path, rel: Any, *, allow_benchmarks_prefix: bool = True) -> tuple[Path | None, str | None]:
+    """Resolve a manifest-relative path strictly inside `root`. Never consults `root.parent` or sibling dirs."""
+    if not isinstance(rel, str) or not rel.strip():
+        return None, "empty_or_non_string_path"
+    rel_norm = rel.replace("\\", "/").strip()
+    if rel_norm.startswith("/") or (len(rel_norm) >= 2 and rel_norm[1] == ":"):
+        return None, f"absolute_path_rejected:{rel_norm}"
+    if allow_benchmarks_prefix and rel_norm.startswith("benchmarks/"):
+        sub = rel_norm[len("benchmarks/") :]
+    else:
+        sub = rel_norm
+    parts = [p for p in sub.split("/") if p != ""]
+    if not parts or any(p in ("..", ".") for p in parts):
+        return None, f"traversal_path_rejected:{rel_norm}"
+    candidate = (root / Path(*parts)).resolve(strict=False)
+    try:
+        candidate.relative_to(root)
+    except ValueError:
+        return None, f"path_escapes_root:{rel_norm}"
+    if candidate == root:
+        return None, f"path_equals_root:{rel_norm}"
+    return candidate, None
+
+
+def verify_dataset_integrity(benchmarks_dir: Path | str) -> dict[str, Any]:
+    """Strictly verify frozen dataset_manifest.json schema, counts, labels, hashes, discovered set, and three-source truth."""
+    root = Path(benchmarks_dir).resolve()
+    manifest_path = (root / "dataset_manifest.json").resolve(strict=False)
+    errors: list[str] = []
+
+    if not root.is_dir():
+        return {
+            "ok": False,
+            "benchmarks_dir": root.name,
+            "expected_standard_count": EXPECTED_STANDARD_COUNT,
+            "expected_adversarial_count": EXPECTED_ADVERSARIAL_COUNT,
+            "expected_agent_task_count": EXPECTED_AGENT_TASK_COUNT,
+            "checked_hashes": 0,
+            "checked_three_source_parts": 0,
+            "error_count": 1,
+            "errors": ["benchmarks_dir_not_found"],
+        }
+
+    try:
+        manifest_path.relative_to(root)
+    except ValueError:
+        return {
+            "ok": False,
+            "benchmarks_dir": root.name,
+            "expected_standard_count": EXPECTED_STANDARD_COUNT,
+            "expected_adversarial_count": EXPECTED_ADVERSARIAL_COUNT,
+            "expected_agent_task_count": EXPECTED_AGENT_TASK_COUNT,
+            "checked_hashes": 0,
+            "checked_three_source_parts": 0,
+            "error_count": 1,
+            "errors": ["manifest_symlink_escapes_root"],
+        }
+
+    if not manifest_path.is_file():
+        return {
+            "ok": False,
+            "benchmarks_dir": root.name,
+            "expected_standard_count": EXPECTED_STANDARD_COUNT,
+            "expected_adversarial_count": EXPECTED_ADVERSARIAL_COUNT,
+            "expected_agent_task_count": EXPECTED_AGENT_TASK_COUNT,
+            "checked_hashes": 0,
+            "checked_three_source_parts": 0,
+            "error_count": 1,
+            "errors": ["missing_dataset_manifest_json"],
+        }
+
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return {
+            "ok": False,
+            "benchmarks_dir": root.name,
+            "expected_standard_count": EXPECTED_STANDARD_COUNT,
+            "expected_adversarial_count": EXPECTED_ADVERSARIAL_COUNT,
+            "expected_agent_task_count": EXPECTED_AGENT_TASK_COUNT,
+            "checked_hashes": 0,
+            "checked_three_source_parts": 0,
+            "error_count": 1,
+            "errors": [f"invalid_manifest_json:{type(exc).__name__}"],
+        }
+
+    if not isinstance(manifest, dict):
+        return {
+            "ok": False,
+            "benchmarks_dir": root.name,
+            "expected_standard_count": EXPECTED_STANDARD_COUNT,
+            "expected_adversarial_count": EXPECTED_ADVERSARIAL_COUNT,
+            "expected_agent_task_count": EXPECTED_AGENT_TASK_COUNT,
+            "checked_hashes": 0,
+            "checked_three_source_parts": 0,
+            "error_count": 1,
+            "errors": ["manifest_root_must_be_object"],
+        }
+
+    # 0. Frozen top-level metadata & split counts
+    if manifest.get("protocol_version") != FROZEN_PROTOCOL_VERSION:
+        errors.append(
+            f"invalid_protocol_version:expected={FROZEN_PROTOCOL_VERSION},actual={manifest.get('protocol_version')}"
+        )
+    for req_top in ("benchmark_name", "package_name"):
+        if not isinstance(manifest.get(req_top), str) or not manifest[req_top].strip():
+            errors.append(f"missing_or_invalid_top_field:{req_top}")
+
+    splits = manifest.get("splits")
+    pub_split = splits.get("public_dev_v0.1") if isinstance(splits, dict) else None
+    if not isinstance(pub_split, dict):
+        errors.append("missing_or_invalid_splits_public_dev_v0.1")
+    else:
+        for field, expected_val in (
+            ("standard_parts_count", EXPECTED_STANDARD_COUNT),
+            ("adversarial_and_paired_count", EXPECTED_ADVERSARIAL_COUNT),
+            ("positive_error_count", EXPECTED_POSITIVE_COUNT),
+            ("negative_equivalent_count", EXPECTED_NEGATIVE_COUNT),
+            ("agent_tasks_count", EXPECTED_AGENT_TASK_COUNT),
+        ):
+            actual_val = pub_split.get(field)
+            if type(actual_val) is not int or actual_val != expected_val:
+                errors.append(f"split_count_mismatch:{field}:expected={expected_val},actual={actual_val}")
+
+    raw_std = manifest.get("standard_parts")
+    raw_adv = manifest.get("adversarial_cases")
+    raw_tasks = manifest.get("agent_tasks")
+    if not isinstance(raw_std, list):
+        errors.append("missing_or_invalid_standard_parts_list")
+        raw_std = []
+    if not isinstance(raw_adv, list):
+        errors.append("missing_or_invalid_adversarial_cases_list")
+        raw_adv = []
+    if not isinstance(raw_tasks, list):
+        errors.append("missing_or_invalid_agent_tasks_list")
+        raw_tasks = []
+
+    if len(raw_std) != EXPECTED_STANDARD_COUNT:
+        errors.append(f"standard_parts_count_mismatch:expected={EXPECTED_STANDARD_COUNT},actual={len(raw_std)}")
+    if len(raw_adv) != EXPECTED_ADVERSARIAL_COUNT:
+        errors.append(f"adversarial_cases_count_mismatch:expected={EXPECTED_ADVERSARIAL_COUNT},actual={len(raw_adv)}")
+    if len(raw_tasks) != EXPECTED_AGENT_TASK_COUNT:
+        errors.append(f"agent_tasks_count_mismatch:expected={EXPECTED_AGENT_TASK_COUNT},actual={len(raw_tasks)}")
+
+    checked_hashes = 0
+    checked_three_source = 0
+
+    # 1. Verify standard parts: schema, uniqueness, strict root-confined paths, SHA-256, labels, and three-source truth
+    manifest_std_ids: set[str] = set()
+    manifest_std_dirs: set[str] = set()
+    req_std_fields = (
+        "part_id",
+        "category",
+        "split",
+        "license",
+        "step_relpath",
+        "step_sha256",
+        "spec_sha256",
+        "ground_truth_sha256",
+    )
+    for idx, entry in enumerate(raw_std):
+        if not isinstance(entry, dict):
+            errors.append(f"invalid_standard_entry_type:index={idx}")
+            continue
+        missing_fields = [f for f in req_std_fields if f not in entry]
+        if missing_fields:
+            errors.append(f"missing_standard_fields:index={idx}:{','.join(missing_fields)}")
+            continue
+
+        pid = entry["part_id"]
+        cat = entry["category"]
+        if not isinstance(pid, str) or not pid.strip():
+            errors.append(f"invalid_standard_part_id:index={idx}")
+            continue
+        if pid in manifest_std_ids:
+            errors.append(f"duplicate_standard_part_id:{pid}")
+            continue
+        manifest_std_ids.add(pid)
+
+        if cat not in STANDARD_CATEGORIES:
+            errors.append(f"invalid_standard_category:{pid}:{cat}")
+        if entry["split"] != "public_dev_v0.1":
+            errors.append(f"invalid_standard_split:{pid}:{entry['split']}")
+        if not isinstance(entry["license"], str) or not entry["license"].strip():
+            errors.append(f"invalid_standard_license:{pid}")
+
+        step_p, path_err = _resolve_within_root(root, entry["step_relpath"])
+        if path_err is not None or step_p is None:
+            errors.append(f"invalid_standard_path:{pid}:{path_err}")
+            continue
+
+        pdir = step_p.parent
+        rel_dir = pdir.relative_to(root).as_posix()
+        manifest_std_dirs.add(rel_dir)
+        expected_prefix = f"{cat}/"
+        if not rel_dir.startswith(expected_prefix):
+            errors.append(f"standard_category_dir_mismatch:{pid}:category={cat},dir={rel_dir}")
+
+        spec_p = pdir / "specification.json"
+        gt_p = pdir / "ground_truth.json"
+
+        for label, fp, exp_h in (
+            ("step", step_p, entry["step_sha256"]),
+            ("spec", spec_p, entry["spec_sha256"]),
+            ("ground_truth", gt_p, entry["ground_truth_sha256"]),
+        ):
+            if not _is_sha256_hex(exp_h):
+                errors.append(f"invalid_sha256_format:{pid}:{label}")
+                continue
+            if not fp.is_file():
+                errors.append(f"missing:{pid}:{label}")
+            else:
+                checked_hashes += 1
+                if _sha256_file(fp) != exp_h.lower():
+                    errors.append(f"sha256_mismatch:{pid}:{label}")
+
+        # Three-source consistency check & label verification (Rule A & B from BENCHMARK_PROTOCOL.md)
+        if gt_p.is_file() and spec_p.is_file():
+            checked_three_source += 1
+            try:
+                spec_obj = json.loads(spec_p.read_text(encoding="utf-8"))
+                gt = json.loads(gt_p.read_text(encoding="utf-8"))
+            except Exception as exc:
+                errors.append(f"invalid_part_json:{pid}:{type(exc).__name__}")
+                continue
+
+            if spec_obj.get("part_id") != pid:
+                errors.append(f"spec_part_id_mismatch:{pid}:actual={spec_obj.get('part_id')}")
+            if spec_obj.get("category") != cat:
+                errors.append(f"spec_category_mismatch:{pid}:expected={cat},actual={spec_obj.get('category')}")
+            if gt.get("part_id") != pid:
+                errors.append(f"gt_part_id_mismatch:{pid}:actual={gt.get('part_id')}")
+
+            tol = ToleranceSpec.model_validate(gt.get("tolerances", {}))
+            th = gt.get("analytical_theory", {})
+            sw = gt.get("solidworks_measured", {})
+            ocp = gt.get("ocp_independent", {})
+
+            th_v = th.get("volume_mm3", {}).get("value")
+            sw_v = sw.get("volume_mm3", {}).get("value")
+            ocp_v = ocp.get("volume_mm3", {}).get("value")
+            if th_v is not None:
+                v_tol = max(tol.volume_abs_mm3, abs(float(th_v)) * tol.volume_rel)
+                if sw_v is None or abs(float(sw_v) - float(th_v)) > v_tol:
+                    errors.append(f"three_source_vol_conflict_sw:{pid}:sw={sw_v},th={th_v}")
+                if ocp_v is None or abs(float(ocp_v) - float(th_v)) > v_tol:
+                    errors.append(f"three_source_vol_conflict_ocp:{pid}:ocp={ocp_v},th={th_v}")
+
+            th_a = th.get("surface_area_mm2", {}).get("value")
+            sw_a = sw.get("surface_area_mm2", {}).get("value")
+            ocp_a = ocp.get("surface_area_mm2", {}).get("value")
+            if th_a is not None:
+                a_tol = max(tol.surface_area_abs_mm2, abs(float(th_a)) * tol.surface_area_rel)
+                if sw_a is None or abs(float(sw_a) - float(th_a)) > a_tol:
+                    errors.append(f"three_source_area_conflict_sw:{pid}:sw={sw_a},th={th_a}")
+                if ocp_a is None or abs(float(ocp_a) - float(th_a)) > a_tol:
+                    errors.append(f"three_source_area_conflict_ocp:{pid}:ocp={ocp_a},th={th_a}")
+
+            th_c = th.get("centroid_mm", {}).get("value")
+            sw_c = sw.get("centroid_mm", {}).get("value")
+            ocp_c = ocp.get("centroid_mm", {}).get("value")
+            if th_c is not None:
+                if sw_c is None or math.dist(th_c, sw_c) > tol.centroid_mm:
+                    errors.append(f"three_source_centroid_conflict_sw:{pid}")
+                if ocp_c is None or math.dist(th_c, ocp_c) > tol.centroid_mm:
+                    errors.append(f"three_source_centroid_conflict_ocp:{pid}")
+
+    # 2. Verify adversarial & paired cases: schema, uniqueness, 27 pos / 5 neg labels, paths, SHA-256, case_meta sync
+    manifest_adv_ids: set[str] = set()
+    manifest_adv_dirs: set[str] = set()
+    pos_count = 0
+    neg_count = 0
+    req_adv_fields = (
+        "case_id",
+        "suite_group",
+        "error_category",
+        "expected_is_error",
+        "split",
+        "license",
+        "step_relpath",
+        "step_sha256",
+        "meta_sha256",
+    )
+    for idx, entry in enumerate(raw_adv):
+        if not isinstance(entry, dict):
+            errors.append(f"invalid_adversarial_entry_type:index={idx}")
+            continue
+        missing_fields = [f for f in req_adv_fields if f not in entry]
+        if missing_fields:
+            errors.append(f"missing_adversarial_fields:index={idx}:{','.join(missing_fields)}")
+            continue
+
+        cid = entry["case_id"]
+        if not isinstance(cid, str) or not cid.strip():
+            errors.append(f"invalid_adversarial_case_id:index={idx}")
+            continue
+        if cid in manifest_adv_ids:
+            errors.append(f"duplicate_adversarial_case_id:{cid}")
+            continue
+        if cid in manifest_std_ids:
+            errors.append(f"id_collision_std_vs_adv:{cid}")
+        manifest_adv_ids.add(cid)
+
+        suite_group = entry["suite_group"]
+        if suite_group not in ("adversarial", "discrimination"):
+            errors.append(f"invalid_suite_group:{cid}:{suite_group}")
+        if not isinstance(entry["error_category"], str) or not entry["error_category"].strip():
+            errors.append(f"invalid_error_category:{cid}")
+        if type(entry["expected_is_error"]) is not bool:
+            errors.append(f"invalid_expected_is_error_type:{cid}")
+        else:
+            if entry["expected_is_error"]:
+                pos_count += 1
+            else:
+                neg_count += 1
+        if entry["split"] != "public_dev_v0.1":
+            errors.append(f"invalid_adversarial_split:{cid}:{entry['split']}")
+        if not isinstance(entry["license"], str) or not entry["license"].strip():
+            errors.append(f"invalid_adversarial_license:{cid}")
+
+        step_p, path_err = _resolve_within_root(root, entry["step_relpath"])
+        if path_err is not None or step_p is None:
+            errors.append(f"invalid_adversarial_path:{cid}:{path_err}")
+            continue
+
+        cdir = step_p.parent
+        rel_dir = cdir.relative_to(root).as_posix()
+        manifest_adv_dirs.add(rel_dir)
+        if not rel_dir.startswith(f"{suite_group}/"):
+            errors.append(f"adversarial_group_dir_mismatch:{cid}:group={suite_group},dir={rel_dir}")
+
+        meta_p = cdir / "case_meta.json"
+        for label, fp, exp_h in (
+            ("step", step_p, entry["step_sha256"]),
+            ("case_meta", meta_p, entry["meta_sha256"]),
+        ):
+            if not _is_sha256_hex(exp_h):
+                errors.append(f"invalid_sha256_format:{cid}:{label}")
+                continue
+            if not fp.is_file():
+                errors.append(f"missing:{cid}:{label}")
+            else:
+                checked_hashes += 1
+                if _sha256_file(fp) != exp_h.lower():
+                    errors.append(f"sha256_mismatch:{cid}:{label}")
+
+        if meta_p.is_file():
+            try:
+                meta_obj = json.loads(meta_p.read_text(encoding="utf-8"))
+            except Exception as exc:
+                errors.append(f"invalid_case_meta_json:{cid}:{type(exc).__name__}")
+                continue
+            if meta_obj.get("case_id") != cid:
+                errors.append(f"case_meta_id_mismatch:{cid}:actual={meta_obj.get('case_id')}")
+            if type(meta_obj.get("expected_is_error")) is not bool or meta_obj.get("expected_is_error") != entry["expected_is_error"]:
+                errors.append(
+                    f"case_meta_label_mismatch:{cid}:manifest={entry['expected_is_error']},meta={meta_obj.get('expected_is_error')}"
+                )
+            if meta_obj.get("error_category") != entry["error_category"]:
+                errors.append(f"case_meta_error_category_mismatch:{cid}")
+            if meta_obj.get("suite_group", "adversarial") != suite_group:
+                errors.append(f"case_meta_suite_group_mismatch:{cid}")
+            ref_p, ref_err = _resolve_within_root(root, meta_obj.get("reference_step_relpath"), allow_benchmarks_prefix=False)
+            if ref_err is not None or ref_p is None or not ref_p.is_file():
+                errors.append(f"invalid_or_missing_reference_step:{cid}:{ref_err or meta_obj.get('reference_step_relpath')}")
+
+    if pos_count != EXPECTED_POSITIVE_COUNT:
+        errors.append(f"positive_label_count_mismatch:expected={EXPECTED_POSITIVE_COUNT},actual={pos_count}")
+    if neg_count != EXPECTED_NEGATIVE_COUNT:
+        errors.append(f"negative_label_count_mismatch:expected={EXPECTED_NEGATIVE_COUNT},actual={neg_count}")
+
+    # 3. Verify agent tasks: schema, uniqueness, root-confined path, SHA-256, JSON task_id match
+    manifest_task_ids: set[str] = set()
+    manifest_task_files: set[str] = set()
+    req_task_fields = ("task_id", "difficulty", "split", "license", "relpath", "sha256")
+    for idx, entry in enumerate(raw_tasks):
+        if not isinstance(entry, dict):
+            errors.append(f"invalid_agent_task_entry_type:index={idx}")
+            continue
+        missing_fields = [f for f in req_task_fields if f not in entry]
+        if missing_fields:
+            errors.append(f"missing_agent_task_fields:index={idx}:{','.join(missing_fields)}")
+            continue
+
+        tid = entry["task_id"]
+        if not isinstance(tid, str) or not tid.strip():
+            errors.append(f"invalid_agent_task_id:index={idx}")
+            continue
+        if tid in manifest_task_ids:
+            errors.append(f"duplicate_agent_task_id:{tid}")
+            continue
+        manifest_task_ids.add(tid)
+        if entry["split"] != "public_dev_v0.1":
+            errors.append(f"invalid_agent_task_split:{tid}:{entry['split']}")
+        if not isinstance(entry["difficulty"], str) or not entry["difficulty"].strip():
+            errors.append(f"invalid_agent_task_difficulty:{tid}")
+        if not isinstance(entry["license"], str) or not entry["license"].strip():
+            errors.append(f"invalid_agent_task_license:{tid}")
+
+        tp, path_err = _resolve_within_root(root, entry["relpath"])
+        if path_err is not None or tp is None:
+            errors.append(f"invalid_agent_task_path:{tid}:{path_err}")
+            continue
+
+        manifest_task_files.add(tp.relative_to(root).as_posix())
+        if not _is_sha256_hex(entry["sha256"]):
+            errors.append(f"invalid_sha256_format:{tid}:agent_task")
+            continue
+        if not tp.is_file():
+            errors.append(f"missing:{tid}:agent_task")
+        else:
+            checked_hashes += 1
+            if _sha256_file(tp) != entry["sha256"].lower():
+                errors.append(f"sha256_mismatch:{tid}:agent_task")
+            try:
+                t_obj = json.loads(tp.read_text(encoding="utf-8"))
+                if t_obj.get("task_id") != tid:
+                    errors.append(f"agent_task_id_mismatch:{tid}:actual={t_obj.get('task_id')}")
+            except Exception as exc:
+                errors.append(f"invalid_agent_task_json:{tid}:{type(exc).__name__}")
+
+    # 4. Exact discovered-set reconciliation inside `root` (catches both missing AND extra undocumented dirs/tasks!)
+    allowed_top_dirs = set(STANDARD_CATEGORIES) | {"adversarial", "agent_tasks"}
+    for child in sorted(root.iterdir()):
+        if child.is_dir() and child.name not in allowed_top_dirs:
+            errors.append(f"unexpected_top_level_dir:{child.name}")
+
+    discovered_std_dirs: set[str] = set()
+    discovered_adv_dirs: set[str] = set()
+    for cat in STANDARD_CATEGORIES:
+        cat_dir = root / cat
+        if not cat_dir.is_dir():
+            continue
+        for sub in sorted(cat_dir.iterdir()):
+            if not sub.is_dir():
+                continue
+            rel = sub.relative_to(root).as_posix()
+            if cat == "discrimination" and (sub / "case_meta.json").is_file() and not (sub / "specification.json").is_file():
+                discovered_adv_dirs.add(rel)
+            else:
+                discovered_std_dirs.add(rel)
+
+    adv_root = root / "adversarial"
+    if adv_root.is_dir():
+        for sub in sorted(adv_root.iterdir()):
+            if sub.is_dir():
+                discovered_adv_dirs.add(sub.relative_to(root).as_posix())
+        for meta_p in sorted(adv_root.rglob("case_meta.json")):
+            discovered_adv_dirs.add(meta_p.parent.relative_to(root).as_posix())
+
+    discovered_task_files: set[str] = set()
+    tasks_root = root / "agent_tasks"
+    if tasks_root.is_dir():
+        for item in sorted(tasks_root.rglob("*")):
+            if item.is_file():
+                discovered_task_files.add(item.relative_to(root).as_posix())
+
+    for extra in sorted(discovered_std_dirs - manifest_std_dirs):
+        errors.append(f"extra_undocumented_standard_dir:{extra}")
+    for missing_d in sorted(manifest_std_dirs - discovered_std_dirs):
+        errors.append(f"missing_discovered_standard_dir:{missing_d}")
+    for extra in sorted(discovered_adv_dirs - manifest_adv_dirs):
+        errors.append(f"extra_undocumented_adversarial_dir:{extra}")
+    for missing_d in sorted(manifest_adv_dirs - discovered_adv_dirs):
+        errors.append(f"missing_discovered_adversarial_dir:{missing_d}")
+    for extra in sorted(discovered_task_files - manifest_task_files):
+        errors.append(f"extra_undocumented_agent_task:{extra}")
+    for missing_t in sorted(manifest_task_files - discovered_task_files):
+        errors.append(f"missing_discovered_agent_task:{missing_t}")
+
+    if checked_hashes != EXPECTED_TOTAL_HASHES:
+        errors.append(f"checked_hashes_mismatch:expected={EXPECTED_TOTAL_HASHES},actual={checked_hashes}")
+    if checked_three_source != EXPECTED_STANDARD_COUNT:
+        errors.append(
+            f"checked_three_source_mismatch:expected={EXPECTED_STANDARD_COUNT},actual={checked_three_source}"
+        )
+
+    return {
+        "ok": len(errors) == 0,
+        "benchmarks_dir": root.name,
+        "protocol_version": manifest.get("protocol_version"),
+        "expected_standard_count": EXPECTED_STANDARD_COUNT,
+        "expected_adversarial_count": EXPECTED_ADVERSARIAL_COUNT,
+        "expected_positive_count": EXPECTED_POSITIVE_COUNT,
+        "expected_negative_count": EXPECTED_NEGATIVE_COUNT,
+        "expected_agent_task_count": EXPECTED_AGENT_TASK_COUNT,
+        "discovered_standard_count": len(discovered_std_dirs),
+        "discovered_adversarial_count": len(discovered_adv_dirs),
+        "discovered_agent_task_count": len(discovered_task_files),
+        "manifest_positive_count": pos_count,
+        "manifest_negative_count": neg_count,
+        "checked_hashes": checked_hashes,
+        "checked_three_source_parts": checked_three_source,
+        "error_count": len(errors),
+        "errors": errors,
+    }
+
+
+def run_benchmark_suite(
+    benchmarks_dir: Path | str,
+    suite: str = "all",
+    minimal_ids: set[str] | None = None,
+) -> dict[str, Any]:
+    """Run validation across standard benchmark cases and detection across adversarial/paired cases."""
+    t_start = time.perf_counter()
+    root = Path(benchmarks_dir).resolve()
+
+    standard_dirs = ["primitives", "holes", "fillets", "patterns", "mechanical", "discrimination"]
+    standard_results: list[dict[str, Any]] = []
+    adversarial_results: list[dict[str, Any]] = []
+
+    run_standard = suite in ("all", "standard", "minimal") or suite in standard_dirs
+    run_adv = suite in ("all", "adversarial", "discrimination", "minimal")
+
+    # 1. Validate standard benchmark parts against their specification.json
+    if run_standard:
+        target_cats = [suite] if suite in standard_dirs else standard_dirs
+        for cat in target_cats:
+            cat_dir = root / cat
+            if not cat_dir.is_dir():
+                continue
+            for part_dir in sorted(cat_dir.iterdir()):
+                if not part_dir.is_dir():
+                    continue
+                spec_path = part_dir / "specification.json"
+                if not spec_path.is_file():
+                    if (part_dir / "case_meta.json").is_file():
+                        # Discrimination decoy directory handled in adversarial/discrimination phase
+                        continue
+                    if minimal_ids is not None and part_dir.name not in minimal_ids:
+                        continue
+                    standard_results.append(
+                        {
+                            "part_id": part_dir.name,
+                            "name": part_dir.name,
+                            "category": cat,
+                            "test_purpose": "",
+                            "step_relpath": "",
+                            "preview_relpath": None,
+                            "verdict": Verdict.FAIL.value,
+                            "failed_checks": ["missing_specification_json"],
+                            "not_verified_checks": [],
+                            "elapsed_ms": 0.0,
+                            "checks": [],
+                            "inspection": None,
+                            "ground_truth_summary": None,
+                        }
+                    )
+                    continue
+                spec_data = json.loads(spec_path.read_text(encoding="utf-8"))
+                part_id = spec_data.get("part_id", part_dir.name)
+                if minimal_ids is not None and part_id not in minimal_ids:
+                    continue
+                step_path = part_dir / f"{part_id}.step"
+                if not step_path.is_file():
+                    standard_results.append(
+                        {
+                            "part_id": part_id,
+                            "name": spec_data.get("name", part_id),
+                            "category": spec_data.get("category", cat),
+                            "test_purpose": spec_data.get("test_purpose", ""),
+                            "step_relpath": "",
+                            "preview_relpath": None,
+                            "verdict": Verdict.FAIL.value,
+                            "failed_checks": ["missing_step_file"],
+                            "not_verified_checks": [],
+                            "elapsed_ms": 0.0,
+                            "checks": [],
+                            "inspection": None,
+                            "ground_truth_summary": None,
+                        }
+                    )
+                    continue
+
+                val = validate_step_against_spec(step_path, spec_path)
+                gt_path = part_dir / "ground_truth.json"
+                gt_data = json.loads(gt_path.read_text(encoding="utf-8")) if gt_path.is_file() else None
+                preview_path = part_dir / "preview.png"
+
+                standard_results.append(
+                    {
+                        "part_id": part_id,
+                        "name": spec_data.get("name", part_id),
+                        "category": spec_data.get("category", cat),
+                        "test_purpose": spec_data.get("test_purpose", ""),
+                        "step_relpath": str(step_path.relative_to(root)).replace("\\", "/"),
+                        "preview_relpath": (
+                            str(preview_path.relative_to(root)).replace("\\", "/")
+                            if preview_path.is_file()
+                            else None
+                        ),
+                        "verdict": val.verdict.value,
+                        "failed_checks": val.failed_checks,
+                        "not_verified_checks": val.not_verified_checks,
+                        "elapsed_ms": val.elapsed_ms,
+                        "checks": [c.model_dump() for c in val.checks],
+                        "inspection": val.inspection.model_dump(),
+                        "ground_truth_summary": (
+                            {
+                                "analytical_volume_mm3": gt_data.get("analytical_theory", {})
+                                .get("volume_mm3", {})
+                                .get("value"),
+                                "sw_volume_mm3": gt_data.get("solidworks_measured", {})
+                                .get("volume_mm3", {})
+                                .get("value"),
+                                "ocp_volume_mm3": round(val.inspection.volume_mm3, 4),
+                                "not_verified_fields": gt_data.get("not_verified_fields", []),
+                            }
+                            if gt_data
+                            else None
+                        ),
+                    }
+                )
+
+    # 2. Evaluate adversarial error models + equivalent (true negative) models + Group F decoys
+    if run_adv:
+        manifest_paths: list[Path] = []
+        adv_dir = root / "adversarial"
+        if adv_dir.is_dir():
+            manifest_paths.extend(sorted(adv_dir.rglob("case_meta.json")))
+        disc_dir = root / "discrimination"
+        if disc_dir.is_dir():
+            manifest_paths.extend(sorted(disc_dir.rglob("case_meta.json")))
+
+        for meta_path in manifest_paths:
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            case_id = meta["case_id"]
+            if minimal_ids is not None and case_id not in minimal_ids:
+                continue
+            if suite == "discrimination" and meta.get("suite_group") != "discrimination":
+                continue
+
+            cand_step = (meta_path.parent / meta["candidate_step"]).resolve(strict=False)
+            ref_step_resolved, ref_path_err = _resolve_within_root(
+                root, meta.get("reference_step_relpath"), allow_benchmarks_prefix=False
+            )
+            cand_in_root = True
+            try:
+                cand_step.relative_to(root)
+            except ValueError:
+                cand_in_root = False
+            ref_step = ref_step_resolved if ref_step_resolved is not None else (root / "__invalid_ref__")
+            if (not cand_in_root) or (ref_path_err is not None) or (not cand_step.is_file()) or (not ref_step.is_file()):
+                missing = []
+                if not cand_in_root:
+                    missing.append(f"candidate_step_escapes_root:{meta['candidate_step']}")
+                elif not cand_step.is_file():
+                    missing.append(f"missing_candidate_step:{cand_step.name}")
+                if ref_path_err is not None:
+                    missing.append(f"reference_step_invalid:{ref_path_err}")
+                elif not ref_step.is_file():
+                    missing.append(f"missing_reference_step:{meta['reference_step_relpath']}")
+                adversarial_results.append(
+                    {
+                        "case_id": case_id,
+                        "name": meta.get("name", case_id),
+                        "error_category": meta["error_category"],
+                        "suite_group": meta.get("suite_group", "adversarial"),
+                        "expected_is_error": bool(meta["expected_is_error"]),
+                        "description": meta.get("description", ""),
+                        "reference_step_relpath": meta["reference_step_relpath"],
+                        "candidate_step_relpath": str(cand_step.relative_to(root)).replace("\\", "/"),
+                        "preview_relpath": None,
+                        "ref_preview_relpath": None,
+                        "predicted_is_error": None,
+                        "verdict": Verdict.NOT_VERIFIED.value,
+                        "outcome": "NOT_VERIFIED",
+                        "volume_diff_mm3": None,
+                        "surface_area_diff_mm2": None,
+                        "centroid_distance_mm": None,
+                        "bbox_max_diff_mm": None,
+                        "symmetric_diff_volume_mm3": None,
+                        "boolean_iou": None,
+                        "hausdorff_distance_mm": None,
+                        "mean_surface_distance_mm": None,
+                        "max_hole_center_err_mm": None,
+                        "reasons": missing,
+                        "rigid_alignment_diagnostic": None,
+                        "elapsed_ms": 0.0,
+                    }
+                )
+                continue
+
+            # Tolerances come from reference part's specification.json (strict, unbiased!)
+            ref_spec_path = ref_step.parent / "specification.json"
+            tol = ToleranceSpec()
+            if ref_spec_path.is_file():
+                ref_spec = PartSpecification.model_validate(
+                    json.loads(ref_spec_path.read_text(encoding="utf-8"))
+                )
+                tol = ref_spec.tolerances
+
+            # Pure geometric comparison in STRICT coordinate mode (no filename/ID leakage!)
+            cmp_strict = compare_step_files(ref_step, cand_step, tolerances=tol, allow_rigid_alignment=False)
+
+            expected_is_error = bool(meta["expected_is_error"])
+            predicted_is_error = cmp_strict.verdict == Verdict.FAIL
+
+            if cmp_strict.verdict == Verdict.NOT_VERIFIED:
+                outcome = "NOT_VERIFIED"
+            elif expected_is_error and predicted_is_error:
+                outcome = "TP"
+            elif (not expected_is_error) and predicted_is_error:
+                outcome = "FP"
+            elif (not expected_is_error) and (not predicted_is_error):
+                outcome = "TN"
+            else:
+                outcome = "FN"
+
+            # Optional secondary diagnostic with rigid alignment for coordinate/rotation errors
+            aligned_note = None
+            if meta.get("error_category") in ("coordinate_rotation", "mirror_direction"):
+                cmp_al = compare_step_files(ref_step, cand_step, tolerances=tol, allow_rigid_alignment=True)
+                aligned_note = {
+                    "aligned_pass": cmp_al.aligned_pass,
+                    "rotation_deg": cmp_al.alignment.rotation_deg,
+                    "translation_mm": cmp_al.alignment.translation_mm,
+                }
+
+            preview_path = meta_path.parent / "preview.png"
+            ref_preview_path = ref_step.parent / "preview.png"
+
+            adversarial_results.append(
+                {
+                    "case_id": case_id,
+                    "name": meta.get("name", case_id),
+                    "error_category": meta["error_category"],
+                    "suite_group": meta.get("suite_group", "adversarial"),
+                    "expected_is_error": expected_is_error,
+                    "description": meta.get("description", ""),
+                    "reference_step_relpath": meta["reference_step_relpath"],
+                    "candidate_step_relpath": str(cand_step.relative_to(root)).replace("\\", "/"),
+                    "preview_relpath": (
+                        str(preview_path.relative_to(root)).replace("\\", "/")
+                        if preview_path.is_file()
+                        else None
+                    ),
+                    "ref_preview_relpath": (
+                        str(ref_preview_path.relative_to(root)).replace("\\", "/")
+                        if ref_preview_path.is_file()
+                        else None
+                    ),
+                    "predicted_is_error": predicted_is_error,
+                    "verdict": cmp_strict.verdict.value,
+                    "outcome": outcome,
+                    "volume_diff_mm3": cmp_strict.volume_diff_mm3,
+                    "surface_area_diff_mm2": cmp_strict.surface_area_diff_mm2,
+                    "centroid_distance_mm": cmp_strict.centroid_distance_mm,
+                    "bbox_max_diff_mm": cmp_strict.bbox_max_diff_mm,
+                    "symmetric_diff_volume_mm3": cmp_strict.symmetric_diff_volume_mm3,
+                    "boolean_iou": cmp_strict.boolean_iou,
+                    "hausdorff_distance_mm": cmp_strict.hausdorff_distance_mm,
+                    "mean_surface_distance_mm": cmp_strict.mean_surface_distance_mm,
+                    "max_hole_center_err_mm": cmp_strict.max_hole_center_err_mm,
+                    "reasons": cmp_strict.reasons,
+                    "rigid_alignment_diagnostic": aligned_note,
+                    "elapsed_ms": cmp_strict.elapsed_ms,
+                }
+            )
+
+    # Aggregate statistics
+    std_pass = sum(1 for r in standard_results if r["verdict"] == "PASS")
+    std_fail = sum(1 for r in standard_results if r["verdict"] == "FAIL")
+    std_nv = sum(1 for r in standard_results if r["verdict"] == "NOT_VERIFIED")
+
+    tp = sum(1 for r in adversarial_results if r["outcome"] == "TP")
+    fp = sum(1 for r in adversarial_results if r["outcome"] == "FP")
+    tn = sum(1 for r in adversarial_results if r["outcome"] == "TN")
+    fn = sum(1 for r in adversarial_results if r["outcome"] == "FN")
+    adv_nv = sum(1 for r in adversarial_results if r["outcome"] == "NOT_VERIFIED")
+
+    per_cat: dict[str, dict[str, int]] = defaultdict(
+        lambda: {"tp": 0, "fp": 0, "tn": 0, "fn": 0, "not_verified": 0, "total_ms": 0}
+    )
+    for r in adversarial_results:
+        c = per_cat[r["error_category"]]
+        out = r["outcome"]
+        if out == "TP":
+            c["tp"] += 1
+        elif out == "FP":
+            c["fp"] += 1
+        elif out == "TN":
+            c["tn"] += 1
+        elif out == "FN":
+            c["fn"] += 1
+        else:
+            c["not_verified"] += 1
+        c["total_ms"] += r["elapsed_ms"]
+
+    per_category_metrics = {}
+    for cat, counts in sorted(per_cat.items()):
+        m = _compute_prf(counts["tp"], counts["fp"], counts["tn"], counts["fn"])
+        m["not_verified"] = counts["not_verified"]
+        n_cat = counts["tp"] + counts["fp"] + counts["tn"] + counts["fn"] + counts["not_verified"]
+        m["count"] = n_cat
+        m["avg_elapsed_ms"] = round(counts["total_ms"] / max(1, n_cat), 2)
+        per_category_metrics[cat] = m
+
+    overall_adv = _compute_prf(tp, fp, tn, fn)
+    overall_adv["not_verified"] = adv_nv
+    overall_adv["total_cases"] = len(adversarial_results)
+    overall_adv["avg_elapsed_ms"] = (
+        round(sum(r["elapsed_ms"] for r in adversarial_results) / len(adversarial_results), 2)
+        if adversarial_results
+        else 0.0
+    )
+
+    total_elapsed_ms = round((time.perf_counter() - t_start) * 1000.0, 2)
+    return {
+        "suite": suite,
+        "benchmarks_dir": str(root),
+        "environment": _collect_env_info(),
+        "total_elapsed_ms": total_elapsed_ms,
+        "standard_summary": {
+            "total": len(standard_results),
+            "pass": std_pass,
+            "fail": std_fail,
+            "not_verified": std_nv,
+            "pass_rate": round(std_pass / len(standard_results), 4) if standard_results else None,
+            "avg_elapsed_ms": (
+                round(sum(r["elapsed_ms"] for r in standard_results) / len(standard_results), 2)
+                if standard_results
+                else 0.0
+            ),
+        },
+        "adversarial_summary": {
+            "overall": overall_adv,
+            "by_category": per_category_metrics,
+        },
+        "standard_results": standard_results,
+        "adversarial_results": adversarial_results,
+    }

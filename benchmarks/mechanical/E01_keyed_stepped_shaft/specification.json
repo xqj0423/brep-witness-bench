@@ -1,0 +1,67 @@
+{
+  "part_id": "E01_keyed_stepped_shaft",
+  "name": "Stepped Drive Shaft with Keyway",
+  "category": "mechanical",
+  "test_purpose": "Multi-diameter stepped shaft with milled rectangular keyway testing curved-intersection analytical accuracy.",
+  "units": "mm",
+  "coordinate_system": "Right-handed Cartesian (X right, Y up/back, Z up/front), origin at part datum",
+  "design_parameters": {
+    "d1_mm": 24.0,
+    "l1_mm": 30.0,
+    "d2_mm": 36.0,
+    "l2_mm": 40.0,
+    "d3_mm": 20.0,
+    "l3_mm": 25.0,
+    "key_width_mm": 6.0,
+    "key_depth_mm": 3.5,
+    "key_z1_mm": 5.0,
+    "key_z2_mm": 25.0
+  },
+  "expected_solid_count": 1,
+  "expected_volume_mm3": 61735.84655087958,
+  "expected_surface_area_mm2": 10556.34559086438,
+  "expected_centroid_mm": [
+    0.0,
+    -0.066817,
+    46.669934
+  ],
+  "expected_bbox_mm": {
+    "min_mm": [
+      -18.0,
+      -18.0,
+      0.0
+    ],
+    "max_mm": [
+      18.0,
+      18.0,
+      95.0
+    ],
+    "size_mm": [
+      36.0,
+      36.0,
+      95.0
+    ]
+  },
+  "expected_holes": [],
+  "expected_fillet_radii_mm": null,
+  "expected_chamfer_sizes_mm": null,
+  "expected_pattern_params": null,
+  "tolerances": {
+    "volume_abs_mm3": 1.0,
+    "volume_rel": 0.001,
+    "surface_area_abs_mm2": 2.0,
+    "surface_area_rel": 0.002,
+    "centroid_mm": 0.05,
+    "bbox_mm": 0.05,
+    "hole_center_mm": 0.05,
+    "hole_diameter_mm": 0.05,
+    "hole_depth_mm": 0.05,
+    "hole_axis_deg": 0.5,
+    "fillet_radius_mm": 0.05,
+    "symmetric_diff_mm3": 1.0,
+    "surface_distance_mm": 0.05
+  },
+  "provenance_notes": {
+    "expected_values_source": "analytical_theory (brep_witness_bench.math_truth) — strictly independent of SOLIDWORKS and Open CASCADE"
+  }
+}

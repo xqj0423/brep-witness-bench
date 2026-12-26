@@ -1,0 +1,47 @@
+{
+  "case_id": "EQ02_cylinder_revolve_vs_extrude",
+  "name": "Equivalent Cylinder (Revolve vs Extrude)",
+  "suite_group": "adversarial",
+  "error_category": "equivalent_construction_method",
+  "expected_is_error": false,
+  "description": "Identical D40x60 mm cylinder constructed via 360 deg Revolve instead of circle Extrude.",
+  "reference_part_id": "A02_cylinder",
+  "reference_step_relpath": "primitives/A02_cylinder/A02_cylinder.step",
+  "candidate_step": "EQ02_cylinder_revolve_vs_extrude.step",
+  "step_ap": 214,
+  "sw_measured": {
+    "volume_mm3": 75398.223686,
+    "surface_area_mm2": 10053.096491,
+    "centroid_mm": [
+      0.0,
+      0.0,
+      30.0
+    ],
+    "bbox_mm": {
+      "min_mm": [
+        -20.0,
+        -20.0,
+        0.0
+      ],
+      "max_mm": [
+        20.0,
+        20.0,
+        60.0
+      ],
+      "size_mm": [
+        40.0,
+        40.0,
+        60.0
+      ]
+    },
+    "solid_count": 1,
+    "sketches": [
+      {
+        "name": "草图1",
+        "status_code": 2,
+        "status_label": "UnderDefined"
+      }
+    ],
+    "rebuild_errors": []
+  }
+}

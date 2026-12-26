@@ -1,0 +1,163 @@
+{
+  "part_id": "B05_asymmetric_multi_hole_plate",
+  "name": "Asymmetric Multi-Diameter Hole Plate",
+  "category": "holes",
+  "test_purpose": "Zero rotational/mirror symmetry plate with 5 mixed-diameter holes testing strict coordinate sensitivity.",
+  "units": "mm",
+  "coordinate_system": "Right-handed Cartesian (X right, Y up/back, Z up/front), origin at part datum",
+  "design_parameters": {
+    "length_mm": 120.0,
+    "width_mm": 80.0,
+    "thickness_mm": 10.0,
+    "holes": [
+      {
+        "x": 18.0,
+        "y": 16.0,
+        "d": 8.0
+      },
+      {
+        "x": 48.0,
+        "y": 62.0,
+        "d": 10.0
+      },
+      {
+        "x": 96.0,
+        "y": 22.0,
+        "d": 12.0
+      },
+      {
+        "x": 102.0,
+        "y": 64.0,
+        "d": 8.0
+      },
+      {
+        "x": 62.0,
+        "y": 34.0,
+        "d": 14.0
+      }
+    ]
+  },
+  "expected_solid_count": 1,
+  "expected_volume_mm3": 91538.9384319025,
+  "expected_surface_area_mm2": 23941.415866247193,
+  "expected_centroid_mm": [
+    59.624542,
+    40.134533,
+    5.0
+  ],
+  "expected_bbox_mm": {
+    "min_mm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "max_mm": [
+      120.0,
+      80.0,
+      10.0
+    ],
+    "size_mm": [
+      120.0,
+      80.0,
+      10.0
+    ]
+  },
+  "expected_holes": [
+    {
+      "center_mm": [
+        18.0,
+        16.0,
+        5.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_mm": 8.0,
+      "depth_mm": 10.0,
+      "hole_kind": "through"
+    },
+    {
+      "center_mm": [
+        48.0,
+        62.0,
+        5.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_mm": 10.0,
+      "depth_mm": 10.0,
+      "hole_kind": "through"
+    },
+    {
+      "center_mm": [
+        96.0,
+        22.0,
+        5.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_mm": 12.0,
+      "depth_mm": 10.0,
+      "hole_kind": "through"
+    },
+    {
+      "center_mm": [
+        102.0,
+        64.0,
+        5.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_mm": 8.0,
+      "depth_mm": 10.0,
+      "hole_kind": "through"
+    },
+    {
+      "center_mm": [
+        62.0,
+        34.0,
+        5.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_mm": 14.0,
+      "depth_mm": 10.0,
+      "hole_kind": "through"
+    }
+  ],
+  "expected_fillet_radii_mm": null,
+  "expected_chamfer_sizes_mm": null,
+  "expected_pattern_params": null,
+  "tolerances": {
+    "volume_abs_mm3": 1.0,
+    "volume_rel": 0.001,
+    "surface_area_abs_mm2": 2.0,
+    "surface_area_rel": 0.002,
+    "centroid_mm": 0.05,
+    "bbox_mm": 0.05,
+    "hole_center_mm": 0.05,
+    "hole_diameter_mm": 0.05,
+    "hole_depth_mm": 0.05,
+    "hole_axis_deg": 0.5,
+    "fillet_radius_mm": 0.05,
+    "symmetric_diff_mm3": 1.0,
+    "surface_distance_mm": 0.05
+  },
+  "provenance_notes": {
+    "expected_values_source": "analytical_theory (brep_witness_bench.math_truth) — strictly independent of SOLIDWORKS and Open CASCADE"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "case_id": "ADV08_fillet_radius_wrong",
+  "name": "Wrong Fillet Radius (R5 vs R8)",
+  "suite_group": "adversarial",
+  "error_category": "fillet_radius_error",
+  "expected_is_error": true,
+  "description": "Single-edge fillet radius reduced from R8 mm to R5 mm.",
+  "reference_part_id": "C01_single_edge_fillet",
+  "reference_step_relpath": "fillets/C01_single_edge_fillet/C01_single_edge_fillet.step",
+  "candidate_step": "ADV08_fillet_radius_wrong.step",
+  "step_ap": 214,
+  "sw_measured": {
+    "volume_mm3": 69892.699082,
+    "surface_area_mm2": 11746.349541,
+    "centroid_mm": [
+      34.947982,
+      24.963334,
+      10.0
+    ],
+    "bbox_mm": {
+      "min_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "max_mm": [
+        70.0,
+        50.0,
+        20.0
+      ],
+      "size_mm": [
+        70.0,
+        50.0,
+        20.0
+      ]
+    },
+    "solid_count": 1,
+    "sketches": [
+      {
+        "name": "草图1",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      }
+    ],
+    "rebuild_errors": []
+  }
+}

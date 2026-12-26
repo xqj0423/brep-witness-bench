@@ -1,0 +1,52 @@
+{
+  "case_id": "ADV06_extra_hole",
+  "name": "Extra Center Hole (5 of 4)",
+  "suite_group": "adversarial",
+  "error_category": "extra_hole",
+  "expected_is_error": true,
+  "description": "Spurious 5th hole (D=8 mm) added at plate center (50, 30).",
+  "reference_part_id": "C02_multi_edge_fillet",
+  "reference_step_relpath": "fillets/C02_multi_edge_fillet/C02_multi_edge_fillet.step",
+  "candidate_step": "ADV06_extra_hole.step",
+  "step_ap": 214,
+  "sw_measured": {
+    "volume_mm3": 57409.469216,
+    "surface_area_mm2": 15887.026464,
+    "centroid_mm": [
+      50.0,
+      30.0,
+      5.0
+    ],
+    "bbox_mm": {
+      "min_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "max_mm": [
+        100.0,
+        60.0,
+        10.0
+      ],
+      "size_mm": [
+        100.0,
+        60.0,
+        10.0
+      ]
+    },
+    "solid_count": 1,
+    "sketches": [
+      {
+        "name": "草图1",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      },
+      {
+        "name": "草图2",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      }
+    ],
+    "rebuild_errors": []
+  }
+}

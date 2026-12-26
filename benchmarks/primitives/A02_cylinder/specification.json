@@ -1,0 +1,59 @@
+{
+  "part_id": "A02_cylinder",
+  "name": "Solid Right Cylinder",
+  "category": "primitives",
+  "test_purpose": "Verifies convex cylindrical boss classification is NEVER confused with a cylindrical hole.",
+  "units": "mm",
+  "coordinate_system": "Right-handed Cartesian (X right, Y up/back, Z up/front), origin at part datum",
+  "design_parameters": {
+    "diameter_mm": 40.0,
+    "height_mm": 60.0
+  },
+  "expected_solid_count": 1,
+  "expected_volume_mm3": 75398.22368615503,
+  "expected_surface_area_mm2": 10053.096491487338,
+  "expected_centroid_mm": [
+    0.0,
+    0.0,
+    30.0
+  ],
+  "expected_bbox_mm": {
+    "min_mm": [
+      -20.0,
+      -20.0,
+      0.0
+    ],
+    "max_mm": [
+      20.0,
+      20.0,
+      60.0
+    ],
+    "size_mm": [
+      40.0,
+      40.0,
+      60.0
+    ]
+  },
+  "expected_holes": [],
+  "expected_fillet_radii_mm": null,
+  "expected_chamfer_sizes_mm": null,
+  "expected_pattern_params": null,
+  "tolerances": {
+    "volume_abs_mm3": 1.0,
+    "volume_rel": 0.001,
+    "surface_area_abs_mm2": 2.0,
+    "surface_area_rel": 0.002,
+    "centroid_mm": 0.05,
+    "bbox_mm": 0.05,
+    "hole_center_mm": 0.05,
+    "hole_diameter_mm": 0.05,
+    "hole_depth_mm": 0.05,
+    "hole_axis_deg": 0.5,
+    "fillet_radius_mm": 0.05,
+    "symmetric_diff_mm3": 1.0,
+    "surface_distance_mm": 0.05
+  },
+  "provenance_notes": {
+    "expected_values_source": "analytical_theory (brep_witness_bench.math_truth) — strictly independent of SOLIDWORKS and Open CASCADE"
+  }
+}

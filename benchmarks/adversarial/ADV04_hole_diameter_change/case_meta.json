@@ -1,0 +1,52 @@
+{
+  "case_id": "ADV04_hole_diameter_change",
+  "name": "Hole Diameter +0.5 mm Error",
+  "suite_group": "adversarial",
+  "error_category": "hole_diameter_error",
+  "expected_is_error": true,
+  "description": "Hole diameter enlarged from 16.0 mm to 16.5 mm at exact nominal center.",
+  "reference_part_id": "B01_single_through_hole",
+  "reference_step_relpath": "holes/B01_single_through_hole/B01_single_through_hole.step",
+  "candidate_step": "ADV04_hole_diameter_change.step",
+  "step_ap": 214,
+  "sw_measured": {
+    "volume_mm3": 55034.1042,
+    "surface_area_mm2": 13154.386045,
+    "centroid_mm": [
+      40.0,
+      30.0,
+      6.0
+    ],
+    "bbox_mm": {
+      "min_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "max_mm": [
+        80.0,
+        60.0,
+        12.0
+      ],
+      "size_mm": [
+        80.0,
+        60.0,
+        12.0
+      ]
+    },
+    "solid_count": 1,
+    "sketches": [
+      {
+        "name": "草图1",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      },
+      {
+        "name": "草图2",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      }
+    ],
+    "rebuild_errors": []
+  }
+}

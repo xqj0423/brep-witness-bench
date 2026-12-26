@@ -1,0 +1,52 @@
+{
+  "case_id": "ADV19_countersink_angle_wrong",
+  "name": "Wrong Countersink Angle (120 vs 90 deg)",
+  "suite_group": "adversarial",
+  "error_category": "countersink_angle_error",
+  "expected_is_error": true,
+  "description": "Countersink included angle changed from 90 deg to 120 deg at same D20 top opening.",
+  "reference_part_id": "B04_countersunk_hole",
+  "reference_step_relpath": "holes/B04_countersunk_hole/B04_countersunk_hole.step",
+  "candidate_step": "ADV19_countersink_angle_wrong.step",
+  "step_ap": 214,
+  "sw_measured": {
+    "volume_mm3": 75241.063045,
+    "surface_area_mm2": 14371.335679,
+    "centroid_mm": [
+      40.0,
+      30.0,
+      7.971482
+    ],
+    "bbox_mm": {
+      "min_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "max_mm": [
+        80.0,
+        60.0,
+        16.0
+      ],
+      "size_mm": [
+        80.0,
+        60.0,
+        16.0
+      ]
+    },
+    "solid_count": 1,
+    "sketches": [
+      {
+        "name": "草图1",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      },
+      {
+        "name": "草图2",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      }
+    ],
+    "rebuild_errors": []
+  }
+}

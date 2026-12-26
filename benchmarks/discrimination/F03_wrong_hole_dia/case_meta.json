@@ -1,0 +1,52 @@
+{
+  "case_id": "F03_wrong_hole_dia",
+  "name": "Same-Count Enlarged Center Hole Diameter",
+  "suite_group": "discrimination",
+  "error_category": "hole_diameter_error",
+  "expected_is_error": true,
+  "description": "Same 3 hole centers; middle hole diameter changed from 10 mm to 12 mm.",
+  "reference_part_id": "F03_same_hole_count_diff_dia",
+  "reference_step_relpath": "discrimination/F03_same_hole_count_diff_dia/F03_same_hole_count_diff_dia.step",
+  "candidate_step": "F03_wrong_hole_dia.step",
+  "step_ap": 214,
+  "sw_measured": {
+    "volume_mm3": 57298.230318,
+    "surface_area_mm2": 15664.955713,
+    "centroid_mm": [
+      50.0,
+      30.0,
+      5.0
+    ],
+    "bbox_mm": {
+      "min_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "max_mm": [
+        100.0,
+        60.0,
+        10.0
+      ],
+      "size_mm": [
+        100.0,
+        60.0,
+        10.0
+      ]
+    },
+    "solid_count": 1,
+    "sketches": [
+      {
+        "name": "草图1",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      },
+      {
+        "name": "草图2",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      }
+    ],
+    "rebuild_errors": []
+  }
+}

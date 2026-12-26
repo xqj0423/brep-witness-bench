@@ -1,0 +1,107 @@
+{
+  "part_id": "E05_ribbed_bracket",
+  "name": "Gusset-Ribbed Support Bracket",
+  "category": "mechanical",
+  "test_purpose": "Verifies triangular reinforcing gusset rib, oblique planar top face, and base mounting holes.",
+  "units": "mm",
+  "coordinate_system": "Right-handed Cartesian (X right, Y up/back, Z up/front), origin at part datum",
+  "design_parameters": {
+    "length_mm": 90.0,
+    "width_mm": 60.0,
+    "base_thickness_mm": 10.0,
+    "wall_thickness_mm": 12.0,
+    "height_mm": 55.0,
+    "rib_length_mm": 58.0,
+    "rib_height_mm": 38.0,
+    "rib_thickness_mm": 8.0,
+    "hole_diameter_mm": 9.0,
+    "base_holes_xy": [
+      [
+        65.0,
+        14.0
+      ],
+      [
+        65.0,
+        46.0
+      ]
+    ]
+  },
+  "expected_solid_count": 1,
+  "expected_volume_mm3": 93943.65497529613,
+  "expected_surface_area_mm2": 22581.735619052903,
+  "expected_centroid_mm": [
+    29.995983,
+    30.0,
+    16.14231
+  ],
+  "expected_bbox_mm": {
+    "min_mm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "max_mm": [
+      90.0,
+      60.0,
+      55.0
+    ],
+    "size_mm": [
+      90.0,
+      60.0,
+      55.0
+    ]
+  },
+  "expected_holes": [
+    {
+      "center_mm": [
+        65.0,
+        14.0,
+        5.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_mm": 9.0,
+      "depth_mm": 10.0,
+      "hole_kind": "through"
+    },
+    {
+      "center_mm": [
+        65.0,
+        46.0,
+        5.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_mm": 9.0,
+      "depth_mm": 10.0,
+      "hole_kind": "through"
+    }
+  ],
+  "expected_fillet_radii_mm": null,
+  "expected_chamfer_sizes_mm": null,
+  "expected_pattern_params": null,
+  "tolerances": {
+    "volume_abs_mm3": 1.0,
+    "volume_rel": 0.001,
+    "surface_area_abs_mm2": 2.0,
+    "surface_area_rel": 0.002,
+    "centroid_mm": 0.05,
+    "bbox_mm": 0.05,
+    "hole_center_mm": 0.05,
+    "hole_diameter_mm": 0.05,
+    "hole_depth_mm": 0.05,
+    "hole_axis_deg": 0.5,
+    "fillet_radius_mm": 0.05,
+    "symmetric_diff_mm3": 1.0,
+    "surface_distance_mm": 0.05
+  },
+  "provenance_notes": {
+    "expected_values_source": "analytical_theory (brep_witness_bench.math_truth) — strictly independent of SOLIDWORKS and Open CASCADE"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "case_id": "ADV01_hole_shift_0p01mm",
+  "name": "Hole Center Shifted +0.01 mm",
+  "suite_group": "adversarial",
+  "error_category": "hole_center_shift_micro",
+  "expected_is_error": true,
+  "description": "Precision shift: hole center moved +0.01 mm in X (40.00 -> 40.01 mm). Tests micro-tolerance detection boundary.",
+  "reference_part_id": "B01_single_through_hole",
+  "reference_step_relpath": "holes/B01_single_through_hole/B01_single_through_hole.step",
+  "candidate_step": "ADV01_hole_shift_0p01mm.step",
+  "step_ap": 214,
+  "sw_measured": {
+    "volume_mm3": 55187.256842,
+    "surface_area_mm2": 13161.06193,
+    "centroid_mm": [
+      39.999563,
+      30.0,
+      6.0
+    ],
+    "bbox_mm": {
+      "min_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "max_mm": [
+        80.0,
+        60.0,
+        12.0
+      ],
+      "size_mm": [
+        80.0,
+        60.0,
+        12.0
+      ]
+    },
+    "solid_count": 1,
+    "sketches": [
+      {
+        "name": "草图1",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      },
+      {
+        "name": "草图2",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      }
+    ],
+    "rebuild_errors": []
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "task_id": "TASK02_blind_hole_block",
+  "title_zh": "平底盲孔定位块",
+  "title_en": "Flat-Bottom Blind-Hole Block",
+  "prompt_zh": "创建一个长70 mm、宽50 mm、厚25 mm的矩形块（X∈[0,70], Y∈[0,50], Z∈[0,25]），在顶面Z=25 mm中心(35, 25)处加工一个直径14 mm、深度15 mm的平底盲孔（严禁贯穿）。",
+  "prompt_en": "Create a rectangular block 70 mm x 50 mm x 25 mm spanning [0,70] x [0,50] x [0,25], with a flat-bottom blind hole of diameter 14 mm and depth 15 mm centered at (35, 25) entering from Z=25 mm (must not be a through-hole).",
+  "category": "holes",
+  "difficulty": "easy",
+  "parameters": {
+    "length_mm": 70.0,
+    "width_mm": 50.0,
+    "thickness_mm": 25.0,
+    "hole_diameter_mm": 14.0,
+    "hole_depth_mm": 15.0,
+    "hole_x_mm": 35.0,
+    "hole_y_mm": 25.0
+  },
+  "geometric_constraints": [
+    "Single closed solid body",
+    "Hole must be classified as blind (closed at Z=10 mm, open at Z=25 mm)",
+    "Diameter = 14.0 mm, Depth = 15.0 mm, Center = (35.0, 25.0, 17.5) mm"
+  ],
+  "tolerances": {
+    "volume_abs_mm3": 1.0,
+    "volume_rel": 0.001,
+    "surface_area_abs_mm2": 2.0,
+    "surface_area_rel": 0.002,
+    "centroid_mm": 0.05,
+    "bbox_mm": 0.05,
+    "hole_center_mm": 0.05,
+    "hole_diameter_mm": 0.05,
+    "hole_depth_mm": 0.05,
+    "hole_axis_deg": 0.5,
+    "fillet_radius_mm": 0.05,
+    "symmetric_diff_mm3": 1.0,
+    "surface_distance_mm": 0.05
+  },
+  "specification": {
+    "part_id": "B02_blind_hole",
+    "name": "Flat-Bottom Blind-Hole Block",
+    "category": "holes",
+    "test_purpose": "Verifies solid-end probing distinguishes a blind hole (depth=15 mm) from a through hole (thickness=25 mm).",
+    "units": "mm",
+    "coordinate_system": "Right-handed Cartesian (X right, Y up/back, Z up/front), origin at part datum",
+    "design_parameters": {
+      "length_mm": 70.0,
+      "width_mm": 50.0,
+      "thickness_mm": 25.0,
+      "hole_diameter_mm": 14.0,
+      "hole_depth_mm": 15.0,
+      "hole_x_mm": 35.0,
+      "hole_y_mm": 25.0
+    },
+    "expected_solid_count": 1,
+    "expected_volume_mm3": 85190.9293996115,
+    "expected_surface_area_mm2": 13659.734457253857,
+    "expected_centroid_mm": [
+      35.0,
+      25.0,
+      12.364477
+    ],
+    "expected_bbox_mm": {
+      "min_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "max_mm": [
+        70.0,
+        50.0,
+        25.0
+      ],
+      "size_mm": [
+        70.0,
+        50.0,
+        25.0
+      ]
+    },
+    "expected_holes": [
+      {
+        "center_mm": [
+          35.0,
+          25.0,
+          17.5
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "diameter_mm": 14.0,
+        "depth_mm": 15.0,
+        "hole_kind": "blind"
+      }
+    ],
+    "expected_fillet_radii_mm": null,
+    "expected_chamfer_sizes_mm": null,
+    "expected_pattern_params": null,
+    "tolerances": {
+      "volume_abs_mm3": 1.0,
+      "volume_rel": 0.001,
+      "surface_area_abs_mm2": 2.0,
+      "surface_area_rel": 0.002,
+      "centroid_mm": 0.05,
+      "bbox_mm": 0.05,
+      "hole_center_mm": 0.05,
+      "hole_diameter_mm": 0.05,
+      "hole_depth_mm": 0.05,
+      "hole_axis_deg": 0.5,
+      "fillet_radius_mm": 0.05,
+      "symmetric_diff_mm3": 1.0,
+      "surface_distance_mm": 0.05
+    },
+    "provenance_notes": {}
+  },
+  "reference_step_relpath": "holes/B02_blind_hole/B02_blind_hole.step",
+  "scoring_weights": {
+    "geometry_validity": 0.2,
+    "dimensional_accuracy": 0.25,
+    "feature_completeness": 0.2,
+    "geometric_consistency": 0.25,
+    "parameter_satisfaction": 0.1
+  },
+  "step_verifiable_scope": [
+    "B-Rep topology validity & closed solid manifoldness",
+    "Solid body count (merged vs unmerged bodies)",
+    "Global dimensions: volume (mm^3), surface area (mm^2), centroid (mm), exact bounding box (mm)",
+    "Cylindrical hole count, center position (mm), diameter (mm), depth (mm), axis direction, through vs blind classification",
+    "Analytic fillet radii and oblique planar chamfer faces",
+    "Strict world-coordinate 3D geometric consistency via bidirectional Boolean symmetric difference and surface distance"
+  ],
+  "step_unverifiable_scope": [
+    "Native CAD feature tree ordering and feature names (e.g., Extrude vs Revolve vs Mirror history)",
+    "Sketch constraint state (Fully Defined vs Under Defined) and parametric driving dimensions/equations",
+    "Parametric rebuild stability when design parameters are edited in native CAD",
+    "Design intent metadata, material assignment, GD&T annotations (unless AP242 PMI present), and assembly mates"
+  ]
+}

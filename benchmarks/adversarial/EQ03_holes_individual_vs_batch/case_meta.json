@@ -1,0 +1,77 @@
+{
+  "case_id": "EQ03_holes_individual_vs_batch",
+  "name": "Equivalent 3x2 Plate (6 Individual Cuts)",
+  "suite_group": "adversarial",
+  "error_category": "equivalent_feature_tree",
+  "expected_is_error": false,
+  "description": "Identical 3x2 hole plate cut via 6 separate single-hole features instead of one combined sketch.",
+  "reference_part_id": "D02_linear_pattern_2d",
+  "reference_step_relpath": "patterns/D02_linear_pattern_2d/D02_linear_pattern_2d.step",
+  "candidate_step": "EQ03_holes_individual_vs_batch.step",
+  "step_ap": 214,
+  "sw_measured": {
+    "volume_mm3": 62984.071053,
+    "surface_area_mm2": 17504.778684,
+    "centroid_mm": [
+      55.0,
+      30.0,
+      5.0
+    ],
+    "bbox_mm": {
+      "min_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "max_mm": [
+        110.0,
+        60.0,
+        10.0
+      ],
+      "size_mm": [
+        110.0,
+        60.0,
+        10.0
+      ]
+    },
+    "solid_count": 1,
+    "sketches": [
+      {
+        "name": "草图1",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      },
+      {
+        "name": "草图2",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      },
+      {
+        "name": "草图3",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      },
+      {
+        "name": "草图4",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      },
+      {
+        "name": "草图5",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      },
+      {
+        "name": "草图6",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      },
+      {
+        "name": "草图7",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      }
+    ],
+    "rebuild_errors": []
+  }
+}

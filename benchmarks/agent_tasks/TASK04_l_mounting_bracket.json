@@ -1,0 +1,223 @@
+{
+  "task_id": "TASK04_l_mounting_bracket",
+  "title_zh": "带内圆角L型安装支架",
+  "title_en": "Filleted L-Shaped Mounting Bracket",
+  "prompt_zh": "创建一个L型安装支架：水平底板80×50×10 mm（X∈[0,80], Y∈[0,50], Z∈[0,10]），竖直侧板10×50×60 mm（X∈[0,10], Y∈[0,50], Z∈[0,60]），内直角棱(X=10, Z=10)加工R5 mm内圆角；底板在(55,15)与(55,35)处加工两个直径8 mm竖直通孔（沿Z轴），侧板在(Y=15, Z=42)与(Y=35, Z=42)处加工两个直径8 mm水平通孔（沿X轴）。",
+  "prompt_en": "Create an L-shaped mounting bracket: horizontal leg 80x50x10 mm (X in [0,80], Y in [0,50], Z in [0,10]), vertical leg 10x50x60 mm (X in [0,10], Y in [0,50], Z in [0,60]), internal R5 mm fillet along inner edge (X=10, Z=10), two D8 mm vertical through-holes at (55,15) and (55,35) along Z, and two D8 mm horizontal through-holes at (Y=15, Z=42) and (Y=35, Z=42) along X.",
+  "category": "mechanical",
+  "difficulty": "hard",
+  "parameters": {
+    "length_mm": 80.0,
+    "width_mm": 50.0,
+    "height_mm": 60.0,
+    "thickness_mm": 10.0,
+    "fillet_radius_mm": 5.0,
+    "hole_diameter_mm": 8.0,
+    "base_holes_xy": [
+      [
+        55.0,
+        15.0
+      ],
+      [
+        55.0,
+        35.0
+      ]
+    ],
+    "wall_holes_yz": [
+      [
+        15.0,
+        42.0
+      ],
+      [
+        35.0,
+        42.0
+      ]
+    ]
+  },
+  "geometric_constraints": [
+    "Single closed solid body",
+    "Internal concave fillet R = 5.0 mm along (X=10, Z=10)",
+    "4 orthogonal D8 mm through-holes (2 along Z axis, 2 along X axis)"
+  ],
+  "tolerances": {
+    "volume_abs_mm3": 1.0,
+    "volume_rel": 0.001,
+    "surface_area_abs_mm2": 2.0,
+    "surface_area_rel": 0.002,
+    "centroid_mm": 0.05,
+    "bbox_mm": 0.05,
+    "hole_center_mm": 0.05,
+    "hole_diameter_mm": 0.05,
+    "hole_depth_mm": 0.05,
+    "hole_axis_deg": 0.5,
+    "fillet_radius_mm": 0.05,
+    "symmetric_diff_mm3": 1.0,
+    "surface_distance_mm": 0.05
+  },
+  "specification": {
+    "part_id": "E04_l_bracket",
+    "name": "Filleted L-Shaped Mounting Bracket",
+    "category": "mechanical",
+    "test_purpose": "Verifies Z+X orthogonal hole pairs combined with internal R5 corner fillet.",
+    "units": "mm",
+    "coordinate_system": "Right-handed Cartesian (X right, Y up/back, Z up/front), origin at part datum",
+    "design_parameters": {
+      "length_mm": 80.0,
+      "width_mm": 50.0,
+      "height_mm": 60.0,
+      "thickness_mm": 10.0,
+      "fillet_radius_mm": 5.0,
+      "hole_diameter_mm": 8.0,
+      "base_holes_xy": [
+        [
+          55.0,
+          15.0
+        ],
+        [
+          55.0,
+          35.0
+        ]
+      ],
+      "wall_holes_yz": [
+        [
+          15.0,
+          42.0
+        ],
+        [
+          35.0,
+          42.0
+        ]
+      ]
+    },
+    "expected_solid_count": 1,
+    "expected_volume_mm3": 63257.63299745572,
+    "expected_surface_area_mm2": 17106.61496301809,
+    "expected_centroid_mm": [
+      26.36304,
+      25.0,
+      16.294201
+    ],
+    "expected_bbox_mm": {
+      "min_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "max_mm": [
+        80.0,
+        50.0,
+        60.0
+      ],
+      "size_mm": [
+        80.0,
+        50.0,
+        60.0
+      ]
+    },
+    "expected_holes": [
+      {
+        "center_mm": [
+          55.0,
+          15.0,
+          5.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "diameter_mm": 8.0,
+        "depth_mm": 10.0,
+        "hole_kind": "through"
+      },
+      {
+        "center_mm": [
+          55.0,
+          35.0,
+          5.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "diameter_mm": 8.0,
+        "depth_mm": 10.0,
+        "hole_kind": "through"
+      },
+      {
+        "center_mm": [
+          5.0,
+          15.0,
+          42.0
+        ],
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "diameter_mm": 8.0,
+        "depth_mm": 10.0,
+        "hole_kind": "through"
+      },
+      {
+        "center_mm": [
+          5.0,
+          35.0,
+          42.0
+        ],
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "diameter_mm": 8.0,
+        "depth_mm": 10.0,
+        "hole_kind": "through"
+      }
+    ],
+    "expected_fillet_radii_mm": [
+      5.0
+    ],
+    "expected_chamfer_sizes_mm": null,
+    "expected_pattern_params": null,
+    "tolerances": {
+      "volume_abs_mm3": 1.0,
+      "volume_rel": 0.001,
+      "surface_area_abs_mm2": 2.0,
+      "surface_area_rel": 0.002,
+      "centroid_mm": 0.05,
+      "bbox_mm": 0.05,
+      "hole_center_mm": 0.05,
+      "hole_diameter_mm": 0.05,
+      "hole_depth_mm": 0.05,
+      "hole_axis_deg": 0.5,
+      "fillet_radius_mm": 0.05,
+      "symmetric_diff_mm3": 1.0,
+      "surface_distance_mm": 0.05
+    },
+    "provenance_notes": {}
+  },
+  "reference_step_relpath": "mechanical/E04_l_bracket/E04_l_bracket.step",
+  "scoring_weights": {
+    "geometry_validity": 0.2,
+    "dimensional_accuracy": 0.25,
+    "feature_completeness": 0.2,
+    "geometric_consistency": 0.25,
+    "parameter_satisfaction": 0.1
+  },
+  "step_verifiable_scope": [
+    "B-Rep topology validity & closed solid manifoldness",
+    "Solid body count (merged vs unmerged bodies)",
+    "Global dimensions: volume (mm^3), surface area (mm^2), centroid (mm), exact bounding box (mm)",
+    "Cylindrical hole count, center position (mm), diameter (mm), depth (mm), axis direction, through vs blind classification",
+    "Analytic fillet radii and oblique planar chamfer faces",
+    "Strict world-coordinate 3D geometric consistency via bidirectional Boolean symmetric difference and surface distance"
+  ],
+  "step_unverifiable_scope": [
+    "Native CAD feature tree ordering and feature names (e.g., Extrude vs Revolve vs Mirror history)",
+    "Sketch constraint state (Fully Defined vs Under Defined) and parametric driving dimensions/equations",
+    "Parametric rebuild stability when design parameters are edited in native CAD",
+    "Design intent metadata, material assignment, GD&T annotations (unless AP242 PMI present), and assembly mates"
+  ]
+}

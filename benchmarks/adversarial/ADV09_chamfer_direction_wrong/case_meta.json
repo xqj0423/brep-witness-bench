@@ -1,0 +1,47 @@
+{
+  "case_id": "ADV09_chamfer_direction_wrong",
+  "name": "Swapped Asymmetric Chamfer Direction (4x8 vs 8x4)",
+  "suite_group": "adversarial",
+  "error_category": "chamfer_direction_error",
+  "expected_is_error": true,
+  "description": "Asymmetric chamfer legs swapped (4 mm top x 8 mm front): IDENTICAL volume & surface area, wrong orientation!",
+  "reference_part_id": "C05_asymmetric_chamfer",
+  "reference_step_relpath": "fillets/C05_asymmetric_chamfer/C05_asymmetric_chamfer.step",
+  "candidate_step": "ADV09_chamfer_direction_wrong.step",
+  "step_ap": 214,
+  "sw_measured": {
+    "volume_mm3": 68880.0,
+    "surface_area_mm2": 11554.099034,
+    "centroid_mm": [
+      35.0,
+      25.384824,
+      9.880759
+    ],
+    "bbox_mm": {
+      "min_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "max_mm": [
+        70.0,
+        50.0,
+        20.0
+      ],
+      "size_mm": [
+        70.0,
+        50.0,
+        20.0
+      ]
+    },
+    "solid_count": 1,
+    "sketches": [
+      {
+        "name": "草图1",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      }
+    ],
+    "rebuild_errors": []
+  }
+}

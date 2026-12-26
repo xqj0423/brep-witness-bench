@@ -1,0 +1,332 @@
+{
+  "$defs": {
+    "BoundingBoxMm": {
+      "properties": {
+        "min_mm": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Min Mm",
+          "type": "array"
+        },
+        "max_mm": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Max Mm",
+          "type": "array"
+        },
+        "size_mm": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Size Mm",
+          "type": "array"
+        }
+      },
+      "required": [
+        "min_mm",
+        "max_mm",
+        "size_mm"
+      ],
+      "title": "BoundingBoxMm",
+      "type": "object"
+    },
+    "ExpectedHoleSpec": {
+      "properties": {
+        "center_mm": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Center Mm",
+          "type": "array"
+        },
+        "axis": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Axis",
+          "type": "array"
+        },
+        "diameter_mm": {
+          "title": "Diameter Mm",
+          "type": "number"
+        },
+        "depth_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Depth Mm"
+        },
+        "hole_kind": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Hole Kind"
+        }
+      },
+      "required": [
+        "center_mm",
+        "diameter_mm"
+      ],
+      "title": "ExpectedHoleSpec",
+      "type": "object"
+    },
+    "ToleranceSpec": {
+      "properties": {
+        "volume_abs_mm3": {
+          "default": 1.0,
+          "title": "Volume Abs Mm3",
+          "type": "number"
+        },
+        "volume_rel": {
+          "default": 0.001,
+          "title": "Volume Rel",
+          "type": "number"
+        },
+        "surface_area_abs_mm2": {
+          "default": 2.0,
+          "title": "Surface Area Abs Mm2",
+          "type": "number"
+        },
+        "surface_area_rel": {
+          "default": 0.002,
+          "title": "Surface Area Rel",
+          "type": "number"
+        },
+        "centroid_mm": {
+          "default": 0.05,
+          "title": "Centroid Mm",
+          "type": "number"
+        },
+        "bbox_mm": {
+          "default": 0.05,
+          "title": "Bbox Mm",
+          "type": "number"
+        },
+        "hole_center_mm": {
+          "default": 0.05,
+          "title": "Hole Center Mm",
+          "type": "number"
+        },
+        "hole_diameter_mm": {
+          "default": 0.05,
+          "title": "Hole Diameter Mm",
+          "type": "number"
+        },
+        "hole_depth_mm": {
+          "default": 0.05,
+          "title": "Hole Depth Mm",
+          "type": "number"
+        },
+        "hole_axis_deg": {
+          "default": 0.5,
+          "title": "Hole Axis Deg",
+          "type": "number"
+        },
+        "fillet_radius_mm": {
+          "default": 0.05,
+          "title": "Fillet Radius Mm",
+          "type": "number"
+        },
+        "symmetric_diff_mm3": {
+          "default": 1.0,
+          "title": "Symmetric Diff Mm3",
+          "type": "number"
+        },
+        "surface_distance_mm": {
+          "default": 0.05,
+          "title": "Surface Distance Mm",
+          "type": "number"
+        }
+      },
+      "title": "ToleranceSpec",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "part_id": {
+      "title": "Part Id",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "category": {
+      "title": "Category",
+      "type": "string"
+    },
+    "test_purpose": {
+      "title": "Test Purpose",
+      "type": "string"
+    },
+    "units": {
+      "default": "mm",
+      "title": "Units",
+      "type": "string"
+    },
+    "coordinate_system": {
+      "default": "Right-handed Cartesian (X right, Y up/back, Z up/front), origin at part datum",
+      "title": "Coordinate System",
+      "type": "string"
+    },
+    "design_parameters": {
+      "additionalProperties": true,
+      "title": "Design Parameters",
+      "type": "object"
+    },
+    "expected_solid_count": {
+      "default": 1,
+      "title": "Expected Solid Count",
+      "type": "integer"
+    },
+    "expected_volume_mm3": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Expected Volume Mm3"
+    },
+    "expected_surface_area_mm2": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Expected Surface Area Mm2"
+    },
+    "expected_centroid_mm": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Expected Centroid Mm"
+    },
+    "expected_bbox_mm": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BoundingBoxMm"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "expected_holes": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/ExpectedHoleSpec"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Expected Holes"
+    },
+    "expected_fillet_radii_mm": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Expected Fillet Radii Mm"
+    },
+    "expected_chamfer_sizes_mm": {
+      "anyOf": [
+        {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Expected Chamfer Sizes Mm"
+    },
+    "expected_pattern_params": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Expected Pattern Params"
+    },
+    "tolerances": {
+      "$ref": "#/$defs/ToleranceSpec"
+    },
+    "provenance_notes": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Provenance Notes",
+      "type": "object"
+    }
+  },
+  "required": [
+    "part_id",
+    "name",
+    "category",
+    "test_purpose"
+  ],
+  "title": "PartSpecification",
+  "type": "object"
+}

@@ -1,0 +1,57 @@
+{
+  "case_id": "F02_wrong_internal_struct",
+  "name": "Same-BBox Altered Internal Pocket Feature",
+  "suite_group": "discrimination",
+  "error_category": "same_bbox_internal_diff",
+  "expected_is_error": true,
+  "description": "Identical 80x60x24 mm outer BBox; internal circular boss replaced by a rectangular divider rib.",
+  "reference_part_id": "F02_same_bbox_internal_struct",
+  "reference_step_relpath": "discrimination/F02_same_bbox_internal_struct/F02_same_bbox_internal_struct.step",
+  "candidate_step": "F02_wrong_internal_struct.step",
+  "step_ap": 214,
+  "sw_measured": {
+    "volume_mm3": 99600.0,
+    "surface_area_mm2": 18680.0,
+    "centroid_mm": [
+      40.0,
+      30.0,
+      11.036145
+    ],
+    "bbox_mm": {
+      "min_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "max_mm": [
+        80.0,
+        60.0,
+        24.0
+      ],
+      "size_mm": [
+        80.0,
+        60.0,
+        24.0
+      ]
+    },
+    "solid_count": 1,
+    "sketches": [
+      {
+        "name": "草图1",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      },
+      {
+        "name": "草图2",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      },
+      {
+        "name": "草图3",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      }
+    ],
+    "rebuild_errors": []
+  }
+}

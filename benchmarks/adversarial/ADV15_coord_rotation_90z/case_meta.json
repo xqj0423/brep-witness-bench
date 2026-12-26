@@ -1,0 +1,52 @@
+{
+  "case_id": "ADV15_coord_rotation_90z",
+  "name": "Coordinate System Rotated +90 deg Z",
+  "suite_group": "adversarial",
+  "error_category": "coordinate_rotation",
+  "expected_is_error": true,
+  "description": "Identical part rotated +90 deg around Z; strict check MUST fail, rigid-aligned diagnostic confirms pure rotation.",
+  "reference_part_id": "B05_asymmetric_multi_hole_plate",
+  "reference_step_relpath": "holes/B05_asymmetric_multi_hole_plate/B05_asymmetric_multi_hole_plate.step",
+  "candidate_step": "ADV15_coord_rotation_90z.step",
+  "step_ap": 214,
+  "sw_measured": {
+    "volume_mm3": 91538.938432,
+    "surface_area_mm2": 23941.415866,
+    "centroid_mm": [
+      -40.134533,
+      59.624542,
+      5.0
+    ],
+    "bbox_mm": {
+      "min_mm": [
+        -80.0,
+        0.0,
+        0.0
+      ],
+      "max_mm": [
+        0.0,
+        120.0,
+        10.0
+      ],
+      "size_mm": [
+        80.0,
+        120.0,
+        10.0
+      ]
+    },
+    "solid_count": 1,
+    "sketches": [
+      {
+        "name": "草图1",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      },
+      {
+        "name": "草图2",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      }
+    ],
+    "rebuild_errors": []
+  }
+}

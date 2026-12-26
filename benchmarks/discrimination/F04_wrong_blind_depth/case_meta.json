@@ -1,0 +1,52 @@
+{
+  "case_id": "F04_wrong_blind_depth",
+  "name": "Same-Exterior Deeper Blind Hole",
+  "suite_group": "discrimination",
+  "error_category": "blind_hole_depth_error",
+  "expected_is_error": true,
+  "description": "Identical exterior & opening; blind hole depth increased from 12 mm to 18 mm.",
+  "reference_part_id": "F04_same_outer_diff_blind_depth",
+  "reference_step_relpath": "discrimination/F04_same_outer_diff_blind_depth/F04_same_outer_diff_blind_depth.step",
+  "candidate_step": "F04_wrong_blind_depth.step",
+  "step_ap": 214,
+  "sw_measured": {
+    "volume_mm3": 81229.11528,
+    "surface_area_mm2": 13551.681349,
+    "centroid_mm": [
+      35.0,
+      25.0,
+      11.897664
+    ],
+    "bbox_mm": {
+      "min_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "max_mm": [
+        70.0,
+        50.0,
+        24.0
+      ],
+      "size_mm": [
+        70.0,
+        50.0,
+        24.0
+      ]
+    },
+    "solid_count": 1,
+    "sketches": [
+      {
+        "name": "草图1",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      },
+      {
+        "name": "草图2",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      }
+    ],
+    "rebuild_errors": []
+  }
+}

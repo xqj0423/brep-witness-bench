@@ -1,0 +1,65 @@
+{
+  "part_id": "C03_internal_fillet",
+  "name": "Stepped Block with Internal Concave Fillet",
+  "category": "fillets",
+  "test_purpose": "Verifies concave 90-deg internal fillet (R=6 mm) is separated from 360-deg holes.",
+  "units": "mm",
+  "coordinate_system": "Right-handed Cartesian (X right, Y up/back, Z up/front), origin at part datum",
+  "design_parameters": {
+    "length_mm": 80.0,
+    "width_mm": 50.0,
+    "base_height_mm": 20.0,
+    "upright_length_mm": 30.0,
+    "total_height_mm": 45.0,
+    "fillet_radius_mm": 6.0
+  },
+  "expected_solid_count": 1,
+  "expected_volume_mm3": 117886.2833058846,
+  "expected_surface_area_mm2": 17086.690230273853,
+  "expected_centroid_mm": [
+    32.019045,
+    25.0,
+    17.19448
+  ],
+  "expected_bbox_mm": {
+    "min_mm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "max_mm": [
+      80.0,
+      50.0,
+      45.0
+    ],
+    "size_mm": [
+      80.0,
+      50.0,
+      45.0
+    ]
+  },
+  "expected_holes": [],
+  "expected_fillet_radii_mm": [
+    6.0
+  ],
+  "expected_chamfer_sizes_mm": null,
+  "expected_pattern_params": null,
+  "tolerances": {
+    "volume_abs_mm3": 1.0,
+    "volume_rel": 0.001,
+    "surface_area_abs_mm2": 2.0,
+    "surface_area_rel": 0.002,
+    "centroid_mm": 0.05,
+    "bbox_mm": 0.05,
+    "hole_center_mm": 0.05,
+    "hole_diameter_mm": 0.05,
+    "hole_depth_mm": 0.05,
+    "hole_axis_deg": 0.5,
+    "fillet_radius_mm": 0.05,
+    "symmetric_diff_mm3": 1.0,
+    "surface_distance_mm": 0.05
+  },
+  "provenance_notes": {
+    "expected_values_source": "analytical_theory (brep_witness_bench.math_truth) — strictly independent of SOLIDWORKS and Open CASCADE"
+  }
+}

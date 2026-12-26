@@ -1,0 +1,1179 @@
+{
+  "naive_volume_only": {
+    "baseline": "Naive Volume-Only Checker",
+    "total_cases": 32,
+    "elapsed_ms": 1634.23,
+    "timing_note": "Shared OCP STEP load + mass/bbox pass with Naive Volume+BBox",
+    "metrics": {
+      "tp": 13,
+      "fp": 0,
+      "tn": 5,
+      "fn": 14,
+      "not_verified": 0,
+      "scored_coverage_ratio": 1.0,
+      "precision": 1.0,
+      "recall": 0.4815,
+      "f1_score": 0.65
+    },
+    "missed_error_cases": [
+      "ADV01_hole_shift_0p01mm",
+      "ADV02_hole_shift_0p1mm",
+      "ADV03_hole_shift_1p0mm",
+      "ADV09_chamfer_direction_wrong",
+      "ADV10_pattern_spacing_wrong",
+      "ADV12_mirror_direction_wrong",
+      "ADV13_unmerged_bodies",
+      "ADV15_coord_rotation_90z",
+      "ADV16_equal_volume_shape_swap",
+      "ADV17_circular_pattern_angle_offset",
+      "ADV18_stepped_hole_inverted",
+      "ADV20_pattern_wrong_skip",
+      "F01_wrong_hole_pos",
+      "F05_wrong_feature_pos"
+    ],
+    "not_verified_cases": [],
+    "records": [
+      {
+        "case_id": "ADV01_hole_shift_0p01mm",
+        "error_category": "hole_center_shift_micro",
+        "expected_is_error": true,
+        "volume_diff_mm3": 0.0,
+        "verdict": "PASS",
+        "outcome": "FN"
+      },
+      {
+        "case_id": "ADV02_hole_shift_0p1mm",
+        "error_category": "hole_center_shift",
+        "expected_is_error": true,
+        "volume_diff_mm3": 0.0,
+        "verdict": "PASS",
+        "outcome": "FN"
+      },
+      {
+        "case_id": "ADV03_hole_shift_1p0mm",
+        "error_category": "hole_center_shift",
+        "expected_is_error": true,
+        "volume_diff_mm3": 0.0,
+        "verdict": "PASS",
+        "outcome": "FN"
+      },
+      {
+        "case_id": "ADV04_hole_diameter_change",
+        "error_category": "hole_diameter_error",
+        "expected_is_error": true,
+        "volume_diff_mm3": 153.15264,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV05_missing_hole",
+        "error_category": "missing_hole",
+        "expected_is_error": true,
+        "volume_diff_mm3": 502.65482,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV06_extra_hole",
+        "error_category": "extra_hole",
+        "expected_is_error": true,
+        "volume_diff_mm3": 502.65483,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV07_blind_to_through",
+        "error_category": "blind_to_through",
+        "expected_is_error": true,
+        "volume_diff_mm3": 1539.3804,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV08_fillet_radius_wrong",
+        "error_category": "fillet_radius_error",
+        "expected_is_error": true,
+        "volume_diff_mm3": 167.38943,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV09_chamfer_direction_wrong",
+        "error_category": "chamfer_direction_error",
+        "expected_is_error": true,
+        "volume_diff_mm3": 0.0,
+        "verdict": "PASS",
+        "outcome": "FN"
+      },
+      {
+        "case_id": "ADV10_pattern_spacing_wrong",
+        "error_category": "pattern_spacing_error",
+        "expected_is_error": true,
+        "volume_diff_mm3": 0.0,
+        "verdict": "PASS",
+        "outcome": "FN"
+      },
+      {
+        "case_id": "ADV11_pattern_count_wrong",
+        "error_category": "pattern_count_error",
+        "expected_is_error": true,
+        "volume_diff_mm3": 502.65483,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV12_mirror_direction_wrong",
+        "error_category": "mirror_direction",
+        "expected_is_error": true,
+        "volume_diff_mm3": 0.0,
+        "verdict": "PASS",
+        "outcome": "FN"
+      },
+      {
+        "case_id": "ADV13_unmerged_bodies",
+        "error_category": "unmerged_bodies",
+        "expected_is_error": true,
+        "volume_diff_mm3": 0.0,
+        "verdict": "PASS",
+        "outcome": "FN"
+      },
+      {
+        "case_id": "ADV14_wrong_unit_inch",
+        "error_category": "wrong_unit",
+        "expected_is_error": true,
+        "volume_diff_mm3": 1310885120.0,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV15_coord_rotation_90z",
+        "error_category": "coordinate_rotation",
+        "expected_is_error": true,
+        "volume_diff_mm3": 0.0,
+        "verdict": "PASS",
+        "outcome": "FN"
+      },
+      {
+        "case_id": "ADV16_equal_volume_shape_swap",
+        "error_category": "equal_volume_swap",
+        "expected_is_error": true,
+        "volume_diff_mm3": 0.0,
+        "verdict": "PASS",
+        "outcome": "FN"
+      },
+      {
+        "case_id": "ADV17_circular_pattern_angle_offset",
+        "error_category": "pattern_phase_error",
+        "expected_is_error": true,
+        "volume_diff_mm3": 0.0,
+        "verdict": "PASS",
+        "outcome": "FN"
+      },
+      {
+        "case_id": "ADV18_stepped_hole_inverted",
+        "error_category": "stepped_hole_inverted",
+        "expected_is_error": true,
+        "volume_diff_mm3": 0.0,
+        "verdict": "PASS",
+        "outcome": "FN"
+      },
+      {
+        "case_id": "ADV19_countersink_angle_wrong",
+        "error_category": "countersink_angle_error",
+        "expected_is_error": true,
+        "volume_diff_mm3": 221.29888,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV20_pattern_wrong_skip",
+        "error_category": "pattern_skip_error",
+        "expected_is_error": true,
+        "volume_diff_mm3": 0.0,
+        "verdict": "PASS",
+        "outcome": "FN"
+      },
+      {
+        "case_id": "ADV21_keyway_depth_wrong",
+        "error_category": "feature_depth_error",
+        "expected_is_error": true,
+        "volume_diff_mm3": 180.0,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV22_plate_thickness_error",
+        "error_category": "dimensional_thickness_error",
+        "expected_is_error": true,
+        "volume_diff_mm3": 2895.6062,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "EQ01_block_two_extrudes_merged",
+        "error_category": "equivalent_topology_split",
+        "expected_is_error": false,
+        "volume_diff_mm3": 0.0,
+        "verdict": "PASS",
+        "outcome": "TN"
+      },
+      {
+        "case_id": "EQ02_cylinder_revolve_vs_extrude",
+        "error_category": "equivalent_construction_method",
+        "expected_is_error": false,
+        "volume_diff_mm3": 0.0,
+        "verdict": "PASS",
+        "outcome": "TN"
+      },
+      {
+        "case_id": "EQ03_holes_individual_vs_batch",
+        "error_category": "equivalent_feature_tree",
+        "expected_is_error": false,
+        "volume_diff_mm3": 0.0,
+        "verdict": "PASS",
+        "outcome": "TN"
+      },
+      {
+        "case_id": "EQ04_fillet_in_sketch_vs_feature",
+        "error_category": "equivalent_fillet_history",
+        "expected_is_error": false,
+        "volume_diff_mm3": 0.0,
+        "verdict": "PASS",
+        "outcome": "TN"
+      },
+      {
+        "case_id": "EQ05_step_ap242_vs_ap214",
+        "error_category": "equivalent_step_protocol",
+        "expected_is_error": false,
+        "volume_diff_mm3": 0.0,
+        "verdict": "PASS",
+        "outcome": "TN"
+      },
+      {
+        "case_id": "F01_wrong_hole_pos",
+        "error_category": "equal_volume_hole_shift",
+        "expected_is_error": true,
+        "volume_diff_mm3": 0.0,
+        "verdict": "PASS",
+        "outcome": "FN"
+      },
+      {
+        "case_id": "F02_wrong_internal_struct",
+        "error_category": "same_bbox_internal_diff",
+        "expected_is_error": true,
+        "volume_diff_mm3": 389.3807,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "F03_wrong_hole_dia",
+        "error_category": "hole_diameter_error",
+        "expected_is_error": true,
+        "volume_diff_mm3": 345.57519,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "F04_wrong_blind_depth",
+        "error_category": "blind_hole_depth_error",
+        "expected_is_error": true,
+        "volume_diff_mm3": 923.62824,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "F05_wrong_feature_pos",
+        "error_category": "equal_volume_area_feature_shift",
+        "expected_is_error": true,
+        "volume_diff_mm3": 0.0,
+        "verdict": "PASS",
+        "outcome": "FN"
+      }
+    ]
+  },
+  "naive_volume_plus_bbox": {
+    "baseline": "Naive Volume + BBox Checker",
+    "total_cases": 32,
+    "elapsed_ms": 1634.23,
+    "timing_note": "Shared OCP STEP load + mass/bbox pass with Naive Volume-Only",
+    "metrics": {
+      "tp": 15,
+      "fp": 0,
+      "tn": 5,
+      "fn": 12,
+      "not_verified": 0,
+      "scored_coverage_ratio": 1.0,
+      "precision": 1.0,
+      "recall": 0.5556,
+      "f1_score": 0.7143
+    },
+    "missed_error_cases": [
+      "ADV01_hole_shift_0p01mm",
+      "ADV02_hole_shift_0p1mm",
+      "ADV03_hole_shift_1p0mm",
+      "ADV09_chamfer_direction_wrong",
+      "ADV10_pattern_spacing_wrong",
+      "ADV12_mirror_direction_wrong",
+      "ADV13_unmerged_bodies",
+      "ADV17_circular_pattern_angle_offset",
+      "ADV18_stepped_hole_inverted",
+      "ADV20_pattern_wrong_skip",
+      "F01_wrong_hole_pos",
+      "F05_wrong_feature_pos"
+    ],
+    "not_verified_cases": [],
+    "records": [
+      {
+        "case_id": "ADV01_hole_shift_0p01mm",
+        "error_category": "hole_center_shift_micro",
+        "expected_is_error": true,
+        "volume_diff_mm3": 0.0,
+        "bbox_max_diff_mm": 0.0,
+        "verdict": "PASS",
+        "outcome": "FN"
+      },
+      {
+        "case_id": "ADV02_hole_shift_0p1mm",
+        "error_category": "hole_center_shift",
+        "expected_is_error": true,
+        "volume_diff_mm3": 0.0,
+        "bbox_max_diff_mm": 0.0,
+        "verdict": "PASS",
+        "outcome": "FN"
+      },
+      {
+        "case_id": "ADV03_hole_shift_1p0mm",
+        "error_category": "hole_center_shift",
+        "expected_is_error": true,
+        "volume_diff_mm3": 0.0,
+        "bbox_max_diff_mm": 0.0,
+        "verdict": "PASS",
+        "outcome": "FN"
+      },
+      {
+        "case_id": "ADV04_hole_diameter_change",
+        "error_category": "hole_diameter_error",
+        "expected_is_error": true,
+        "volume_diff_mm3": 153.15264,
+        "bbox_max_diff_mm": 0.0,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV05_missing_hole",
+        "error_category": "missing_hole",
+        "expected_is_error": true,
+        "volume_diff_mm3": 502.65482,
+        "bbox_max_diff_mm": 0.0,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV06_extra_hole",
+        "error_category": "extra_hole",
+        "expected_is_error": true,
+        "volume_diff_mm3": 502.65483,
+        "bbox_max_diff_mm": 0.0,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV07_blind_to_through",
+        "error_category": "blind_to_through",
+        "expected_is_error": true,
+        "volume_diff_mm3": 1539.3804,
+        "bbox_max_diff_mm": 0.0,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV08_fillet_radius_wrong",
+        "error_category": "fillet_radius_error",
+        "expected_is_error": true,
+        "volume_diff_mm3": 167.38943,
+        "bbox_max_diff_mm": 0.0,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV09_chamfer_direction_wrong",
+        "error_category": "chamfer_direction_error",
+        "expected_is_error": true,
+        "volume_diff_mm3": 0.0,
+        "bbox_max_diff_mm": 0.0,
+        "verdict": "PASS",
+        "outcome": "FN"
+      },
+      {
+        "case_id": "ADV10_pattern_spacing_wrong",
+        "error_category": "pattern_spacing_error",
+        "expected_is_error": true,
+        "volume_diff_mm3": 0.0,
+        "bbox_max_diff_mm": 0.0,
+        "verdict": "PASS",
+        "outcome": "FN"
+      },
+      {
+        "case_id": "ADV11_pattern_count_wrong",
+        "error_category": "pattern_count_error",
+        "expected_is_error": true,
+        "volume_diff_mm3": 502.65483,
+        "bbox_max_diff_mm": 0.0,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV12_mirror_direction_wrong",
+        "error_category": "mirror_direction",
+        "expected_is_error": true,
+        "volume_diff_mm3": 0.0,
+        "bbox_max_diff_mm": 0.0,
+        "verdict": "PASS",
+        "outcome": "FN"
+      },
+      {
+        "case_id": "ADV13_unmerged_bodies",
+        "error_category": "unmerged_bodies",
+        "expected_is_error": true,
+        "volume_diff_mm3": 0.0,
+        "bbox_max_diff_mm": 0.0,
+        "verdict": "PASS",
+        "outcome": "FN"
+      },
+      {
+        "case_id": "ADV14_wrong_unit_inch",
+        "error_category": "wrong_unit",
+        "expected_is_error": true,
+        "volume_diff_mm3": 1310885120.0,
+        "bbox_max_diff_mm": 1952.0,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV15_coord_rotation_90z",
+        "error_category": "coordinate_rotation",
+        "expected_is_error": true,
+        "volume_diff_mm3": 0.0,
+        "bbox_max_diff_mm": 120.0,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV16_equal_volume_shape_swap",
+        "error_category": "equal_volume_swap",
+        "expected_is_error": true,
+        "volume_diff_mm3": 0.0,
+        "bbox_max_diff_mm": 10.68248,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV17_circular_pattern_angle_offset",
+        "error_category": "pattern_phase_error",
+        "expected_is_error": true,
+        "volume_diff_mm3": 0.0,
+        "bbox_max_diff_mm": 0.0,
+        "verdict": "PASS",
+        "outcome": "FN"
+      },
+      {
+        "case_id": "ADV18_stepped_hole_inverted",
+        "error_category": "stepped_hole_inverted",
+        "expected_is_error": true,
+        "volume_diff_mm3": 0.0,
+        "bbox_max_diff_mm": 0.0,
+        "verdict": "PASS",
+        "outcome": "FN"
+      },
+      {
+        "case_id": "ADV19_countersink_angle_wrong",
+        "error_category": "countersink_angle_error",
+        "expected_is_error": true,
+        "volume_diff_mm3": 221.29888,
+        "bbox_max_diff_mm": 0.0,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV20_pattern_wrong_skip",
+        "error_category": "pattern_skip_error",
+        "expected_is_error": true,
+        "volume_diff_mm3": 0.0,
+        "bbox_max_diff_mm": 0.0,
+        "verdict": "PASS",
+        "outcome": "FN"
+      },
+      {
+        "case_id": "ADV21_keyway_depth_wrong",
+        "error_category": "feature_depth_error",
+        "expected_is_error": true,
+        "volume_diff_mm3": 180.0,
+        "bbox_max_diff_mm": 0.0,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV22_plate_thickness_error",
+        "error_category": "dimensional_thickness_error",
+        "expected_is_error": true,
+        "volume_diff_mm3": 2895.6062,
+        "bbox_max_diff_mm": 0.5,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "EQ01_block_two_extrudes_merged",
+        "error_category": "equivalent_topology_split",
+        "expected_is_error": false,
+        "volume_diff_mm3": 0.0,
+        "bbox_max_diff_mm": 0.0,
+        "verdict": "PASS",
+        "outcome": "TN"
+      },
+      {
+        "case_id": "EQ02_cylinder_revolve_vs_extrude",
+        "error_category": "equivalent_construction_method",
+        "expected_is_error": false,
+        "volume_diff_mm3": 0.0,
+        "bbox_max_diff_mm": 0.0,
+        "verdict": "PASS",
+        "outcome": "TN"
+      },
+      {
+        "case_id": "EQ03_holes_individual_vs_batch",
+        "error_category": "equivalent_feature_tree",
+        "expected_is_error": false,
+        "volume_diff_mm3": 0.0,
+        "bbox_max_diff_mm": 0.0,
+        "verdict": "PASS",
+        "outcome": "TN"
+      },
+      {
+        "case_id": "EQ04_fillet_in_sketch_vs_feature",
+        "error_category": "equivalent_fillet_history",
+        "expected_is_error": false,
+        "volume_diff_mm3": 0.0,
+        "bbox_max_diff_mm": 0.0,
+        "verdict": "PASS",
+        "outcome": "TN"
+      },
+      {
+        "case_id": "EQ05_step_ap242_vs_ap214",
+        "error_category": "equivalent_step_protocol",
+        "expected_is_error": false,
+        "volume_diff_mm3": 0.0,
+        "bbox_max_diff_mm": 0.0,
+        "verdict": "PASS",
+        "outcome": "TN"
+      },
+      {
+        "case_id": "F01_wrong_hole_pos",
+        "error_category": "equal_volume_hole_shift",
+        "expected_is_error": true,
+        "volume_diff_mm3": 0.0,
+        "bbox_max_diff_mm": 0.0,
+        "verdict": "PASS",
+        "outcome": "FN"
+      },
+      {
+        "case_id": "F02_wrong_internal_struct",
+        "error_category": "same_bbox_internal_diff",
+        "expected_is_error": true,
+        "volume_diff_mm3": 389.3807,
+        "bbox_max_diff_mm": 0.0,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "F03_wrong_hole_dia",
+        "error_category": "hole_diameter_error",
+        "expected_is_error": true,
+        "volume_diff_mm3": 345.57519,
+        "bbox_max_diff_mm": 0.0,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "F04_wrong_blind_depth",
+        "error_category": "blind_hole_depth_error",
+        "expected_is_error": true,
+        "volume_diff_mm3": 923.62824,
+        "bbox_max_diff_mm": 0.0,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "F05_wrong_feature_pos",
+        "error_category": "equal_volume_area_feature_shift",
+        "expected_is_error": true,
+        "volume_diff_mm3": 0.0,
+        "bbox_max_diff_mm": 0.0,
+        "verdict": "PASS",
+        "outcome": "FN"
+      }
+    ]
+  },
+  "brep_witness_full": {
+    "baseline": "BRep Witness Benchmark (Full OCP Strict)",
+    "total_cases": 32,
+    "elapsed_ms": 4389.32,
+    "timing_note": "Independent full strict compare pass",
+    "metrics": {
+      "tp": 27,
+      "fp": 0,
+      "tn": 5,
+      "fn": 0,
+      "not_verified": 0,
+      "scored_coverage_ratio": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0
+    },
+    "missed_error_cases": [],
+    "not_verified_cases": [],
+    "records": [
+      {
+        "case_id": "ADV01_hole_shift_0p01mm",
+        "error_category": "hole_center_shift_micro",
+        "expected_is_error": true,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV02_hole_shift_0p1mm",
+        "error_category": "hole_center_shift",
+        "expected_is_error": true,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV03_hole_shift_1p0mm",
+        "error_category": "hole_center_shift",
+        "expected_is_error": true,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV04_hole_diameter_change",
+        "error_category": "hole_diameter_error",
+        "expected_is_error": true,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV05_missing_hole",
+        "error_category": "missing_hole",
+        "expected_is_error": true,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV06_extra_hole",
+        "error_category": "extra_hole",
+        "expected_is_error": true,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV07_blind_to_through",
+        "error_category": "blind_to_through",
+        "expected_is_error": true,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV08_fillet_radius_wrong",
+        "error_category": "fillet_radius_error",
+        "expected_is_error": true,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV09_chamfer_direction_wrong",
+        "error_category": "chamfer_direction_error",
+        "expected_is_error": true,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV10_pattern_spacing_wrong",
+        "error_category": "pattern_spacing_error",
+        "expected_is_error": true,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV11_pattern_count_wrong",
+        "error_category": "pattern_count_error",
+        "expected_is_error": true,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV12_mirror_direction_wrong",
+        "error_category": "mirror_direction",
+        "expected_is_error": true,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV13_unmerged_bodies",
+        "error_category": "unmerged_bodies",
+        "expected_is_error": true,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV14_wrong_unit_inch",
+        "error_category": "wrong_unit",
+        "expected_is_error": true,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV15_coord_rotation_90z",
+        "error_category": "coordinate_rotation",
+        "expected_is_error": true,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV16_equal_volume_shape_swap",
+        "error_category": "equal_volume_swap",
+        "expected_is_error": true,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV17_circular_pattern_angle_offset",
+        "error_category": "pattern_phase_error",
+        "expected_is_error": true,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV18_stepped_hole_inverted",
+        "error_category": "stepped_hole_inverted",
+        "expected_is_error": true,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV19_countersink_angle_wrong",
+        "error_category": "countersink_angle_error",
+        "expected_is_error": true,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV20_pattern_wrong_skip",
+        "error_category": "pattern_skip_error",
+        "expected_is_error": true,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV21_keyway_depth_wrong",
+        "error_category": "feature_depth_error",
+        "expected_is_error": true,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "ADV22_plate_thickness_error",
+        "error_category": "dimensional_thickness_error",
+        "expected_is_error": true,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "EQ01_block_two_extrudes_merged",
+        "error_category": "equivalent_topology_split",
+        "expected_is_error": false,
+        "verdict": "PASS",
+        "outcome": "TN"
+      },
+      {
+        "case_id": "EQ02_cylinder_revolve_vs_extrude",
+        "error_category": "equivalent_construction_method",
+        "expected_is_error": false,
+        "verdict": "PASS",
+        "outcome": "TN"
+      },
+      {
+        "case_id": "EQ03_holes_individual_vs_batch",
+        "error_category": "equivalent_feature_tree",
+        "expected_is_error": false,
+        "verdict": "PASS",
+        "outcome": "TN"
+      },
+      {
+        "case_id": "EQ04_fillet_in_sketch_vs_feature",
+        "error_category": "equivalent_fillet_history",
+        "expected_is_error": false,
+        "verdict": "PASS",
+        "outcome": "TN"
+      },
+      {
+        "case_id": "EQ05_step_ap242_vs_ap214",
+        "error_category": "equivalent_step_protocol",
+        "expected_is_error": false,
+        "verdict": "PASS",
+        "outcome": "TN"
+      },
+      {
+        "case_id": "F01_wrong_hole_pos",
+        "error_category": "equal_volume_hole_shift",
+        "expected_is_error": true,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "F02_wrong_internal_struct",
+        "error_category": "same_bbox_internal_diff",
+        "expected_is_error": true,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "F03_wrong_hole_dia",
+        "error_category": "hole_diameter_error",
+        "expected_is_error": true,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "F04_wrong_blind_depth",
+        "error_category": "blind_hole_depth_error",
+        "expected_is_error": true,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      },
+      {
+        "case_id": "F05_wrong_feature_pos",
+        "error_category": "equal_volume_area_feature_shift",
+        "expected_is_error": true,
+        "verdict": "FAIL",
+        "outcome": "TP"
+      }
+    ]
+  },
+  "step_witness_adapter": {
+    "tool": "STEP Witness (cadparts-witness)",
+    "available": true,
+    "batch_elapsed_ms": 3727.09,
+    "total_elapsed_ms": 3845.95,
+    "total_cases": 32,
+    "adapter_prefiltered_cases": 11,
+    "adapter_prefilter_breakdown": {
+      "no_through_holes_in_reference_spec": 8,
+      "reference_hole_kind_out_of_scope:blind": 2,
+      "reference_hole_kind_out_of_scope:stepped_segment": 1
+    },
+    "tool_executed_cases": 21,
+    "tool_unsupported_cases": 4,
+    "error_cases": 0,
+    "scored_in_scope_cases": 17,
+    "scored_coverage_ratio": 0.5312,
+    "in_scope_metrics": {
+      "tp": 14,
+      "fp": 0,
+      "tn": 3,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0
+    },
+    "full_suite_error_detection_rate": 0.5185,
+    "records": [
+      {
+        "case_id": "ADV01_hole_shift_0p01mm",
+        "error_category": "hole_center_shift_micro",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "fail",
+        "outcome": "TP",
+        "detail": ""
+      },
+      {
+        "case_id": "ADV02_hole_shift_0p1mm",
+        "error_category": "hole_center_shift",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "fail",
+        "outcome": "TP",
+        "detail": ""
+      },
+      {
+        "case_id": "ADV03_hole_shift_1p0mm",
+        "error_category": "hole_center_shift",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "fail",
+        "outcome": "TP",
+        "detail": ""
+      },
+      {
+        "case_id": "ADV04_hole_diameter_change",
+        "error_category": "hole_diameter_error",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "fail",
+        "outcome": "TP",
+        "detail": ""
+      },
+      {
+        "case_id": "ADV05_missing_hole",
+        "error_category": "missing_hole",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "fail",
+        "outcome": "TP",
+        "detail": ""
+      },
+      {
+        "case_id": "ADV06_extra_hole",
+        "error_category": "extra_hole",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "fail",
+        "outcome": "TP",
+        "detail": ""
+      },
+      {
+        "case_id": "ADV07_blind_to_through",
+        "error_category": "blind_to_through",
+        "expected_is_error": true,
+        "stage": "adapter_prefiltered",
+        "step_witness_status": "not_run",
+        "outcome": "ADAPTER_PREFILTERED",
+        "detail": "reference_hole_kind_out_of_scope:blind"
+      },
+      {
+        "case_id": "ADV08_fillet_radius_wrong",
+        "error_category": "fillet_radius_error",
+        "expected_is_error": true,
+        "stage": "adapter_prefiltered",
+        "step_witness_status": "not_run",
+        "outcome": "ADAPTER_PREFILTERED",
+        "detail": "no_through_holes_in_reference_spec"
+      },
+      {
+        "case_id": "ADV09_chamfer_direction_wrong",
+        "error_category": "chamfer_direction_error",
+        "expected_is_error": true,
+        "stage": "adapter_prefiltered",
+        "step_witness_status": "not_run",
+        "outcome": "ADAPTER_PREFILTERED",
+        "detail": "no_through_holes_in_reference_spec"
+      },
+      {
+        "case_id": "ADV10_pattern_spacing_wrong",
+        "error_category": "pattern_spacing_error",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "fail",
+        "outcome": "TP",
+        "detail": ""
+      },
+      {
+        "case_id": "ADV11_pattern_count_wrong",
+        "error_category": "pattern_count_error",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "fail",
+        "outcome": "TP",
+        "detail": ""
+      },
+      {
+        "case_id": "ADV12_mirror_direction_wrong",
+        "error_category": "mirror_direction",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "unsupported",
+        "outcome": "TOOL_UNSUPPORTED",
+        "detail": "blind bore or axial gap"
+      },
+      {
+        "case_id": "ADV13_unmerged_bodies",
+        "error_category": "unmerged_bodies",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "unsupported",
+        "outcome": "TOOL_UNSUPPORTED",
+        "detail": "expected one solid without extra faces"
+      },
+      {
+        "case_id": "ADV14_wrong_unit_inch",
+        "error_category": "wrong_unit",
+        "expected_is_error": true,
+        "stage": "adapter_prefiltered",
+        "step_witness_status": "not_run",
+        "outcome": "ADAPTER_PREFILTERED",
+        "detail": "no_through_holes_in_reference_spec"
+      },
+      {
+        "case_id": "ADV15_coord_rotation_90z",
+        "error_category": "coordinate_rotation",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "fail",
+        "outcome": "TP",
+        "detail": ""
+      },
+      {
+        "case_id": "ADV16_equal_volume_shape_swap",
+        "error_category": "equal_volume_swap",
+        "expected_is_error": true,
+        "stage": "adapter_prefiltered",
+        "step_witness_status": "not_run",
+        "outcome": "ADAPTER_PREFILTERED",
+        "detail": "no_through_holes_in_reference_spec"
+      },
+      {
+        "case_id": "ADV17_circular_pattern_angle_offset",
+        "error_category": "pattern_phase_error",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "fail",
+        "outcome": "TP",
+        "detail": ""
+      },
+      {
+        "case_id": "ADV18_stepped_hole_inverted",
+        "error_category": "stepped_hole_inverted",
+        "expected_is_error": true,
+        "stage": "adapter_prefiltered",
+        "step_witness_status": "not_run",
+        "outcome": "ADAPTER_PREFILTERED",
+        "detail": "reference_hole_kind_out_of_scope:stepped_segment"
+      },
+      {
+        "case_id": "ADV19_countersink_angle_wrong",
+        "error_category": "countersink_angle_error",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "unsupported",
+        "outcome": "TOOL_UNSUPPORTED",
+        "detail": "non-planar, non-cylindrical face"
+      },
+      {
+        "case_id": "ADV20_pattern_wrong_skip",
+        "error_category": "pattern_skip_error",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "fail",
+        "outcome": "TP",
+        "detail": ""
+      },
+      {
+        "case_id": "ADV21_keyway_depth_wrong",
+        "error_category": "feature_depth_error",
+        "expected_is_error": true,
+        "stage": "adapter_prefiltered",
+        "step_witness_status": "not_run",
+        "outcome": "ADAPTER_PREFILTERED",
+        "detail": "no_through_holes_in_reference_spec"
+      },
+      {
+        "case_id": "ADV22_plate_thickness_error",
+        "error_category": "dimensional_thickness_error",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "fail",
+        "outcome": "TP",
+        "detail": ""
+      },
+      {
+        "case_id": "EQ01_block_two_extrudes_merged",
+        "error_category": "equivalent_topology_split",
+        "expected_is_error": false,
+        "stage": "adapter_prefiltered",
+        "step_witness_status": "not_run",
+        "outcome": "ADAPTER_PREFILTERED",
+        "detail": "no_through_holes_in_reference_spec"
+      },
+      {
+        "case_id": "EQ02_cylinder_revolve_vs_extrude",
+        "error_category": "equivalent_construction_method",
+        "expected_is_error": false,
+        "stage": "adapter_prefiltered",
+        "step_witness_status": "not_run",
+        "outcome": "ADAPTER_PREFILTERED",
+        "detail": "no_through_holes_in_reference_spec"
+      },
+      {
+        "case_id": "EQ03_holes_individual_vs_batch",
+        "error_category": "equivalent_feature_tree",
+        "expected_is_error": false,
+        "stage": "tool_executed",
+        "step_witness_status": "pass",
+        "outcome": "TN",
+        "detail": ""
+      },
+      {
+        "case_id": "EQ04_fillet_in_sketch_vs_feature",
+        "error_category": "equivalent_fillet_history",
+        "expected_is_error": false,
+        "stage": "tool_executed",
+        "step_witness_status": "pass",
+        "outcome": "TN",
+        "detail": ""
+      },
+      {
+        "case_id": "EQ05_step_ap242_vs_ap214",
+        "error_category": "equivalent_step_protocol",
+        "expected_is_error": false,
+        "stage": "tool_executed",
+        "step_witness_status": "pass",
+        "outcome": "TN",
+        "detail": ""
+      },
+      {
+        "case_id": "F01_wrong_hole_pos",
+        "error_category": "equal_volume_hole_shift",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "fail",
+        "outcome": "TP",
+        "detail": ""
+      },
+      {
+        "case_id": "F02_wrong_internal_struct",
+        "error_category": "same_bbox_internal_diff",
+        "expected_is_error": true,
+        "stage": "adapter_prefiltered",
+        "step_witness_status": "not_run",
+        "outcome": "ADAPTER_PREFILTERED",
+        "detail": "no_through_holes_in_reference_spec"
+      },
+      {
+        "case_id": "F03_wrong_hole_dia",
+        "error_category": "hole_diameter_error",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "fail",
+        "outcome": "TP",
+        "detail": ""
+      },
+      {
+        "case_id": "F04_wrong_blind_depth",
+        "error_category": "blind_hole_depth_error",
+        "expected_is_error": true,
+        "stage": "adapter_prefiltered",
+        "step_witness_status": "not_run",
+        "outcome": "ADAPTER_PREFILTERED",
+        "detail": "reference_hole_kind_out_of_scope:blind"
+      },
+      {
+        "case_id": "F05_wrong_feature_pos",
+        "error_category": "equal_volume_area_feature_shift",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "unsupported",
+        "outcome": "TOOL_UNSUPPORTED",
+        "detail": "blind bore or axial gap"
+      }
+    ]
+  }
+}

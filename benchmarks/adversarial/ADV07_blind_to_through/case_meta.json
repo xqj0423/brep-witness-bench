@@ -1,0 +1,52 @@
+{
+  "case_id": "ADV07_blind_to_through",
+  "name": "Blind Hole Drilled Through",
+  "suite_group": "adversarial",
+  "error_category": "blind_to_through",
+  "expected_is_error": true,
+  "description": "Blind hole (depth=15 mm) mistakenly cut all the way through 25 mm block.",
+  "reference_part_id": "B02_blind_hole",
+  "reference_step_relpath": "holes/B02_blind_hole/B02_blind_hole.step",
+  "candidate_step": "ADV07_blind_to_through.step",
+  "step_ap": 214,
+  "sw_measured": {
+    "volume_mm3": 83651.548999,
+    "surface_area_mm2": 13791.681349,
+    "centroid_mm": [
+      35.0,
+      25.0,
+      12.5
+    ],
+    "bbox_mm": {
+      "min_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "max_mm": [
+        70.0,
+        50.0,
+        25.0
+      ],
+      "size_mm": [
+        70.0,
+        50.0,
+        25.0
+      ]
+    },
+    "solid_count": 1,
+    "sketches": [
+      {
+        "name": "草图1",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      },
+      {
+        "name": "草图2",
+        "status_code": 3,
+        "status_label": "FullyDefined"
+      }
+    ],
+    "rebuild_errors": []
+  }
+}

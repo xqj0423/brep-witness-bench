@@ -1,0 +1,96 @@
+{
+  "part_id": "B03_stepped_hole",
+  "name": "Coaxial Stepped Counterbore Block",
+  "category": "holes",
+  "test_purpose": "Verifies coaxial stepped bore segmentation (D22 x 12 mm + D12 x 18 mm) without merging different diameters.",
+  "units": "mm",
+  "coordinate_system": "Right-handed Cartesian (X right, Y up/back, Z up/front), origin at part datum",
+  "design_parameters": {
+    "length_mm": 80.0,
+    "width_mm": 60.0,
+    "thickness_mm": 30.0,
+    "upper_diameter_mm": 22.0,
+    "upper_depth_mm": 12.0,
+    "lower_diameter_mm": 12.0,
+    "hole_x_mm": 40.0,
+    "hole_y_mm": 30.0
+  },
+  "expected_solid_count": 1,
+  "expected_volume_mm3": 137402.65542746143,
+  "expected_surface_area_mm2": 19281.769802664636,
+  "expected_centroid_mm": [
+    40.0,
+    30.0,
+    14.790107
+  ],
+  "expected_bbox_mm": {
+    "min_mm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "max_mm": [
+      80.0,
+      60.0,
+      30.0
+    ],
+    "size_mm": [
+      80.0,
+      60.0,
+      30.0
+    ]
+  },
+  "expected_holes": [
+    {
+      "center_mm": [
+        40.0,
+        30.0,
+        24.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_mm": 22.0,
+      "depth_mm": 12.0,
+      "hole_kind": "stepped_segment"
+    },
+    {
+      "center_mm": [
+        40.0,
+        30.0,
+        9.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_mm": 12.0,
+      "depth_mm": 18.0,
+      "hole_kind": "stepped_segment"
+    }
+  ],
+  "expected_fillet_radii_mm": null,
+  "expected_chamfer_sizes_mm": null,
+  "expected_pattern_params": null,
+  "tolerances": {
+    "volume_abs_mm3": 1.0,
+    "volume_rel": 0.001,
+    "surface_area_abs_mm2": 2.0,
+    "surface_area_rel": 0.002,
+    "centroid_mm": 0.05,
+    "bbox_mm": 0.05,
+    "hole_center_mm": 0.05,
+    "hole_diameter_mm": 0.05,
+    "hole_depth_mm": 0.05,
+    "hole_axis_deg": 0.5,
+    "fillet_radius_mm": 0.05,
+    "symmetric_diff_mm3": 1.0,
+    "surface_distance_mm": 0.05
+  },
+  "provenance_notes": {
+    "expected_values_source": "analytical_theory (brep_witness_bench.math_truth) — strictly independent of SOLIDWORKS and Open CASCADE"
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "task_id": "TASK05_bearing_housing",
+  "title_zh": "立式轴承座",
+  "title_en": "Pillow-Block Bearing Housing",
+  "prompt_zh": "创建一个立式轴承座：底座110×44×14 mm（X∈[0,110], Y∈[0,44], Z∈[0,14]），中央轴承塔居中于X=55 mm、宽52 mm（圆顶半径26 mm、圆心在(55, Z=40)）、沿Y贯穿全宽[0,44]；在(X=55, Z=40)处加工沿Y轴贯穿的直径30 mm轴承孔；底座在(14, 22)与(96, 22)处各加工1个沿Z轴贯穿的直径10 mm安装孔。",
+  "prompt_en": "Create a pillow-block bearing housing: base 110x44x14 mm (X in [0,110], Y in [0,44], Z in [0,14]); central bearing tower centered at X=55 mm with semicircular crown radius 26 mm centered at Z=40 mm spanning full width Y in [0,44]; horizontal D30 mm through bearing bore along Y at (X=55, Z=40); two vertical D10 mm mounting through-holes along Z at (14,22) and (96,22).",
+  "category": "mechanical",
+  "difficulty": "hard",
+  "parameters": {
+    "base_length_mm": 110.0,
+    "width_mm": 44.0,
+    "base_thickness_mm": 14.0,
+    "tower_radius_mm": 26.0,
+    "bore_center_z_mm": 40.0,
+    "bore_diameter_mm": 30.0,
+    "mount_hole_diameter_mm": 10.0,
+    "mount_x1_mm": 14.0,
+    "mount_x2_mm": 96.0
+  },
+  "geometric_constraints": [
+    "Single closed solid body spanning [0,110] x [0,44] x [0,66] mm",
+    "Horizontal bearing bore D = 30.0 mm along Y axis at (55, 22, 40)",
+    "Two vertical base mounting holes D = 10.0 mm along Z axis at (14,22) and (96,22)"
+  ],
+  "tolerances": {
+    "volume_abs_mm3": 1.0,
+    "volume_rel": 0.001,
+    "surface_area_abs_mm2": 2.0,
+    "surface_area_rel": 0.002,
+    "centroid_mm": 0.05,
+    "bbox_mm": 0.05,
+    "hole_center_mm": 0.05,
+    "hole_diameter_mm": 0.05,
+    "hole_depth_mm": 0.05,
+    "hole_axis_deg": 0.5,
+    "fillet_radius_mm": 0.05,
+    "symmetric_diff_mm3": 1.0,
+    "surface_distance_mm": 0.05
+  },
+  "specification": {
+    "part_id": "E03_bearing_housing",
+    "name": "Pillow-Block Bearing Housing",
+    "category": "mechanical",
+    "test_purpose": "Verifies multi-axis orthogonal hole detection (Y-axis D32 bearing bore + Z-axis D10 base mounting holes).",
+    "units": "mm",
+    "coordinate_system": "Right-handed Cartesian (X right, Y up/back, Z up/front), origin at part datum",
+    "design_parameters": {
+      "base_length_mm": 110.0,
+      "width_mm": 44.0,
+      "base_thickness_mm": 14.0,
+      "tower_radius_mm": 26.0,
+      "bore_center_z_mm": 40.0,
+      "bore_diameter_mm": 30.0,
+      "mount_hole_diameter_mm": 10.0,
+      "mount_x1_mm": 14.0,
+      "mount_x2_mm": 96.0
+    },
+    "expected_solid_count": 1,
+    "expected_volume_mm3": 140668.8838161356,
+    "expected_surface_area_mm2": 25712.370915802705,
+    "expected_centroid_mm": [
+      55.0,
+      22.0,
+      22.787305
+    ],
+    "expected_bbox_mm": {
+      "min_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "max_mm": [
+        110.0,
+        44.0,
+        66.0
+      ],
+      "size_mm": [
+        110.0,
+        44.0,
+        66.0
+      ]
+    },
+    "expected_holes": [
+      {
+        "center_mm": [
+          55.0,
+          22.0,
+          40.0
+        ],
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "diameter_mm": 30.0,
+        "depth_mm": 44.0,
+        "hole_kind": "through"
+      },
+      {
+        "center_mm": [
+          14.0,
+          22.0,
+          7.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "diameter_mm": 10.0,
+        "depth_mm": 14.0,
+        "hole_kind": "through"
+      },
+      {
+        "center_mm": [
+          96.0,
+          22.0,
+          7.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "diameter_mm": 10.0,
+        "depth_mm": 14.0,
+        "hole_kind": "through"
+      }
+    ],
+    "expected_fillet_radii_mm": null,
+    "expected_chamfer_sizes_mm": null,
+    "expected_pattern_params": null,
+    "tolerances": {
+      "volume_abs_mm3": 1.0,
+      "volume_rel": 0.001,
+      "surface_area_abs_mm2": 2.0,
+      "surface_area_rel": 0.002,
+      "centroid_mm": 0.05,
+      "bbox_mm": 0.05,
+      "hole_center_mm": 0.05,
+      "hole_diameter_mm": 0.05,
+      "hole_depth_mm": 0.05,
+      "hole_axis_deg": 0.5,
+      "fillet_radius_mm": 0.05,
+      "symmetric_diff_mm3": 1.0,
+      "surface_distance_mm": 0.05
+    },
+    "provenance_notes": {}
+  },
+  "reference_step_relpath": "mechanical/E03_bearing_housing/E03_bearing_housing.step",
+  "scoring_weights": {
+    "geometry_validity": 0.2,
+    "dimensional_accuracy": 0.25,
+    "feature_completeness": 0.2,
+    "geometric_consistency": 0.25,
+    "parameter_satisfaction": 0.1
+  },
+  "step_verifiable_scope": [
+    "B-Rep topology validity & closed solid manifoldness",
+    "Solid body count (merged vs unmerged bodies)",
+    "Global dimensions: volume (mm^3), surface area (mm^2), centroid (mm), exact bounding box (mm)",
+    "Cylindrical hole count, center position (mm), diameter (mm), depth (mm), axis direction, through vs blind classification",
+    "Analytic fillet radii and oblique planar chamfer faces",
+    "Strict world-coordinate 3D geometric consistency via bidirectional Boolean symmetric difference and surface distance"
+  ],
+  "step_unverifiable_scope": [
+    "Native CAD feature tree ordering and feature names (e.g., Extrude vs Revolve vs Mirror history)",
+    "Sketch constraint state (Fully Defined vs Under Defined) and parametric driving dimensions/equations",
+    "Parametric rebuild stability when design parameters are edited in native CAD",
+    "Design intent metadata, material assignment, GD&T annotations (unless AP242 PMI present), and assembly mates"
+  ]
+}
