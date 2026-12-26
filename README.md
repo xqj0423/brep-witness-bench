@@ -2,6 +2,8 @@
 
 > A reproducible parametric CAD geometry benchmark and independent **Open CASCADE (OCP)** verification suite for CAD kernels, STEP translators, geometry validators, and AI CAD Agents.
 
+[STEP Witness](https://github.com/xqj0423/cad_parts/tree/step-witness) checks plate bores against independent JSON specifications. The benchmark includes an adapter for running it as a baseline on supported cases.
+
 [中文文档 (README.zh-CN.md)](README.zh-CN.md) · [Protocol & Split](docs/BENCHMARK_PROTOCOL.md) · [Architecture](docs/ARCHITECTURE.md) · [Limitations](docs/LIMITATIONS.md) · [Licensing](docs/LICENSING.md) · [Name Audit](docs/NAME_AUDIT.md) · [Reproduce](docs/REPRODUCE.md)
 
 ## Why BRep Witness Benchmark?
