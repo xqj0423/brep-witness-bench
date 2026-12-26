@@ -1099,5 +1099,118 @@ def test_run_holdout_redacts_single_segment_and_spaced_posix_paths_in_summary_an
     assert json.loads(raw_fail)["split_name"] == "private_holdout"
 
 
+def test_run_holdout_slash_allowlist_redacts_relative_spaced_step_paths_in_summary_and_stdout(
+    tmp_path: Path, capsys
+):
+    """Any slash-containing label outside the strict allowlist (e.g. relative spaced STEP path) must be redacted in both completed/failed summaries and stdout."""
+    import shutil
+
+    repo_root = Path(__file__).resolve().parents[1]
+    bench_root = repo_root / "benchmarks"
+    b01_dir = bench_root / "holes" / "B01_single_through_hole"
+    adv02_dir = bench_root / "adversarial" / "ADV02_hole_shift_0p1mm"
+    adv03_dir = bench_root / "adversarial" / "ADV03_hole_shift_1p0mm"
+
+    hdir = tmp_path / "synthetic_rel_spaced"
+    std_dir = hdir / "holes" / "B01_single_through_hole"
+    std_dir.mkdir(parents=True)
+    for fn in ("B01_single_through_hole.step", "specification.json", "ground_truth.json"):
+        shutil.copy2(b01_dir / fn, std_dir / fn)
+
+    rel_spaced = "/".join(["CAD Projects", "QA_MARKER-1", "part 001.step"])
+    exp_1 = f'FreeCAD (source="{rel_spaced}") AP242'
+    exp_2 = f'build123d (src="{rel_spaced}")'
+
+    adv_entries = []
+    for cid, src_dir, exp_label in (
+        ("REL_ADV1", adv02_dir, exp_1),
+        ("REL_ADV2", adv03_dir, exp_2),
+    ):
+        src_meta = json.loads((src_dir / "case_meta.json").read_text(encoding="utf-8"))
+        dst_dir = hdir / "adversarial" / cid
+        dst_dir.mkdir(parents=True)
+        step_name = f"{cid}.step"
+        shutil.copy2(src_dir / src_meta["candidate_step"], dst_dir / step_name)
+        meta_obj = {
+            "case_id": cid,
+            "expected_is_error": True,
+            "error_category": "hole_position_error",
+            "exporter": exp_label,
+            "candidate_step": step_name,
+            "reference_step_relpath": "holes/B01_single_through_hole/B01_single_through_hole.step",
+            "tolerance_tier": "standard",
+        }
+        meta_path = dst_dir / "case_meta.json"
+        meta_path.write_text(json.dumps(meta_obj), encoding="utf-8")
+        adv_entries.append(
+            {
+                "case_id": cid,
+                "expected_is_error": True,
+                "step_relpath": f"adversarial/{cid}/{step_name}",
+                "step_sha256": hashlib.sha256((dst_dir / step_name).read_bytes()).hexdigest(),
+                "meta_sha256": hashlib.sha256(meta_path.read_bytes()).hexdigest(),
+            }
+        )
+
+    manifest = {
+        "protocol_version": "0.2.0",
+        "split_name": "synthetic_rel_spaced",
+        "exporters_covered": ["SOLIDWORKS 2026 (Parasolid)", "ACIS/ASM"],
+        "exporters_not_yet_covered": ["ACIS / ASM", "CGM"],
+        "counts": {
+            "standard_parts_count": 1,
+            "adversarial_and_paired_count": 2,
+            "positive_error_count": 2,
+            "negative_equivalent_count": 0,
+        },
+        "standard_parts": [
+            {
+                "part_id": "B01_single_through_hole",
+                "step_relpath": "holes/B01_single_through_hole/B01_single_through_hole.step",
+                "step_sha256": hashlib.sha256((std_dir / "B01_single_through_hole.step").read_bytes()).hexdigest(),
+                "spec_sha256": hashlib.sha256((std_dir / "specification.json").read_bytes()).hexdigest(),
+                "ground_truth_sha256": hashlib.sha256((std_dir / "ground_truth.json").read_bytes()).hexdigest(),
+            }
+        ],
+        "adversarial_cases": adv_entries,
+    }
+    (hdir / "holdout_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+    # 1. Completed (exit 0) path
+    summ_ok = tmp_path / "rel_ok.json"
+    with patch("brep_witness_bench.adapters.step_witness_adapter.resolve_cadparts_bin", return_value=None):
+        rc_ok = cli.main(["run-holdout", "--holdout-dir", str(hdir), "--summary-output", str(summ_ok)])
+    out_ok = capsys.readouterr().out
+    assert rc_ok == 0
+    raw_ok = summ_ok.read_text(encoding="utf-8")
+    for leak_tok in ("QA_MARKER", "CAD Projects", "part 001.step"):
+        assert leak_tok not in raw_ok
+        assert leak_tok not in out_ok
+    data_ok = json.loads(raw_ok)
+    assert data_ok["status"] == "completed"
+    assert len(data_ok["step_schema_notices"]) == 1
+    assert "[redacted]" in data_ok["step_schema_notices"][0]
+    assert data_ok["by_exporter"]["[redacted]"]["tp"] == 2
+    assert data_ok["by_exporter"]["[redacted]"]["total"] == 2
+    assert data_ok["holdout_integrity"]["exporters_covered"] == ["SOLIDWORKS 2026 (Parasolid)", "ACIS/ASM"]
+    assert data_ok["holdout_integrity"]["exporters_not_yet_covered"] == ["ACIS / ASM", "CGM"]
+
+    # 2. Failure (integrity_failed) path with relative spaced STEP path in split_name -> neither summary nor stdout leaks it
+    manifest_fail = json.loads(json.dumps(manifest))
+    manifest_fail["split_name"] = f'split (source="{rel_spaced}")'
+    manifest_fail["exporters_not_yet_covered"] = []
+    (hdir / "holdout_manifest.json").write_text(json.dumps(manifest_fail), encoding="utf-8")
+    summ_fail = tmp_path / "rel_fail.json"
+    rc_fail = cli.main(["run-holdout", "--holdout-dir", str(hdir), "--summary-output", str(summ_fail)])
+    out_fail = capsys.readouterr().out
+    assert rc_fail == 1
+    raw_fail = summ_fail.read_text(encoding="utf-8")
+    for leak_tok in ("QA_MARKER", "CAD Projects", "part 001.step"):
+        assert leak_tok not in raw_fail
+        assert leak_tok not in out_fail
+    assert json.loads(raw_fail)["split_name"] == "private_holdout"
+
+
+
 
 

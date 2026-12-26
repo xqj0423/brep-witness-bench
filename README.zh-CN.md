@@ -65,9 +65,9 @@
 | 冻结 `public_dev_v0.1` 标准件（A–F 组 30 件） | **30 / 30 PASS**（0 失败，0 `NOT_VERIFIED`，全部 30 件 OCP 与解析理论体积偏差 `0.0000 mm³`） | `reports/benchmark_results.json` |
 | 冻结 `public_dev_v0.1` 清单完整性与三源一致性 | **PASS**（`159/159` SHA-256 哈希 + `30/30` 解析/SW/OCP 三源校验，`protocol_version = 0.1.0` 未改动） | `benchmarks/dataset_manifest.json`, `brep-witness-bench verify-dataset` |
 | 私有盲集 `private_holdout_v0.2`（50 件未见过模型） | 标准件 **30/30 PASS**；严格引擎 **14 TP / 1 FP / 5 TN / 0 FN**（`F1 = 0.9655`）；STEP Witness v2 域内 **10 TP / 5 TN**（`In-Scope F1 = 1.0`） | `reports/holdout_v0.2_summary.json` |
-| 自动化测试与静态检查 | **pytest 65 / 65 PASS**（含 STEP Witness v2 适配器、薄底/隔板阶梯孔拆分、路径限根、盲集清单双向对账/防重/防伪/null 与类型/大整数溢出/空列表与类别校验/内嵌 POSIX 路径脱敏合并分桶与失败码贯通、sdist `.tar.gz` 隐私、封闭内腔、三态基线与 Python 3.10 兼容），**Ruff 0 错误** | `tests/`, `.github/workflows/ci.yml` |
+| 自动化测试与静态检查 | **pytest 66 / 66 PASS**（含 STEP Witness v2 适配器、薄底/隔板阶梯孔拆分、路径限根、盲集清单双向对账/防重/防伪/null 与类型/大整数溢出/空列表与类别校验/含斜杠标签严格白名单脱敏合并分桶与失败码贯通、sdist `.tar.gz` 隐私、封闭内腔、三态基线与 Python 3.10 兼容），**Ruff 0 错误** | `tests/`, `.github/workflows/ci.yml` |
 | 发布资产隐私与元数据审计（中性 STEP/PNG/HTML/Wheel/sdist/源码 ZIP） | **CLEAN（0 本地隐私告警）**；原生 `.sldprt` **不随任何公开包发布** | `src/brep_witness_bench/privacy.py`, `.github/workflows/ci.yml` |
-| CI 矩阵（editable）与脱离源码树 Wheel 干净安装证据 | **远端 CI** 覆盖 Ubuntu/Windows × Python 3.10/3.11/3.12（editable 安装）；**独立 Wheel 干净安装**在源码树外临时环境验证 `verify-dataset`、`run --suite all`、`baselines --cadparts-bin --step-witness-schema both` 与 `pytest 65/65` | `.github/workflows/ci.yml`, `docs/REPRODUCE.md` |
+| CI 矩阵（editable）与脱离源码树 Wheel 干净安装证据 | **远端 CI** 覆盖 Ubuntu/Windows × Python 3.10/3.11/3.12（editable 安装）；**独立 Wheel 干净安装**在源码树外临时环境验证 `verify-dataset`、`run --suite all`、`baselines --cadparts-bin --step-witness-schema both` 与 `pytest 66/66` | `.github/workflows/ci.yml`, `docs/REPRODUCE.md` |
 
 ---
 

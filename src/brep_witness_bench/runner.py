@@ -10,6 +10,7 @@ import hashlib
 import json
 import math
 import platform
+import re
 import sys
 import time
 from collections import defaultdict
@@ -975,52 +976,45 @@ def _extract_finite_gt_volume(gt: dict[str, Any], bucket_name: str) -> float | N
     return fval if math.isfinite(fval) else None
 
 
-def _is_path_or_secret_like(text: str) -> bool:
-    import re
+_ALLOWED_SLASH_LABEL_RE = re.compile(
+    r"^(?:[A-Z][A-Z0-9_-]{1,24}\s*/\s*[A-Z][A-Z0-9_-]{1,24}(?:\s*\[STEP\s+AP\d{3}\])?|STEP\s+AP\d{3}\s*/\s*[A-Z0-9_]+)$"
+)
 
+
+def _is_path_or_secret_like(text: str, *, allow_slash: bool = True) -> bool:
     from brep_witness_bench.privacy import _scan_text_for_secrets
 
     if _scan_text_for_secrets(text):
         return True
     if any(ord(ch) < 32 for ch in text):
         return True
-    if "\\" in text or ".." in text or text.startswith("/"):
+    if "\\" in text or ".." in text:
         return True
-    if re.search(r"[A-Za-z]:[/\\]", text):
+    if re.search(r"(^|[^A-Za-z0-9_])[A-Za-z]:", text):
         return True
     if re.search(r"(?i)\bfile://", text):
         return True
     if "/" in text:
-        # Reject ANY path-starting slash after start or non-word char (e.g. =/foo, (/foo, "/foo bar", /a.step, ~/, //x)
-        # regardless of directory name, segment count, or spaces; preserves "ACIS / ASM" and "ACIS/ASM".
-        if re.search(r"(^|[^A-Za-z0-9_])/(?:\S|$)", text):
+        if not allow_slash:
             return True
-        # Reject trailing slash or slash followed by non-word non-space punctuation
-        if re.search(r"/(?:$|[^A-Za-z0-9_\s])", text):
-            return True
-        # Reject chained relative paths ("a/b/c"), relative file paths ("dir/file.step"), or "key=dir/sub"
-        if re.search(r"[A-Za-z0-9_]+/[A-Za-z0-9_]+/[A-Za-z0-9_]+", text):
-            return True
-        if re.search(r"[A-Za-z0-9_]+/[A-Za-z0-9_-]+\.[A-Za-z0-9]+", text):
-            return True
-        if re.search(r"=\s*['\"]?[A-Za-z0-9_.-]+/", text):
+        if not _ALLOWED_SLASH_LABEL_RE.fullmatch(text.strip()):
             return True
     return False
 
 
-def _sanitize_public_label(val: Any, fallback: str = "[redacted]") -> str:
+def _sanitize_public_label(val: Any, fallback: str = "[redacted]", *, allow_slash: bool = True) -> str:
     if not isinstance(val, str):
         return fallback
     s = val.strip()
-    if not s or _is_path_or_secret_like(s):
+    if not s or _is_path_or_secret_like(s, allow_slash=allow_slash):
         return fallback
     return s
 
 
-def _sanitize_public_label_list(vals: Any) -> list[str]:
+def _sanitize_public_label_list(vals: Any, *, allow_slash: bool = True) -> list[str]:
     if not isinstance(vals, list):
         return []
-    return [_sanitize_public_label(v) for v in vals]
+    return [_sanitize_public_label(v, allow_slash=allow_slash) for v in vals]
 
 
 def _read_step_header_protocol(step_path: Path) -> tuple[str, str]:
@@ -1421,14 +1415,16 @@ def run_holdout_evaluation(
 
     root = Path(holdout_dir).resolve()
     integrity = verify_holdout_manifest(root)
-    safe_split_name = _sanitize_public_label(integrity.get("split_name"), fallback="private_holdout")
+    safe_split_name = _sanitize_public_label(
+        integrity.get("split_name"), fallback="private_holdout", allow_slash=False
+    )
     safe_proto = (
-        _sanitize_public_label(integrity.get("protocol_version"), fallback="[redacted]")
+        _sanitize_public_label(integrity.get("protocol_version"), fallback="[redacted]", allow_slash=False)
         if integrity.get("protocol_version") is not None
         else None
     )
-    safe_exporters_cov = _sanitize_public_label_list(integrity.get("exporters_covered"))
-    safe_exporters_not = _sanitize_public_label_list(integrity.get("exporters_not_yet_covered"))
+    safe_exporters_cov = _sanitize_public_label_list(integrity.get("exporters_covered"), allow_slash=True)
+    safe_exporters_not = _sanitize_public_label_list(integrity.get("exporters_not_yet_covered"), allow_slash=True)
 
     if not integrity["ok"]:
         empty_std = {"total": 0, "pass": 0, "fail": 0, "not_verified": 0, "pass_rate": None, "avg_elapsed_ms": 0.0}
@@ -1530,10 +1526,10 @@ def run_holdout_evaluation(
                 step_schema_notices.append(
                     f"{cid}: case_meta exporter label '{raw_exp}' differs from actual STEP header '{ap_label} / {raw_schema}'; grouped under observed '{ap_label}'."
                 )
-                safe_cid = _sanitize_public_label(cid)
-                safe_raw_exp = _sanitize_public_label(raw_exp)
-                safe_ap_label = _sanitize_public_label(ap_label)
-                safe_raw_schema = _sanitize_public_label(raw_schema)
+                safe_cid = _sanitize_public_label(cid, allow_slash=False)
+                safe_raw_exp = _sanitize_public_label(raw_exp, allow_slash=True)
+                safe_ap_label = _sanitize_public_label(ap_label, allow_slash=True)
+                safe_raw_schema = _sanitize_public_label(raw_schema, allow_slash=True)
                 pub_step_schema_notices.append(
                     f"{safe_cid}: case_meta exporter label '{safe_raw_exp}' differs from actual STEP header '{safe_ap_label} / {safe_raw_schema}'; grouped under observed '{safe_ap_label}'."
                 )
@@ -1629,7 +1625,7 @@ def run_holdout_evaluation(
     if suite_res["adversarial_results"]:
         for r in suite_res["adversarial_results"]:
             raw_cat = str(r.get("error_category", ""))
-            pub_cat = _sanitize_public_label(category_remaps.get(raw_cat, raw_cat))
+            pub_cat = _sanitize_public_label(category_remaps.get(raw_cat, raw_cat), allow_slash=False)
             c = pub_cat_counts[pub_cat]
             out = r["outcome"].lower()
             if out in ("tp", "fp", "tn", "fn"):
@@ -1639,7 +1635,7 @@ def run_holdout_evaluation(
             c["total_ms"] += float(r.get("elapsed_ms", 0.0))
     else:
         for cat, metrics in suite_res["adversarial_summary"]["by_category"].items():
-            pub_cat = _sanitize_public_label(category_remaps.get(cat, cat))
+            pub_cat = _sanitize_public_label(category_remaps.get(cat, cat), allow_slash=False)
             c = pub_cat_counts[pub_cat]
             c["tp"] += int(metrics.get("tp", 0))
             c["fp"] += int(metrics.get("fp", 0))
