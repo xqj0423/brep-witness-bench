@@ -982,25 +982,29 @@ def _is_path_or_secret_like(text: str) -> bool:
 
     if _scan_text_for_secrets(text):
         return True
+    if any(ord(ch) < 32 for ch in text):
+        return True
     if "\\" in text or ".." in text or text.startswith("/"):
         return True
     if re.search(r"[A-Za-z]:[/\\]", text):
         return True
     if re.search(r"(?i)\bfile://", text):
         return True
-    if re.search(r"(^|[^A-Za-z0-9_])~/", text):
-        return True
-    if re.search(
-        r"(^|[^A-Za-z0-9_])/(?:[^\s/'\"()\[\]{}<>,;:=]+)/(?:[^\s/'\"()\[\]{}<>,;:=]+)",
-        text,
-    ):
-        return True
-    if re.search(
-        r"(^|[^A-Za-z0-9_])/(?:Users|home|root|tmp|var|etc|opt|mnt|srv|proc|sys|dev|run|media|Volumes|Private|Applications|Library)(?:$|[^A-Za-z0-9_-])",
-        text,
-        re.I,
-    ):
-        return True
+    if "/" in text:
+        # Reject ANY path-starting slash after start or non-word char (e.g. =/foo, (/foo, "/foo bar", /a.step, ~/, //x)
+        # regardless of directory name, segment count, or spaces; preserves "ACIS / ASM" and "ACIS/ASM".
+        if re.search(r"(^|[^A-Za-z0-9_])/(?:\S|$)", text):
+            return True
+        # Reject trailing slash or slash followed by non-word non-space punctuation
+        if re.search(r"/(?:$|[^A-Za-z0-9_\s])", text):
+            return True
+        # Reject chained relative paths ("a/b/c"), relative file paths ("dir/file.step"), or "key=dir/sub"
+        if re.search(r"[A-Za-z0-9_]+/[A-Za-z0-9_]+/[A-Za-z0-9_]+", text):
+            return True
+        if re.search(r"[A-Za-z0-9_]+/[A-Za-z0-9_-]+\.[A-Za-z0-9]+", text):
+            return True
+        if re.search(r"=\s*['\"]?[A-Za-z0-9_.-]+/", text):
+            return True
     return False
 
 
