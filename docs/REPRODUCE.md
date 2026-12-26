@@ -67,7 +67,8 @@ uv pip install --python .venv/Scripts/python.exe ".[solidworks]"
 
 ## 4. Key Evidence Files for Independent Review
 
-- `reports/benchmark_results.json` — Full machine-readable verification output for all 30 standard parts and 32 paired adversarial/discrimination/equivalent cases.
-- `reports/benchmark_report.html` — Standalone offline HTML visual report with real B-Rep preview images and interactive 3D rotatable meshes.
-- `reports/rebuild_stability.json` — Native SOLIDWORKS parametric dimension modification and rebuild stability evidence.
+- `reports/benchmark_results.json` — Full machine-readable verification output for all 30 standard parts and 32 paired adversarial/discrimination/equivalent cases (committed in repo).
+- `reports/baselines_results.json` — Full machine-readable baseline comparison output across Naive Volume, Naive Volume+BBox, STEP Witness, and BRep Witness (committed in repo).
+- `reports/benchmark_report.html` — Standalone offline HTML visual report with real B-Rep preview images and interactive 3D rotatable meshes (generated locally by Step 7 above; not committed to Git).
+- `reports/rebuild_stability.json` — Native SOLIDWORKS parametric dimension modification and rebuild stability output (generated locally on Windows by running `builders/solidworks/rebuild_stability.py` in Section 3 above; not committed to Git or bundled in the source ZIP).
 - `benchmarks/<category>/<part_id>/ground_truth.json` — Three-way provenance records (`analytical_theory`, `solidworks_measured`, `ocp_independent`).

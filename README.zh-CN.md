@@ -2,6 +2,8 @@
 
 > 面向 CAD 内核、STEP 几何转换器、几何验证工具与 AI CAD Agent 的可复现参数化几何基准与 **Open CASCADE (OCP)** 独立验收套件。
 
+[STEP Witness](https://github.com/xqj0423/cad_parts) 用于对照独立 JSON 规格核验板件通孔；本基准内置适配器，可在其声明的支持范围内将其作为外部基线评测。
+
 [English README](README.md) · [评测协议与划分](docs/BENCHMARK_PROTOCOL.md) · [系统架构](docs/ARCHITECTURE.md) · [已知限制](docs/LIMITATIONS.md) · [许可与第三方边界](docs/LICENSING.md) · [命名查重](docs/NAME_AUDIT.md) · [复现指南](docs/REPRODUCE.md)
 
 ## 核心价值
@@ -36,16 +38,16 @@
 
 ---
 
-## 全项验收摘要（`v0.1.0-rc2`）
+## 全项验收摘要（`v0.1.0` 发布前候选状态）
 
 | 验收项 | 实测结果 | 证据文件 |
 | :--- | :--- | :--- |
 | 标准参数化基准集（A–F 组 30 件） | **30 / 30 PASS**（0 失败，0 `NOT_VERIFIED`，全部 30 件 OCP 与解析理论体积偏差 `0.0000 mm³`） | `reports/benchmark_results.json` |
-| 数据集清单完整性与三源一致性门禁 | **PASS**（`159/159` SHA-256 哈希 + `30/30` 解析/SW/OCP 三源校验） | `brep-witness-bench verify-dataset` |
+| 数据集清单完整性与三源一致性门禁 | **PASS**（`159/159` SHA-256 哈希 + `30/30` 解析/SW/OCP 三源校验） | `benchmarks/dataset_manifest.json`, `brep-witness-bench verify-dataset` |
 | 单件 `validate` 错件全扫 | **27 / 27** 阳性错误模型全部被参考 `specification.json` 拒收 | `tests/test_codex_regressions.py` |
-| 自动化测试与静态检查 | **pytest 34 / 34 PASS**（含封闭内腔、薄底/薄隔板、三态 `NOT_VERIFIED` 基线、清单篡改、PNG/HTML 隐私测试），**Ruff 0 错误** | `tests/` |
-| 发布资产隐私与元数据审计（中性 STEP/PNG/HTML/Wheel/源码 ZIP） | **CLEAN（0 本地隐私告警）**；原生 `.sldprt` **不随 `v0.1.0` 发布** | `release-candidate/v0.1.0/privacy_audit_v0.1.0.json` |
-| 脱离源码树的干净环境 Wheel 独立复测 | 已从全新临时虚拟环境验证 `run --suite all`、`verify-dataset`、`baselines --cadparts-bin` 与 `pytest 34/34` | `release-candidate/v0.1.0/RELEASE_CHECKLIST.md` |
+| 自动化测试与静态检查 | **pytest 40 / 40 PASS**（含封闭内腔、薄底/薄隔板、三态 `NOT_VERIFIED` 基线、清单篡改、PNG/HTML 隐私与模板发现测试），**Ruff 0 错误** | `tests/`, `.github/workflows/ci.yml` |
+| 发布资产隐私与元数据审计（中性 STEP/PNG/HTML/Wheel/源码 ZIP） | **CLEAN（0 本地隐私告警）**；原生 `.sldprt` **不随 `v0.1.0` 发布** | `src/brep_witness_bench/privacy.py`, `.github/workflows/ci.yml` |
+| 脱离源码树的干净环境 Wheel 独立复测 | 已从全新临时虚拟环境验证 `run --suite all`、`verify-dataset`、`baselines --cadparts-bin` 与 `pytest 40/40` | `docs/REPRODUCE.md`, `.github/workflows/ci.yml` |
 
 ---
 
@@ -53,6 +55,10 @@
 
 ```powershell
 python -m pip install -e ".[dev]"
+
+# Windows 中文/非 ASCII 目录提示：editable 安装可能出现安装成功但 CLI 无法导入包，请改用普通安装：
+# uv pip install --python .venv/Scripts/python.exe ".[dev]"
+# （或：python -m pip install ".[dev]"）
 
 # 检查单个 STEP 文件
 brep-witness-bench inspect benchmarks/holes/B01_single_through_hole/B01_single_through_hole.step

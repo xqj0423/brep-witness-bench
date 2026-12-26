@@ -2,7 +2,7 @@
 
 > A reproducible parametric CAD geometry benchmark and independent **Open CASCADE (OCP)** verification suite for CAD kernels, STEP translators, geometry validators, and AI CAD Agents.
 
-[STEP Witness](https://github.com/xqj0423/cad_parts/tree/step-witness) checks plate bores against independent JSON specifications. The benchmark includes an adapter for running it as a baseline on supported cases.
+[STEP Witness](https://github.com/xqj0423/cad_parts) checks plate bores against independent JSON specifications. The benchmark includes an adapter for running it as a baseline on supported cases.
 
 [中文文档 (README.zh-CN.md)](README.zh-CN.md) · [Protocol & Split](docs/BENCHMARK_PROTOCOL.md) · [Architecture](docs/ARCHITECTURE.md) · [Limitations](docs/LIMITATIONS.md) · [Licensing](docs/LICENSING.md) · [Name Audit](docs/NAME_AUDIT.md) · [Reproduce](docs/REPRODUCE.md)
 
@@ -38,16 +38,16 @@ Key takeaways:
 
 ---
 
-## Full Verification Summary (`v0.1.0-rc2`)
+## Full Verification Summary (`v0.1.0` Pre-Release Candidate)
 
 | Check | Measured Result | Evidence |
 | :--- | :--- | :--- |
 | Standard Parametric Suite (`A01`–`F05`, 30 parts) | **30 / 30 PASS** (`0` fail, `0` `NOT_VERIFIED`, max \|OCP − Theory\| volume error `0.0000 mm³`) | `reports/benchmark_results.json` |
-| Dataset Manifest Integrity & Three-Source Consistency | **PASS** (`159/159` SHA-256 hashes + `30/30` analytical/SW/OCP cross-check) | `brep-witness-bench verify-dataset` |
+| Dataset Manifest Integrity & Three-Source Consistency | **PASS** (`159/159` SHA-256 hashes + `30/30` analytical/SW/OCP cross-check) | `benchmarks/dataset_manifest.json`, `brep-witness-bench verify-dataset` |
 | Single-Model `validate` Error Sweep | **27 / 27** positive error models rejected against reference `specification.json` | `tests/test_codex_regressions.py` |
-| Automated Test Suite & Static Checks | **34 / 34 pytest PASS** (incl. closed cavity, thin floor/septum, tri-state `NOT_VERIFIED` baselines, manifest tamper, PNG/HTML privacy), **Ruff 0 errors** | `tests/` |
-| Published-Artifact Privacy Audit (Neutral STEP + PNG + HTML + Wheel + Source ZIP) | **CLEAN (`0` local leaks, `0` emails/tokens/hostnames)**; native `.sldprt` binaries are **withheld from `v0.1.0`** | `release-candidate/v0.1.0/privacy_audit_v0.1.0.json` |
-| Clean-Room Wheel Install & Full CLI Verification (Outside Repo) | **Verified** in isolated temporary venv (`run --suite all`, `verify-dataset`, `baselines --cadparts-bin`, `pytest 34/34`) | `release-candidate/v0.1.0/RELEASE_CHECKLIST.md` |
+| Automated Test Suite & Static Checks | **40 / 40 pytest PASS** (incl. closed cavity, thin floor/septum, tri-state `NOT_VERIFIED` baselines, manifest tamper, PNG/HTML privacy, and template discovery), **Ruff 0 errors** | `tests/`, `.github/workflows/ci.yml` |
+| Published-Artifact Privacy Audit (Neutral STEP + PNG + HTML + Wheel + Source ZIP) | **CLEAN (`0` local leaks, `0` emails/tokens/hostnames)**; native `.sldprt` binaries are **withheld from `v0.1.0`** | `src/brep_witness_bench/privacy.py`, `.github/workflows/ci.yml` |
+| Clean-Room Wheel Install & Full CLI Verification (Outside Repo) | **Verified** in isolated temporary venv (`run --suite all`, `verify-dataset`, `baselines --cadparts-bin`, `pytest 40/40`) | `docs/REPRODUCE.md`, `.github/workflows/ci.yml` |
 
 ---
 
@@ -64,6 +64,11 @@ Key takeaways:
 ```bash
 # Install in a dedicated Python 3.10+ virtual environment
 python -m pip install -e ".[dev]"
+
+# Windows non-ASCII / Chinese path note: editable installs may fail to import
+# the package under non-ASCII paths; use a standard (non-editable) install instead:
+# uv pip install --python .venv/Scripts/python.exe ".[dev]"
+# (or: python -m pip install ".[dev]")
 
 # Inspect a STEP model (no SOLIDWORKS needed)
 brep-witness-bench inspect benchmarks/holes/B01_single_through_hole/B01_single_through_hole.step

@@ -5,7 +5,7 @@
 BRep Witness Benchmark is built around **three strict engineering invariants**:
 
 1. **Independence of Ground Truth (No Circular Validation)**:
-   - Expected volume, surface area, centroid, exact bounding box, and hole specifications in `specification.json` come strictly from **closed-form analytical mathematics** (`src/cadbench/math_truth.py`), never from SOLIDWORKS or Open CASCADE.
+   - Expected volume, surface area, centroid, exact bounding box, and hole specifications in `specification.json` come strictly from **closed-form analytical mathematics** (`src/brep_witness_bench/math_truth.py`), never from SOLIDWORKS or Open CASCADE.
    - `ground_truth.json` records four explicitly separated provenance buckets: `analytical_theory`, `solidworks_measured`, `ocp_independent`, and `reference_only`, plus an explicit `not_verified_fields` list.
 2. **Strict World-Coordinate Default**:
    - `brep-witness-bench compare` compares two STEP models in their native world coordinates without translation or rotation.
@@ -17,7 +17,7 @@ BRep Witness Benchmark is built around **three strict engineering invariants**:
 ## 2. Clean Separation: Cross-Platform Core vs SOLIDWORKS Builders
 
 ```text
-src/cadbench/                  Cross-platform (Windows + Linux), offline, pure OCP/NumPy/SciPy
+src/brep_witness_bench/        Cross-platform (Windows + Linux), offline, pure OCP/NumPy/SciPy
 ├── ocp_analyzer.py            B-Rep inspection, concavity-based hole/boss/fillet separation, Boolean diff, sampling, rigid alignment
 ├── validator.py               Spec validation + strict/aligned STEP-to-STEP comparison
 ├── math_truth.py              Independent analytical geometry formulas
@@ -25,7 +25,7 @@ src/cadbench/                  Cross-platform (Windows + Linux), offline, pure O
 ├── agent_eval.py              Bilingual AI CAD Agent task scorer + explicit STEP capability boundaries
 ├── renderer.py                Deterministic headless B-Rep preview PNG renderer
 ├── reporter.py                Standalone offline HTML report with embedded interactive 3D viewer
-├── privacy.py                 Binary SLDPRT & text STEP/JSON/MD metadata sanitizer and auditor
+├── privacy.py                 Text/HTML/STEP, PNG chunk, archive (wheel/ZIP), and binary SLDPRT metadata sanitizer & auditor
 └── cli.py                     `brep-witness-bench` CLI entrypoint
 
 builders/solidworks/           Windows-only SOLIDWORKS 2026 COM builders (optional dependency)

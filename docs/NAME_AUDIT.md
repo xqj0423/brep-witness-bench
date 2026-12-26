@@ -14,7 +14,7 @@ Audit Date: `2026-12-26`
 ## 2. Final Naming Binding (`v0.1.0`)
 
 - **Project Display Name**: **BRep Witness Benchmark**
-- **GitHub Repository Name (planned)**: `brep-witness-bench`
+- **GitHub Repository Name**: `brep-witness-bench` (`https://github.com/xqj0423/brep-witness-bench`)
 - **PyPI Distribution Name**: `brep-witness-bench`
 - **Python Import Package**: `brep_witness_bench`
 - **CLI Entrypoint**: `brep-witness-bench`
