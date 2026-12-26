@@ -1,6 +1,7 @@
 {
   "benchmark_name": "BRep Witness Benchmark",
   "status": "completed",
+  "baseline_error_codes": [],
   "split_name": "private_holdout_v0.2",
   "holdout_policy": "Private blind holdout kept strictly outside public repository & PyPI/Release archives; only sanitized aggregate metrics are published.",
   "environment": {
@@ -41,7 +42,7 @@
     "fail": 0,
     "not_verified": 0,
     "pass_rate": 1.0,
-    "avg_elapsed_ms": 23.15
+    "avg_elapsed_ms": 22.77
   },
   "adversarial_summary": {
     "overall": {
@@ -54,7 +55,7 @@
       "f1_score": 0.9655,
       "not_verified": 0,
       "total_cases": 20,
-      "avg_elapsed_ms": 140.96
+      "avg_elapsed_ms": 146.87
     },
     "by_category": {
       "blind_hole_depth_error": {
@@ -67,7 +68,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 64.63
+        "avg_elapsed_ms": 65.04
       },
       "boundary_exceeds_precision_tolerance": {
         "tp": 1,
@@ -79,7 +80,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 169.12
+        "avg_elapsed_ms": 188.3
       },
       "boundary_exceeds_tolerance": {
         "tp": 1,
@@ -91,7 +92,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 98.37
+        "avg_elapsed_ms": 104.84
       },
       "boundary_within_precision_tolerance": {
         "tp": 0,
@@ -103,7 +104,7 @@
         "f1_score": null,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 286.73
+        "avg_elapsed_ms": 288.44
       },
       "boundary_within_tolerance": {
         "tp": 0,
@@ -115,7 +116,7 @@
         "f1_score": null,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 100.79
+        "avg_elapsed_ms": 100.58
       },
       "chamfer_direction_error": {
         "tp": 1,
@@ -127,7 +128,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 40.44
+        "avg_elapsed_ms": 38.11
       },
       "coordinate_orientation_error": {
         "tp": 1,
@@ -139,7 +140,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 43.7
+        "avg_elapsed_ms": 41.37
       },
       "cross_exporter_equiv_build123d": {
         "tp": 0,
@@ -151,7 +152,7 @@
         "f1_score": null,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 247.02
+        "avg_elapsed_ms": 298.51
       },
       "cross_exporter_equiv_freecad": {
         "tp": 0,
@@ -163,7 +164,7 @@
         "f1_score": null,
         "not_verified": 0,
         "count": 2,
-        "avg_elapsed_ms": 114.98
+        "avg_elapsed_ms": 120.57
       },
       "cross_exporter_error_build123d": {
         "tp": 1,
@@ -175,7 +176,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 61.46
+        "avg_elapsed_ms": 64.09
       },
       "cross_exporter_error_freecad": {
         "tp": 1,
@@ -187,9 +188,9 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 154.59
+        "avg_elapsed_ms": 163.86
       },
-      "equivalent_revolve_ap242": {
+      "equivalent_revolve_ap203": {
         "tp": 0,
         "fp": 0,
         "tn": 1,
@@ -199,7 +200,7 @@
         "f1_score": null,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 75.23
+        "avg_elapsed_ms": 106.5
       },
       "fillet_radius_error": {
         "tp": 1,
@@ -211,7 +212,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 100.9
+        "avg_elapsed_ms": 105.28
       },
       "hole_position_error": {
         "tp": 1,
@@ -223,7 +224,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 192.59
+        "avg_elapsed_ms": 190.16
       },
       "mirror_error": {
         "tp": 1,
@@ -235,7 +236,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 222.0
+        "avg_elapsed_ms": 215.85
       },
       "pattern_angle_error": {
         "tp": 1,
@@ -247,7 +248,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 339.23
+        "avg_elapsed_ms": 324.09
       },
       "pattern_count_error": {
         "tp": 1,
@@ -259,7 +260,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 234.21
+        "avg_elapsed_ms": 242.46
       },
       "stepped_hole_inverted": {
         "tp": 1,
@@ -271,7 +272,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 104.65
+        "avg_elapsed_ms": 105.92
       },
       "topology_unmerged_bodies": {
         "tp": 1,
@@ -283,7 +284,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 53.6
+        "avg_elapsed_ms": 52.94
       }
     }
   },
@@ -337,7 +338,7 @@
     "naive_volume_only": {
       "baseline": "Naive Volume-Only Checker",
       "total_cases": 20,
-      "elapsed_ms": 846.47,
+      "elapsed_ms": 842.79,
       "metrics": {
         "tp": 4,
         "fp": 0,
@@ -354,7 +355,7 @@
     "naive_volume_plus_bbox": {
       "baseline": "Naive Volume + BBox Checker",
       "total_cases": 20,
-      "elapsed_ms": 846.47,
+      "elapsed_ms": 842.79,
       "metrics": {
         "tp": 4,
         "fp": 0,
@@ -371,7 +372,7 @@
     "brep_witness_full": {
       "baseline": "BRep Witness Benchmark (Full OCP Strict)",
       "total_cases": 20,
-      "elapsed_ms": 2806.03,
+      "elapsed_ms": 2777.76,
       "metrics": {
         "tp": 14,
         "fp": 1,
@@ -411,7 +412,7 @@
         "f1_score": 1.0
       },
       "full_suite_error_detection_rate": 0.5,
-      "batch_elapsed_ms": 3646.21,
+      "batch_elapsed_ms": 3889.46,
       "batch_elapsed_note": "Primary verify-batch pass only (excludes optional holes_only rerun)."
     },
     "step_witness_v2": {
@@ -438,11 +439,11 @@
         "f1_score": 1.0
       },
       "full_suite_error_detection_rate": 0.7143,
-      "batch_elapsed_ms": 3518.1,
+      "batch_elapsed_ms": 3538.06,
       "batch_elapsed_note": "Primary verify-batch pass only (excludes optional holes_only rerun).",
       "holes_only_attribution": {
         "status": "ok",
-        "rerun_elapsed_ms": 3512.81,
+        "rerun_elapsed_ms": 3743.87,
         "no_volume_metrics": {
           "tp": 10,
           "fp": 0,

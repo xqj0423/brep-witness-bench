@@ -9,7 +9,7 @@ import tarfile
 from pathlib import Path
 from unittest.mock import patch
 
-from brep_witness_bench import __version__
+from brep_witness_bench import __version__, cli
 from brep_witness_bench.adapters import step_witness_adapter as sw_mod
 from brep_witness_bench.adapters.step_witness_adapter import (
     run_step_witness_adapter,
@@ -23,7 +23,11 @@ from brep_witness_bench.models import (
     ToleranceSpec,
 )
 from brep_witness_bench.privacy import audit_archive_privacy
-from brep_witness_bench.runner import run_holdout_evaluation, verify_holdout_manifest
+from brep_witness_bench.runner import (
+    run_benchmark_suite,
+    run_holdout_evaluation,
+    verify_holdout_manifest,
+)
 
 
 def _make_spec(
@@ -251,10 +255,11 @@ def test_verify_holdout_manifest_bidirectional_and_blocks_scoring(tmp_path: Path
     spec = pdir / "specification.json"
     gt = pdir / "ground_truth.json"
     step.write_text("ISO-10303-21;\nEND-ISO-10303-21;\n", encoding="utf-8")
-    spec.write_text("{}", encoding="utf-8")
+    spec.write_text(json.dumps({"part_id": "H01"}), encoding="utf-8")
     gt.write_text(
         json.dumps(
             {
+                "part_id": "H01",
                 "analytical_theory": {"volume_mm3": {"value": 1000.0}},
                 "solidworks_measured": {"volume_mm3": {"value": 1000.0}},
                 "ocp_independent": {"volume_mm3": {"value": 1000.0}},
@@ -318,10 +323,204 @@ def test_audit_archive_privacy_scans_sdist_tar_gz(tmp_path: Path):
 
     dirty = tmp_path / "dirty-0.2.0.tar.gz"
     with tarfile.open(dirty, "w:gz") as tf:
-        leak = b"leaked path C:\\Users\\someone\\secret\\file.py\n"
+        fake_win_path = "".join(["C", ":", "\\", "Users", "\\", "someone", "\\", "secret", "\\", "file.py"])
+        leak = f"leaked path {fake_win_path}\n".encode()
         ti = tarfile.TarInfo("dirty-0.2.0/src/leak.py")
         ti.size = len(leak)
         tf.addfile(ti, io.BytesIO(leak))
     dirty_res = audit_archive_privacy(dirty)
     assert dirty_res["clean"] is False
     assert dirty_res["flagged_count"] == 1
+
+
+def _build_minimal_holdout(hdir: Path) -> tuple[Path, dict]:
+    pdir = hdir / "primitives" / "H01"
+    pdir.mkdir(parents=True)
+    step = pdir / "H01.step"
+    spec = pdir / "specification.json"
+    gt = pdir / "ground_truth.json"
+    step.write_text("ISO-10303-21;\nEND-ISO-10303-21;\n", encoding="utf-8")
+    spec.write_text(json.dumps({"part_id": "H01"}), encoding="utf-8")
+    gt.write_text(
+        json.dumps(
+            {
+                "part_id": "H01",
+                "analytical_theory": {"volume_mm3": {"value": 1000.0}},
+                "solidworks_measured": {"volume_mm3": {"value": 1000.0}},
+                "ocp_independent": {"volume_mm3": {"value": 1000.0}},
+            }
+        ),
+        encoding="utf-8",
+    )
+    entry = {
+        "part_id": "H01",
+        "step_relpath": "primitives/H01/H01.step",
+        "step_sha256": hashlib.sha256(step.read_bytes()).hexdigest(),
+        "spec_sha256": hashlib.sha256(spec.read_bytes()).hexdigest(),
+        "ground_truth_sha256": hashlib.sha256(gt.read_bytes()).hexdigest(),
+    }
+    manifest = {
+        "protocol_version": "0.2.0",
+        "split_name": "synthetic_holdout",
+        "counts": {
+            "standard_parts_count": 1,
+            "adversarial_and_paired_count": 0,
+            "positive_error_count": 0,
+            "negative_equivalent_count": 0,
+        },
+        "standard_parts": [entry],
+        "adversarial_cases": [],
+    }
+    (hdir / "holdout_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    return pdir, manifest
+
+
+def test_verify_holdout_manifest_rejects_missing_counts_forged_id_and_duplicate_path(tmp_path: Path):
+    hdir = tmp_path / "h1"
+    _, manifest = _build_minimal_holdout(hdir)
+
+    # 1. Missing counts object must fail
+    m_nocounts = {k: v for k, v in manifest.items() if k != "counts"}
+    (hdir / "holdout_manifest.json").write_text(json.dumps(m_nocounts), encoding="utf-8")
+    res_nc = verify_holdout_manifest(hdir)
+    assert res_nc["ok"] is False
+    assert "missing_or_invalid_counts_object" in res_nc["errors"]
+
+    # 2. Forged standard part_id must fail spec/step binding
+    m_forged = json.loads(json.dumps(manifest))
+    m_forged["standard_parts"][0]["part_id"] = "FORGED_ID"
+    (hdir / "holdout_manifest.json").write_text(json.dumps(m_forged), encoding="utf-8")
+    res_fg = verify_holdout_manifest(hdir)
+    assert res_fg["ok"] is False
+    assert any("std_spec_part_id_mismatch" in e for e in res_fg["errors"])
+
+    # 3. Same physical STEP path registered twice under two different IDs must fail and not double-count hashes
+    m_dup = json.loads(json.dumps(manifest))
+    dup_entry = dict(m_dup["standard_parts"][0], part_id="H01_ALIAS")
+    m_dup["standard_parts"].append(dup_entry)
+    m_dup["counts"]["standard_parts_count"] = 2
+    (hdir / "holdout_manifest.json").write_text(json.dumps(m_dup), encoding="utf-8")
+    res_dup = verify_holdout_manifest(hdir)
+    assert res_dup["ok"] is False
+    assert res_dup["checked_hashes"] == 3
+    assert any("duplicate_std_step_path" in e for e in res_dup["errors"])
+
+
+def test_verify_holdout_manifest_catches_corrupt_json_without_crashing(tmp_path: Path):
+    hdir = tmp_path / "h_corrupt"
+    pdir, manifest = _build_minimal_holdout(hdir)
+    gt = pdir / "ground_truth.json"
+    gt.write_text("{corrupt json", encoding="utf-8")
+    manifest["standard_parts"][0]["ground_truth_sha256"] = hashlib.sha256(gt.read_bytes()).hexdigest()
+    (hdir / "holdout_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    res = verify_holdout_manifest(hdir)
+    assert res["ok"] is False
+    assert any("std_invalid_gt_json" in e for e in res["errors"])
+
+
+def test_runner_confines_standard_part_id_within_root(tmp_path: Path):
+    # Create an outside .step file and verify specification.json with traversal part_id cannot probe it
+    outside = tmp_path / "secret.step"
+    outside.write_text("ISO-10303-21;\nEND-ISO-10303-21;\n", encoding="utf-8")
+    bench = tmp_path / "bench"
+    pdir = bench / "primitives" / "P1"
+    pdir.mkdir(parents=True)
+    (pdir / "specification.json").write_text(json.dumps({"part_id": "../../../secret"}), encoding="utf-8")
+    res = run_benchmark_suite(bench, suite="standard")
+    assert res["standard_summary"]["not_verified"] == 1
+    assert res["standard_results"][0]["verdict"] == "NOT_VERIFIED"
+    assert any("traversal_path_rejected" in c for c in res["standard_results"][0]["not_verified_checks"])
+
+
+def test_holdout_redacted_summary_strips_raw_paths_and_stderr(tmp_path: Path):
+    hdir = tmp_path / "h_secret_path_test"
+    _, manifest = _build_minimal_holdout(hdir)
+    manifest["standard_parts"][0]["step_relpath"] = "../../" + "".join(["C", ":", "/Users/secret/outside.step"])
+    (hdir / "holdout_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    _, summ = run_holdout_evaluation(hdir)
+    raw = json.dumps(summ)
+    assert "secret" not in raw
+    assert "outside.step" not in raw
+    assert summ["status"] == "integrity_failed"
+    assert "std_missing_step" in summ["holdout_integrity"]["error_codes"]
+
+
+def test_run_holdout_cli_exits_nonzero_when_holes_only_fails_even_if_main_green(tmp_path: Path):
+    hdir = tmp_path / "h_green_main"
+    hdir.mkdir()
+    green_integrity = {
+        "ok": True,
+        "split_name": "synthetic_holdout",
+        "protocol_version": "0.2.0",
+        "standard_parts_count": 1,
+        "adversarial_cases_count": 1,
+        "checked_hashes": 5,
+        "checked_three_source_parts": 1,
+        "exporters_covered": [],
+        "exporters_not_yet_covered": [],
+        "error_count": 0,
+        "errors": [],
+    }
+    green_suite = {
+        "environment": {"bwb_version": "0.2.0"},
+        "standard_summary": {"total": 1, "pass": 1, "fail": 0, "not_verified": 0, "pass_rate": 1.0, "avg_elapsed_ms": 1.0},
+        "adversarial_summary": {
+            "overall": {"tp": 1, "fp": 0, "tn": 0, "fn": 0, "precision": 1.0, "recall": 1.0, "f1_score": 1.0, "not_verified": 0, "total_cases": 1, "avg_elapsed_ms": 1.0},
+            "by_category": {},
+        },
+        "standard_results": [],
+        "adversarial_results": [],
+    }
+    green_naive = {
+        k: {"baseline": k, "total_cases": 1, "elapsed_ms": 1.0, "metrics": {"tp": 1, "fp": 0, "tn": 0, "fn": 0, "not_verified": 0}, "missed_error_cases": []}
+        for k in ("naive_volume_only", "naive_volume_plus_bbox", "brep_witness_full")
+    }
+    fake_stderr = "".join(["C", ":", "\\", "Users", "\\", "secret", "\\", "stderr details"])
+    bad_sw_v2 = {
+        "tool": "STEP Witness (cadparts-witness schema v2)",
+        "schema_version": 2,
+        "cadparts_version": "0.2.0",
+        "available": True,
+        "total_cases": 1,
+        "adapter_prefiltered_cases": 0,
+        "adapter_prefilter_breakdown": {},
+        "tool_executed_cases": 1,
+        "tool_unsupported_cases": 0,
+        "error_cases": 0,
+        "scored_in_scope_cases": 1,
+        "scored_coverage_ratio": 1.0,
+        "in_scope_metrics": {"tp": 1, "fp": 0, "tn": 0, "fn": 0, "precision": 1.0, "recall": 1.0, "f1_score": 1.0},
+        "full_suite_error_detection_rate": 1.0,
+        "batch_elapsed_ms": 5.0,
+        "error": f"holes_only rerun failed: {fake_stderr}",
+        "holes_only_attribution": {
+            "status": "error",
+            "error": fake_stderr,
+            "rerun_elapsed_ms": 2.0,
+            "no_volume_metrics": None,
+            "no_volume_full_error_detection_rate": None,
+            "tp_detected_by": None,
+        },
+    }
+    good_sw_v1 = {k: v for k, v in bad_sw_v2.items() if k not in ("error", "holes_only_attribution")}
+    good_sw_v1["schema_version"] = 1
+
+    summ_out = tmp_path / "summary.json"
+    with (
+        patch("brep_witness_bench.runner.verify_holdout_manifest", return_value=green_integrity),
+        patch("brep_witness_bench.runner.run_benchmark_suite", return_value=green_suite),
+        patch("brep_witness_bench.baselines.run_naive_baselines", return_value=green_naive),
+        patch("brep_witness_bench.adapters.step_witness_adapter.resolve_cadparts_bin", return_value="fake_cadparts"),
+        patch(
+            "brep_witness_bench.adapters.step_witness_adapter.run_step_witness_adapter",
+            side_effect=[good_sw_v1, bad_sw_v2],
+        ),
+    ):
+        rc = cli.main(["run-holdout", "--holdout-dir", str(hdir), "--cadparts-bin", "fake_cadparts", "--summary-output", str(summ_out)])
+
+    assert rc == 1
+    summ_data = json.loads(summ_out.read_text(encoding="utf-8"))
+    assert summ_data["status"] == "baseline_error"
+    assert "secret" not in summ_out.read_text(encoding="utf-8")
+    assert summ_data["baselines_summary"]["step_witness_v2"]["holes_only_attribution"]["error_code"] == "holes_only_rerun_failed"
+

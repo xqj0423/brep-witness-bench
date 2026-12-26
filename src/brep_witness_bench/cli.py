@@ -349,7 +349,15 @@ def cmd_run_holdout(args: argparse.Namespace) -> int:
         f"  Adversarial: TP={a['tp']} FP={a['fp']} TN={a['tn']} FN={a['fn']} NV={a['not_verified']} "
         f"| P={a['precision']} R={a['recall']} F1={a['f1_score']}"
     )
-    if not hi["ok"] or s["fail"] > 0 or s["not_verified"] > 0 or a["fp"] > 0 or a["fn"] > 0 or a["not_verified"] > 0:
+    if (
+        summary.get("status") != "completed"
+        or not hi["ok"]
+        or s["fail"] > 0
+        or s["not_verified"] > 0
+        or a["fp"] > 0
+        or a["fn"] > 0
+        or a["not_verified"] > 0
+    ):
         return 1
     return 0
 

@@ -2,11 +2,11 @@
 
 Key guarantees (hardened in v0.2.0):
 - Reads package version dynamically from `pyproject.toml` inside the active build tree (never hardcoded).
-- In `--from-git-head` mode, reads ALL inputs (version, dataset integrity check, dataset_manifest.json,
-  docs privacy audit, wheel, sdist, and source-and-dataset ZIP) strictly from the exported Git HEAD tree
-  with zero working-tree mixing.
+- In `--from-git-head` mode, runs ALL verification, HTML report generation (unless `--html-report` is
+  explicitly supplied), and privacy auditing strictly using the exported Git HEAD source tree via
+  isolated subprocess (`PYTHONPATH=<git_head>/src`), eliminating any working-tree mixing.
 - Never mutates the frozen `benchmarks/dataset_manifest.json` (`protocol_version = 0.1.0`).
-- Builds BOTH wheel (`.whl`) and sdist (`.tar.gz`), actually executes `twine check --strict` (fail-closed),
+- Builds BOTH wheel (`.whl`) and sdist (`.tar.gz`), executes `twine check --strict` (fail-closed),
   and runs privacy audits across docs, HTML, wheel, sdist, AND source-and-dataset ZIP.
 - Never pushes to GitHub or uploads to PyPI.
 """
@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -26,15 +27,6 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT / "src") not in sys.path:
-    sys.path.insert(0, str(ROOT / "src"))
-
-from brep_witness_bench.privacy import (  # noqa: E402
-    audit_archive_privacy,
-    audit_directory_privacy,
-    audit_text_privacy,
-)
-from brep_witness_bench.runner import verify_dataset_integrity  # noqa: E402
 
 
 def read_project_version(tree_root: Path) -> str:
@@ -66,6 +58,23 @@ def _export_git_head_tree(repo_root: Path, dest_dir: Path) -> tuple[str, list[st
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(blob)
     return head, rels
+
+
+def _run_tree_python(source_tree: Path, code: str, *, cwd: Path | None = None) -> str:
+    """Execute Python strictly against `source_tree/src` so HEAD code is never mixed with worktree code."""
+    env = os.environ.copy()
+    env["PYTHONPATH"] = f"{source_tree / 'src'}{os.pathsep}{source_tree}"
+    p = subprocess.run(
+        [sys.executable, "-c", code],
+        cwd=cwd or source_tree,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if p.returncode != 0:
+        raise RuntimeError(f"Isolated source-tree Python failed (rc={p.returncode}):\n{p.stdout}\n{p.stderr}")
+    return p.stdout.strip()
 
 
 def build_distributions(src_root: Path, out_dir: Path) -> tuple[Path, Path]:
@@ -116,12 +125,12 @@ def main() -> int:
     parser.add_argument(
         "--from-git-head",
         action="store_true",
-        help="Build ALL artifacts and run integrity/docs checks strictly from exported Git HEAD blobs (zero working-tree mixing).",
+        help="Build ALL artifacts and run integrity/HTML/privacy checks strictly from exported Git HEAD blobs (zero working-tree mixing).",
     )
     parser.add_argument(
         "--html-report",
         default=None,
-        help="Path to prebuilt HTML report (defaults to reports/benchmark_report.html).",
+        help="Optional prebuilt HTML report path; when omitted in --from-git-head mode, HTML is generated fresh from the exported HEAD tree.",
     )
     parser.add_argument(
         "--twine-python",
@@ -148,8 +157,13 @@ def main() -> int:
         rc_dir = Path(args.output_dir) if args.output_dir else (ROOT / "release-candidate" / f"v{version}-rc1")
         rc_dir.mkdir(parents=True, exist_ok=True)
 
-        # Mandatory read-only integrity + three-source consistency gate on active source_tree
-        integrity = verify_dataset_integrity(source_tree / "benchmarks")
+        # Mandatory read-only integrity check executed strictly with source_tree's own code
+        int_out = _run_tree_python(
+            source_tree,
+            "import json; from pathlib import Path; from brep_witness_bench.runner import verify_dataset_integrity; "
+            f"print(json.dumps(verify_dataset_integrity(Path({str(source_tree / 'benchmarks')!r}))))",
+        )
+        integrity = json.loads(int_out)
         print(
             f"Dataset integrity ({'git_head' if args.from_git_head else 'worktree'}): ok={integrity['ok']} "
             f"(hashes={integrity['checked_hashes']}, three_source={integrity['checked_three_source_parts']}, errors={integrity['error_count']})"
@@ -195,12 +209,24 @@ def main() -> int:
         rc_manifest = rc_dir / "dataset_manifest.json"
         rc_manifest.write_bytes((source_tree / "benchmarks" / "dataset_manifest.json").read_bytes())
 
-        html_src = Path(args.html_report) if args.html_report else (ROOT / "reports" / "benchmark_report.html")
         rc_html = rc_dir / f"benchmark_report_v{version}.html"
-        if not html_src.is_file():
-            print(f"ERROR: HTML report not found at {html_src}; run `brep-witness-bench report --format html` first.", file=sys.stderr)
-            return 1
-        rc_html.write_bytes(html_src.read_bytes())
+        if args.html_report:
+            html_src = Path(args.html_report)
+            if not html_src.is_file():
+                print(f"ERROR: Specified --html-report not found: {html_src}", file=sys.stderr)
+                return 1
+            rc_html.write_bytes(html_src.read_bytes())
+            html_origin = "explicit_argument"
+        else:
+            # Generate HTML strictly from source_tree's own committed reports/benchmark_results.json + reporter.py
+            _run_tree_python(
+                source_tree,
+                "import json; from pathlib import Path; from brep_witness_bench.reporter import generate_html_report; "
+                f"data = json.loads(Path({str(source_tree / 'reports' / 'benchmark_results.json')!r}).read_text(encoding='utf-8')); "
+                f"generate_html_report(data, {str(rc_html)!r}, embed_3d_meshes=True)",
+                cwd=source_tree,
+            )
+            html_origin = "generated_from_source_tree"
 
         # Mandatory twine check --strict
         twine_res = run_twine_strict_check([rc_wheel, rc_sdist], twine_python=args.twine_python)
@@ -209,29 +235,26 @@ def main() -> int:
             print("TWINE CHECK FAILED:", twine_res, file=sys.stderr)
             return 1
 
-        # Full privacy audit across docs, HTML, wheel, sdist, AND source-and-dataset ZIP
-        priv_docs = audit_directory_privacy(source_tree / "docs", include_png=True, display_root="docs")
-        priv_html = audit_text_privacy(rc_html)
-        priv_html["file"] = rc_html.name
-        priv_whl = audit_archive_privacy(rc_wheel, display_name=rc_wheel.name)
-        priv_sdist = audit_archive_privacy(rc_sdist, display_name=rc_sdist.name)
-        priv_src = audit_archive_privacy(src_zip, display_name=src_zip.name)
+        # Full privacy audit executed strictly with source_tree's own privacy.py across docs, HTML, wheel, sdist, ZIP
+        audit_code = (
+            "import json; from pathlib import Path; "
+            "from brep_witness_bench.privacy import audit_archive_privacy, audit_directory_privacy, audit_text_privacy; "
+            f"pd = audit_directory_privacy(Path({str(source_tree / 'docs')!r}), include_png=True, display_root='docs'); "
+            f"ph = audit_text_privacy(Path({str(rc_html)!r})); ph['file'] = {rc_html.name!r}; "
+            f"pw = audit_archive_privacy(Path({str(rc_wheel)!r}), display_name={rc_wheel.name!r}); "
+            f"ps = audit_archive_privacy(Path({str(rc_sdist)!r}), display_name={rc_sdist.name!r}); "
+            f"pz = audit_archive_privacy(Path({str(src_zip)!r}), display_name={src_zip.name!r}); "
+            "print(json.dumps({'docs_dir': {'root': pd['root'], 'clean': pd['clean'], 'files_scanned': pd['files_scanned'], 'flagged_count': pd['flagged_count']}, 'html_report': ph, 'wheel_archive': pw, 'sdist_archive': ps, 'source_and_dataset_zip': pz}))"
+        )
+        priv_parts = json.loads(_run_tree_python(source_tree, audit_code))
 
     privacy_summary: dict[str, Any] = {
         "package_version": version,
         "git_head": git_head,
+        "html_origin": html_origin,
         "native_sldprt_distributed": False,
         "twine_strict_passed": twine_res["passed"],
-        "docs_dir": {
-            "root": priv_docs["root"],
-            "clean": priv_docs["clean"],
-            "files_scanned": priv_docs["files_scanned"],
-            "flagged_count": priv_docs["flagged_count"],
-        },
-        "html_report": priv_html,
-        "wheel_archive": priv_whl,
-        "sdist_archive": priv_sdist,
-        "source_and_dataset_zip": priv_src,
+        **priv_parts,
     }
     priv_json_path = rc_dir / f"privacy_audit_v{version}.json"
     priv_json_path.write_text(json.dumps(privacy_summary, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -244,7 +267,10 @@ def main() -> int:
     for p in ordered_files:
         print(f"  {p.name:52s} ({round(p.stat().st_size / 1024.0, 1):8.1f} KB)  {sha256_file(p)}")
 
-    all_clean = all(x["clean"] for x in (priv_docs, priv_html, priv_whl, priv_sdist, priv_src))
+    all_clean = all(
+        priv_parts[k]["clean"]
+        for k in ("docs_dir", "html_report", "wheel_archive", "sdist_archive", "source_and_dataset_zip")
+    )
     return 0 if all_clean else 1
 
 

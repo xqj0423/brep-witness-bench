@@ -638,12 +638,41 @@ def run_benchmark_suite(
                         }
                     )
                     continue
-                spec_data = json.loads(spec_path.read_text(encoding="utf-8"))
-                part_id = spec_data.get("part_id", part_dir.name)
+                try:
+                    spec_data = json.loads(spec_path.read_text(encoding="utf-8"))
+                except Exception as exc:
+                    standard_results.append(
+                        {
+                            "part_id": part_dir.name,
+                            "name": part_dir.name,
+                            "category": cat,
+                            "test_purpose": "",
+                            "step_relpath": "",
+                            "preview_relpath": None,
+                            "verdict": Verdict.NOT_VERIFIED.value,
+                            "failed_checks": [],
+                            "not_verified_checks": [f"invalid_specification_json:{type(exc).__name__}"],
+                            "elapsed_ms": 0.0,
+                            "checks": [],
+                            "inspection": None,
+                            "ground_truth_summary": None,
+                        }
+                    )
+                    continue
+                part_id = str(spec_data.get("part_id", part_dir.name))
                 if minimal_ids is not None and part_id not in minimal_ids:
                     continue
-                step_path = part_dir / f"{part_id}.step"
-                if not step_path.is_file():
+                step_path, step_err = _resolve_within_root(
+                    part_dir, f"{part_id}.step", allow_benchmarks_prefix=False
+                )
+                if step_err is None and step_path is not None:
+                    try:
+                        step_path.relative_to(root)
+                        if step_path.parent != part_dir.resolve():
+                            step_err = f"step_leaves_part_dir:{part_id}"
+                    except ValueError:
+                        step_err = f"step_escapes_root:{part_id}"
+                if step_err is not None or step_path is None or not step_path.is_file():
                     standard_results.append(
                         {
                             "part_id": part_id,
@@ -652,9 +681,9 @@ def run_benchmark_suite(
                             "test_purpose": spec_data.get("test_purpose", ""),
                             "step_relpath": "",
                             "preview_relpath": None,
-                            "verdict": Verdict.FAIL.value,
-                            "failed_checks": ["missing_step_file"],
-                            "not_verified_checks": [],
+                            "verdict": Verdict.NOT_VERIFIED.value if step_err else Verdict.FAIL.value,
+                            "failed_checks": [] if step_err else ["missing_step_file"],
+                            "not_verified_checks": [step_err] if step_err else [],
                             "elapsed_ms": 0.0,
                             "checks": [],
                             "inspection": None,
@@ -665,7 +694,12 @@ def run_benchmark_suite(
 
                 val = validate_step_against_spec(step_path, spec_path)
                 gt_path = part_dir / "ground_truth.json"
-                gt_data = json.loads(gt_path.read_text(encoding="utf-8")) if gt_path.is_file() else None
+                gt_data = None
+                if gt_path.is_file():
+                    try:
+                        gt_data = json.loads(gt_path.read_text(encoding="utf-8"))
+                    except Exception:
+                        gt_data = None
                 preview_path = part_dir / "preview.png"
 
                 standard_results.append(
@@ -1069,7 +1103,9 @@ def verify_holdout_manifest(holdout_dir: Path | str) -> dict[str, Any]:
         adv_entries = []
 
     counts = manifest.get("counts")
-    if isinstance(counts, dict):
+    if not isinstance(counts, dict):
+        errors.append("missing_or_invalid_counts_object")
+    else:
         expected_counts = {
             "standard_parts_count": len(std_entries),
             "adversarial_and_paired_count": len(adv_entries),
@@ -1083,6 +1119,7 @@ def verify_holdout_manifest(holdout_dir: Path | str) -> dict[str, Any]:
 
     manifest_std_specs: set[str] = set()
     seen_std_ids: set[str] = set()
+    seen_std_step_paths: set[str] = set()
     for entry in std_entries:
         if not isinstance(entry, dict):
             errors.append("invalid_std_entry_type")
@@ -1093,12 +1130,22 @@ def verify_holdout_manifest(holdout_dir: Path | str) -> dict[str, Any]:
             continue
         if pid in seen_std_ids:
             errors.append(f"duplicate_std_part_id:{pid}")
+            continue
         seen_std_ids.add(pid)
 
         step_p, err = _resolve_within_root(root, entry.get("step_relpath"), allow_benchmarks_prefix=False)
         if err or step_p is None or not step_p.is_file():
             errors.append(f"std_missing_step:{pid}:{err or 'not_found'}")
             continue
+        canon_step = str(step_p.relative_to(root)).replace("\\", "/")
+        if canon_step in seen_std_step_paths:
+            errors.append(f"duplicate_std_step_path:{pid}:{canon_step}")
+            continue
+        seen_std_step_paths.add(canon_step)
+
+        if step_p.name != f"{pid}.step":
+            errors.append(f"std_step_name_mismatch:{pid}:{step_p.name}")
+
         spec_p = step_p.parent / "specification.json"
         gt_p = step_p.parent / "ground_truth.json"
         manifest_std_specs.add(str(spec_p.relative_to(root)).replace("\\", "/"))
@@ -1115,22 +1162,41 @@ def verify_holdout_manifest(holdout_dir: Path | str) -> dict[str, Any]:
                 errors.append(f"std_hash_mismatch:{pid}:{label}")
             else:
                 checked_hashes += 1
+
+        if spec_p.is_file():
+            try:
+                spec_obj = json.loads(spec_p.read_text(encoding="utf-8"))
+                if not isinstance(spec_obj, dict) or spec_obj.get("part_id") != pid:
+                    errors.append(f"std_spec_part_id_mismatch:{pid}")
+            except Exception as exc:
+                errors.append(f"std_invalid_spec_json:{pid}:{type(exc).__name__}")
+
         if gt_p.is_file():
-            gt = json.loads(gt_p.read_text(encoding="utf-8"))
-            v_th = gt.get("analytical_theory", {}).get("volume_mm3", {}).get("value")
-            v_sw = gt.get("solidworks_measured", {}).get("volume_mm3", {}).get("value")
-            v_ocp = gt.get("ocp_independent", {}).get("volume_mm3", {}).get("value")
-            if isinstance(v_th, (int, float)) and isinstance(v_sw, (int, float)) and isinstance(v_ocp, (int, float)):
-                v_tol = max(1.0, abs(float(v_th)) * 1e-3)
-                if abs(float(v_sw) - float(v_th)) > v_tol or abs(float(v_ocp) - float(v_th)) > v_tol:
-                    errors.append(f"std_three_source_vol_mismatch:{pid}")
+            try:
+                gt = json.loads(gt_p.read_text(encoding="utf-8"))
+            except Exception as exc:
+                errors.append(f"std_invalid_gt_json:{pid}:{type(exc).__name__}")
+                gt = None
+            if isinstance(gt, dict):
+                if "part_id" in gt and gt.get("part_id") != pid:
+                    errors.append(f"std_gt_part_id_mismatch:{pid}")
+                v_th = gt.get("analytical_theory", {}).get("volume_mm3", {}).get("value")
+                v_sw = gt.get("solidworks_measured", {}).get("volume_mm3", {}).get("value")
+                v_ocp = gt.get("ocp_independent", {}).get("volume_mm3", {}).get("value")
+                if isinstance(v_th, (int, float)) and isinstance(v_sw, (int, float)) and isinstance(v_ocp, (int, float)):
+                    v_tol = max(1.0, abs(float(v_th)) * 1e-3)
+                    if abs(float(v_sw) - float(v_th)) > v_tol or abs(float(v_ocp) - float(v_th)) > v_tol:
+                        errors.append(f"std_three_source_vol_mismatch:{pid}")
+                    else:
+                        checked_three_source += 1
                 else:
-                    checked_three_source += 1
-            else:
-                errors.append(f"std_incomplete_three_source:{pid}")
+                    errors.append(f"std_incomplete_three_source:{pid}")
+            elif gt is not None:
+                errors.append(f"std_invalid_gt_root:{pid}")
 
     manifest_adv_metas: set[str] = set()
     seen_adv_ids: set[str] = set()
+    seen_adv_step_paths: set[str] = set()
     for entry in adv_entries:
         if not isinstance(entry, dict):
             errors.append("invalid_adv_entry_type")
@@ -1141,12 +1207,19 @@ def verify_holdout_manifest(holdout_dir: Path | str) -> dict[str, Any]:
             continue
         if cid in seen_adv_ids:
             errors.append(f"duplicate_adv_case_id:{cid}")
+            continue
         seen_adv_ids.add(cid)
 
         step_p, err = _resolve_within_root(root, entry.get("step_relpath"), allow_benchmarks_prefix=False)
         if err or step_p is None or not step_p.is_file():
             errors.append(f"adv_missing_step:{cid}:{err or 'not_found'}")
             continue
+        canon_step = str(step_p.relative_to(root)).replace("\\", "/")
+        if canon_step in seen_adv_step_paths:
+            errors.append(f"duplicate_adv_step_path:{cid}:{canon_step}")
+            continue
+        seen_adv_step_paths.add(canon_step)
+
         meta_p = step_p.parent / "case_meta.json"
         manifest_adv_metas.add(str(meta_p.relative_to(root)).replace("\\", "/"))
         for label, fp, hkey in (("step", step_p, "step_sha256"), ("meta", meta_p, "meta_sha256")):
@@ -1159,13 +1232,25 @@ def verify_holdout_manifest(holdout_dir: Path | str) -> dict[str, Any]:
             else:
                 checked_hashes += 1
         if meta_p.is_file():
-            meta = json.loads(meta_p.read_text(encoding="utf-8"))
-            if meta.get("case_id") != cid:
-                errors.append(f"adv_meta_case_id_mismatch:{cid}")
-            if bool(meta.get("expected_is_error")) != bool(entry.get("expected_is_error")):
-                errors.append(f"adv_meta_label_mismatch:{cid}")
-            if meta.get("candidate_step") != step_p.name:
-                errors.append(f"adv_meta_step_name_mismatch:{cid}")
+            try:
+                meta = json.loads(meta_p.read_text(encoding="utf-8"))
+            except Exception as exc:
+                errors.append(f"adv_invalid_meta_json:{cid}:{type(exc).__name__}")
+                meta = None
+            if isinstance(meta, dict):
+                if meta.get("case_id") != cid:
+                    errors.append(f"adv_meta_case_id_mismatch:{cid}")
+                if bool(meta.get("expected_is_error")) != bool(entry.get("expected_is_error")):
+                    errors.append(f"adv_meta_label_mismatch:{cid}")
+                if meta.get("candidate_step") != step_p.name:
+                    errors.append(f"adv_meta_step_name_mismatch:{cid}")
+                ref_p, ref_err = _resolve_within_root(
+                    root, meta.get("reference_step_relpath"), allow_benchmarks_prefix=False
+                )
+                if ref_err or ref_p is None or not ref_p.is_file():
+                    errors.append(f"adv_invalid_reference_step:{cid}:{ref_err or 'not_found'}")
+            elif meta is not None:
+                errors.append(f"adv_invalid_meta_root:{cid}")
 
     # Bidirectional discovery parity: every specification.json and case_meta.json on disk MUST be in manifest
     disk_std_specs = {
@@ -1232,6 +1317,18 @@ def run_holdout_evaluation(
             },
             "by_category": {},
         }
+        redacted_integrity = {
+            "ok": False,
+            "protocol_version": integrity["protocol_version"],
+            "standard_parts_count": integrity["standard_parts_count"],
+            "adversarial_cases_count": integrity["adversarial_cases_count"],
+            "checked_hashes": integrity["checked_hashes"],
+            "checked_three_source_parts": integrity["checked_three_source_parts"],
+            "exporters_covered": integrity["exporters_covered"],
+            "exporters_not_yet_covered": integrity["exporters_not_yet_covered"],
+            "error_count": integrity["error_count"],
+            "error_codes": sorted({str(e).split(":", 1)[0] for e in integrity["errors"]}),
+        }
         blocked_full = {
             "status": "integrity_failed",
             "split_name": integrity["split_name"],
@@ -1246,7 +1343,7 @@ def run_holdout_evaluation(
             "split_name": integrity["split_name"],
             "holdout_policy": "Private blind holdout kept strictly outside public repository & PyPI/Release archives; evaluation blocked because holdout_manifest.json integrity check failed.",
             "environment": _collect_env_info(),
-            "holdout_integrity": integrity,
+            "holdout_integrity": redacted_integrity,
             "standard_summary": empty_std,
             "adversarial_summary": empty_adv,
             "by_exporter": {},
@@ -1276,6 +1373,7 @@ def run_holdout_evaluation(
         meta_by_cid[m["case_id"]] = (m, mp.parent / m["candidate_step"])
 
     step_schema_notices: list[str] = []
+    category_remaps: dict[str, str] = {}
     for r in suite_res["adversarial_results"]:
         cid = r["case_id"]
         m_info = meta_by_cid.get(cid)
@@ -1283,12 +1381,14 @@ def run_holdout_evaluation(
             meta, step_p = m_info
             raw_exp = str(meta.get("exporter", "unknown"))
             ap_label, raw_schema = _read_step_header_protocol(step_p)
-            # Normalize exporter bucket using observed STEP header protocol (never mislabel AP203 as AP242)
             base_exp = raw_exp.replace(" AP242", "").replace(" AP214", "").replace(" AP203", "")
             if "AP242" in raw_exp and ap_label != "STEP AP242":
                 step_schema_notices.append(
                     f"{cid}: case_meta exporter label '{raw_exp}' differs from actual STEP header '{ap_label} / {raw_schema}'; grouped under observed '{ap_label}'."
                 )
+            raw_cat = str(r.get("error_category", ""))
+            if "ap242" in raw_cat.lower() and ap_label == "STEP AP203":
+                category_remaps[raw_cat] = raw_cat.lower().replace("ap242", "ap203")
             exp_key = f"{base_exp} [{ap_label}]"
         else:
             exp_key = "unknown"
@@ -1306,18 +1406,9 @@ def run_holdout_evaluation(
         m["total"] = sum(cnt.values())
         by_exporter[exp_name] = m
 
-    full_report = {
-        "status": "completed",
-        "split_name": integrity["split_name"],
-        "holdout_integrity": integrity,
-        "step_schema_notices": step_schema_notices,
-        "suite_results": suite_res,
-        "baselines": baselines_res,
-        "by_exporter": by_exporter,
-    }
-
-    # Sanitized public summary (ZERO absolute paths, ZERO private STEP payloads)
+    # Sanitized public summary (ZERO absolute paths, ZERO stderr, ZERO private STEP payloads)
     pub_baselines: dict[str, Any] = {}
+    baseline_error_codes: list[str] = []
     for k in ("naive_volume_only", "naive_volume_plus_bbox", "brep_witness_full"):
         b = baselines_res[k]
         pub_baselines[k] = {
@@ -1328,32 +1419,75 @@ def run_holdout_evaluation(
             "missed_count": len(b["missed_error_cases"]),
         }
     for k in ("step_witness_v1", "step_witness_v2"):
-        if k in baselines_res and baselines_res[k].get("available") and "in_scope_metrics" in baselines_res[k]:
-            sw = baselines_res[k]
-            entry = {
-                "tool": sw["tool"],
-                "schema_version": sw["schema_version"],
-                "cadparts_version": sw.get("cadparts_version"),
-                "total_cases": sw["total_cases"],
-                "adapter_prefiltered_cases": sw["adapter_prefiltered_cases"],
-                "adapter_prefilter_breakdown": sw["adapter_prefilter_breakdown"],
-                "tool_executed_cases": sw["tool_executed_cases"],
-                "tool_unsupported_cases": sw["tool_unsupported_cases"],
-                "error_cases": sw["error_cases"],
-                "scored_in_scope_cases": sw["scored_in_scope_cases"],
-                "scored_coverage_ratio": sw["scored_coverage_ratio"],
-                "in_scope_metrics": sw["in_scope_metrics"],
-                "full_suite_error_detection_rate": sw["full_suite_error_detection_rate"],
-                "batch_elapsed_ms": sw["batch_elapsed_ms"],
-                "batch_elapsed_note": sw.get("batch_elapsed_note"),
-            }
-            if "holes_only_attribution" in sw:
-                entry["holes_only_attribution"] = sw["holes_only_attribution"]
-            pub_baselines[k] = entry
+        if k not in baselines_res:
+            continue
+        sw = baselines_res[k]
+        if not sw.get("available") or "in_scope_metrics" not in sw:
+            baseline_error_codes.append(f"{k}_unavailable_or_failed")
+            pub_baselines[k] = {"tool": sw.get("tool", k), "status": "error", "error_code": f"{k}_failed"}
+            continue
+        if sw.get("error") or sw.get("error_cases", 0) > 0:
+            baseline_error_codes.append(f"{k}_execution_error")
+        entry: dict[str, Any] = {
+            "tool": sw["tool"],
+            "schema_version": sw["schema_version"],
+            "cadparts_version": sw.get("cadparts_version"),
+            "total_cases": sw["total_cases"],
+            "adapter_prefiltered_cases": sw["adapter_prefiltered_cases"],
+            "adapter_prefilter_breakdown": sw["adapter_prefilter_breakdown"],
+            "tool_executed_cases": sw["tool_executed_cases"],
+            "tool_unsupported_cases": sw["tool_unsupported_cases"],
+            "error_cases": sw["error_cases"],
+            "scored_in_scope_cases": sw["scored_in_scope_cases"],
+            "scored_coverage_ratio": sw["scored_coverage_ratio"],
+            "in_scope_metrics": sw["in_scope_metrics"],
+            "full_suite_error_detection_rate": sw["full_suite_error_detection_rate"],
+            "batch_elapsed_ms": sw["batch_elapsed_ms"],
+            "batch_elapsed_note": sw.get("batch_elapsed_note"),
+        }
+        if "holes_only_attribution" in sw:
+            hoa = sw["holes_only_attribution"]
+            if hoa.get("status") != "ok":
+                baseline_error_codes.append(f"{k}_holes_only_failed")
+                entry["holes_only_attribution"] = {
+                    "status": "error",
+                    "error_code": "holes_only_rerun_failed",
+                    "rerun_elapsed_ms": hoa.get("rerun_elapsed_ms"),
+                    "no_volume_metrics": None,
+                    "no_volume_full_error_detection_rate": None,
+                    "tp_detected_by": None,
+                }
+            else:
+                entry["holes_only_attribution"] = hoa
+        pub_baselines[k] = entry
+
+    eval_status = "baseline_error" if baseline_error_codes else "completed"
+
+    # Remap any stale protocol category labels (e.g., equivalent_revolve_ap242 -> equivalent_revolve_ap203) in public summary
+    pub_by_cat = {
+        category_remaps.get(cat, cat): metrics
+        for cat, metrics in suite_res["adversarial_summary"]["by_category"].items()
+    }
+    pub_adv_summary = {
+        "overall": suite_res["adversarial_summary"]["overall"],
+        "by_category": dict(sorted(pub_by_cat.items())),
+    }
+
+    full_report = {
+        "status": eval_status,
+        "baseline_error_codes": baseline_error_codes,
+        "split_name": integrity["split_name"],
+        "holdout_integrity": integrity,
+        "step_schema_notices": step_schema_notices,
+        "suite_results": suite_res,
+        "baselines": baselines_res,
+        "by_exporter": by_exporter,
+    }
 
     redacted_summary = {
         "benchmark_name": "BRep Witness Benchmark",
-        "status": "completed",
+        "status": eval_status,
+        "baseline_error_codes": baseline_error_codes,
         "split_name": integrity["split_name"],
         "holdout_policy": "Private blind holdout kept strictly outside public repository & PyPI/Release archives; only sanitized aggregate metrics are published.",
         "environment": suite_res["environment"],
@@ -1370,7 +1504,7 @@ def run_holdout_evaluation(
         },
         "step_schema_notices": step_schema_notices,
         "standard_summary": suite_res["standard_summary"],
-        "adversarial_summary": suite_res["adversarial_summary"],
+        "adversarial_summary": pub_adv_summary,
         "by_exporter": by_exporter,
         "baselines_summary": pub_baselines,
     }
