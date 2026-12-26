@@ -2,7 +2,7 @@
   "naive_volume_only": {
     "baseline": "Naive Volume-Only Checker",
     "total_cases": 32,
-    "elapsed_ms": 1634.23,
+    "elapsed_ms": 1727.71,
     "timing_note": "Shared OCP STEP load + mass/bbox pass with Naive Volume+BBox",
     "metrics": {
       "tp": 13,
@@ -294,7 +294,7 @@
   "naive_volume_plus_bbox": {
     "baseline": "Naive Volume + BBox Checker",
     "total_cases": 32,
-    "elapsed_ms": 1634.23,
+    "elapsed_ms": 1727.71,
     "timing_note": "Shared OCP STEP load + mass/bbox pass with Naive Volume-Only",
     "metrics": {
       "tp": 15,
@@ -616,7 +616,7 @@
   "brep_witness_full": {
     "baseline": "BRep Witness Benchmark (Full OCP Strict)",
     "total_cases": 32,
-    "elapsed_ms": 4389.32,
+    "elapsed_ms": 4659.17,
     "timing_note": "Independent full strict compare pass",
     "metrics": {
       "tp": 27,
@@ -860,9 +860,12 @@
   },
   "step_witness_adapter": {
     "tool": "STEP Witness (cadparts-witness)",
+    "schema_version": 1,
+    "cadparts_version": "0.2.0",
     "available": true,
-    "batch_elapsed_ms": 3727.09,
-    "total_elapsed_ms": 3845.95,
+    "batch_elapsed_ms": 3815.33,
+    "batch_elapsed_note": "Primary verify-batch pass only (excludes optional holes_only rerun).",
+    "total_elapsed_ms": 4065.6,
     "total_cases": 32,
     "adapter_prefiltered_cases": 11,
     "adapter_prefilter_breakdown": {
@@ -1175,5 +1178,364 @@
         "detail": "blind bore or axial gap"
       }
     ]
+  },
+  "step_witness_v2_adapter": {
+    "tool": "STEP Witness (cadparts-witness schema v2)",
+    "schema_version": 2,
+    "cadparts_version": "0.2.0",
+    "available": true,
+    "batch_elapsed_ms": 3575.14,
+    "batch_elapsed_note": "Primary verify-batch pass only (excludes optional holes_only rerun).",
+    "total_elapsed_ms": 7596.28,
+    "total_cases": 32,
+    "adapter_prefiltered_cases": 8,
+    "adapter_prefilter_breakdown": {
+      "no_holes_in_reference_spec": 8
+    },
+    "tool_executed_cases": 24,
+    "tool_unsupported_cases": 4,
+    "error_cases": 0,
+    "scored_in_scope_cases": 20,
+    "scored_coverage_ratio": 0.625,
+    "in_scope_metrics": {
+      "tp": 17,
+      "fp": 0,
+      "tn": 3,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0
+    },
+    "full_suite_error_detection_rate": 0.6296,
+    "records": [
+      {
+        "case_id": "ADV01_hole_shift_0p01mm",
+        "error_category": "hole_center_shift_micro",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "fail",
+        "outcome": "TP",
+        "detail": "",
+        "holes_only_outcome": "TP"
+      },
+      {
+        "case_id": "ADV02_hole_shift_0p1mm",
+        "error_category": "hole_center_shift",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "fail",
+        "outcome": "TP",
+        "detail": "",
+        "holes_only_outcome": "TP"
+      },
+      {
+        "case_id": "ADV03_hole_shift_1p0mm",
+        "error_category": "hole_center_shift",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "fail",
+        "outcome": "TP",
+        "detail": "",
+        "holes_only_outcome": "TP"
+      },
+      {
+        "case_id": "ADV04_hole_diameter_change",
+        "error_category": "hole_diameter_error",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "fail",
+        "outcome": "TP",
+        "detail": "",
+        "holes_only_outcome": "TP"
+      },
+      {
+        "case_id": "ADV05_missing_hole",
+        "error_category": "missing_hole",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "fail",
+        "outcome": "TP",
+        "detail": "",
+        "holes_only_outcome": "TP"
+      },
+      {
+        "case_id": "ADV06_extra_hole",
+        "error_category": "extra_hole",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "fail",
+        "outcome": "TP",
+        "detail": "",
+        "holes_only_outcome": "TP"
+      },
+      {
+        "case_id": "ADV07_blind_to_through",
+        "error_category": "blind_to_through",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "fail",
+        "outcome": "TP",
+        "detail": "",
+        "holes_only_outcome": "TP"
+      },
+      {
+        "case_id": "ADV08_fillet_radius_wrong",
+        "error_category": "fillet_radius_error",
+        "expected_is_error": true,
+        "stage": "adapter_prefiltered",
+        "step_witness_status": "not_run",
+        "outcome": "ADAPTER_PREFILTERED",
+        "detail": "no_holes_in_reference_spec"
+      },
+      {
+        "case_id": "ADV09_chamfer_direction_wrong",
+        "error_category": "chamfer_direction_error",
+        "expected_is_error": true,
+        "stage": "adapter_prefiltered",
+        "step_witness_status": "not_run",
+        "outcome": "ADAPTER_PREFILTERED",
+        "detail": "no_holes_in_reference_spec"
+      },
+      {
+        "case_id": "ADV10_pattern_spacing_wrong",
+        "error_category": "pattern_spacing_error",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "fail",
+        "outcome": "TP",
+        "detail": "",
+        "holes_only_outcome": "TP"
+      },
+      {
+        "case_id": "ADV11_pattern_count_wrong",
+        "error_category": "pattern_count_error",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "fail",
+        "outcome": "TP",
+        "detail": "",
+        "holes_only_outcome": "TP"
+      },
+      {
+        "case_id": "ADV12_mirror_direction_wrong",
+        "error_category": "mirror_direction",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "unsupported",
+        "outcome": "TOOL_UNSUPPORTED",
+        "detail": "unclassified opening on plane 4",
+        "holes_only_outcome": "TOOL_UNSUPPORTED"
+      },
+      {
+        "case_id": "ADV13_unmerged_bodies",
+        "error_category": "unmerged_bodies",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "unsupported",
+        "outcome": "TOOL_UNSUPPORTED",
+        "detail": "expected one solid without extra faces",
+        "holes_only_outcome": "TOOL_UNSUPPORTED"
+      },
+      {
+        "case_id": "ADV14_wrong_unit_inch",
+        "error_category": "wrong_unit",
+        "expected_is_error": true,
+        "stage": "adapter_prefiltered",
+        "step_witness_status": "not_run",
+        "outcome": "ADAPTER_PREFILTERED",
+        "detail": "no_holes_in_reference_spec"
+      },
+      {
+        "case_id": "ADV15_coord_rotation_90z",
+        "error_category": "coordinate_rotation",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "fail",
+        "outcome": "TP",
+        "detail": "",
+        "holes_only_outcome": "TP"
+      },
+      {
+        "case_id": "ADV16_equal_volume_shape_swap",
+        "error_category": "equal_volume_swap",
+        "expected_is_error": true,
+        "stage": "adapter_prefiltered",
+        "step_witness_status": "not_run",
+        "outcome": "ADAPTER_PREFILTERED",
+        "detail": "no_holes_in_reference_spec"
+      },
+      {
+        "case_id": "ADV17_circular_pattern_angle_offset",
+        "error_category": "pattern_phase_error",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "fail",
+        "outcome": "TP",
+        "detail": "",
+        "holes_only_outcome": "TP"
+      },
+      {
+        "case_id": "ADV18_stepped_hole_inverted",
+        "error_category": "stepped_hole_inverted",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "fail",
+        "outcome": "TP",
+        "detail": "",
+        "holes_only_outcome": "TP"
+      },
+      {
+        "case_id": "ADV19_countersink_angle_wrong",
+        "error_category": "countersink_angle_error",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "unsupported",
+        "outcome": "TOOL_UNSUPPORTED",
+        "detail": "unsupported surface 0: CONE",
+        "holes_only_outcome": "TOOL_UNSUPPORTED"
+      },
+      {
+        "case_id": "ADV20_pattern_wrong_skip",
+        "error_category": "pattern_skip_error",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "fail",
+        "outcome": "TP",
+        "detail": "",
+        "holes_only_outcome": "TP"
+      },
+      {
+        "case_id": "ADV21_keyway_depth_wrong",
+        "error_category": "feature_depth_error",
+        "expected_is_error": true,
+        "stage": "adapter_prefiltered",
+        "step_witness_status": "not_run",
+        "outcome": "ADAPTER_PREFILTERED",
+        "detail": "no_holes_in_reference_spec"
+      },
+      {
+        "case_id": "ADV22_plate_thickness_error",
+        "error_category": "dimensional_thickness_error",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "fail",
+        "outcome": "TP",
+        "detail": "",
+        "holes_only_outcome": "TP"
+      },
+      {
+        "case_id": "EQ01_block_two_extrudes_merged",
+        "error_category": "equivalent_topology_split",
+        "expected_is_error": false,
+        "stage": "adapter_prefiltered",
+        "step_witness_status": "not_run",
+        "outcome": "ADAPTER_PREFILTERED",
+        "detail": "no_holes_in_reference_spec"
+      },
+      {
+        "case_id": "EQ02_cylinder_revolve_vs_extrude",
+        "error_category": "equivalent_construction_method",
+        "expected_is_error": false,
+        "stage": "adapter_prefiltered",
+        "step_witness_status": "not_run",
+        "outcome": "ADAPTER_PREFILTERED",
+        "detail": "no_holes_in_reference_spec"
+      },
+      {
+        "case_id": "EQ03_holes_individual_vs_batch",
+        "error_category": "equivalent_feature_tree",
+        "expected_is_error": false,
+        "stage": "tool_executed",
+        "step_witness_status": "pass",
+        "outcome": "TN",
+        "detail": "",
+        "holes_only_outcome": "TN"
+      },
+      {
+        "case_id": "EQ04_fillet_in_sketch_vs_feature",
+        "error_category": "equivalent_fillet_history",
+        "expected_is_error": false,
+        "stage": "tool_executed",
+        "step_witness_status": "pass",
+        "outcome": "TN",
+        "detail": "",
+        "holes_only_outcome": "TN"
+      },
+      {
+        "case_id": "EQ05_step_ap242_vs_ap214",
+        "error_category": "equivalent_step_protocol",
+        "expected_is_error": false,
+        "stage": "tool_executed",
+        "step_witness_status": "pass",
+        "outcome": "TN",
+        "detail": "",
+        "holes_only_outcome": "TN"
+      },
+      {
+        "case_id": "F01_wrong_hole_pos",
+        "error_category": "equal_volume_hole_shift",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "fail",
+        "outcome": "TP",
+        "detail": "",
+        "holes_only_outcome": "TP"
+      },
+      {
+        "case_id": "F02_wrong_internal_struct",
+        "error_category": "same_bbox_internal_diff",
+        "expected_is_error": true,
+        "stage": "adapter_prefiltered",
+        "step_witness_status": "not_run",
+        "outcome": "ADAPTER_PREFILTERED",
+        "detail": "no_holes_in_reference_spec"
+      },
+      {
+        "case_id": "F03_wrong_hole_dia",
+        "error_category": "hole_diameter_error",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "fail",
+        "outcome": "TP",
+        "detail": "",
+        "holes_only_outcome": "TP"
+      },
+      {
+        "case_id": "F04_wrong_blind_depth",
+        "error_category": "blind_hole_depth_error",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "fail",
+        "outcome": "TP",
+        "detail": "",
+        "holes_only_outcome": "TP"
+      },
+      {
+        "case_id": "F05_wrong_feature_pos",
+        "error_category": "equal_volume_area_feature_shift",
+        "expected_is_error": true,
+        "stage": "tool_executed",
+        "step_witness_status": "unsupported",
+        "outcome": "TOOL_UNSUPPORTED",
+        "detail": "unclassified opening on plane 1",
+        "holes_only_outcome": "TOOL_UNSUPPORTED"
+      }
+    ],
+    "holes_only_attribution": {
+      "status": "ok",
+      "rerun_elapsed_ms": 3696.55,
+      "no_volume_metrics": {
+        "tp": 17,
+        "fp": 0,
+        "tn": 3,
+        "fn": 0,
+        "error": 0
+      },
+      "no_volume_full_error_detection_rate": 0.6296,
+      "tp_detected_by": {
+        "both": 8,
+        "holes_only": 9
+      }
+    }
   }
 }

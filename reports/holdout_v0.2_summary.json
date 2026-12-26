@@ -1,0 +1,462 @@
+{
+  "benchmark_name": "BRep Witness Benchmark",
+  "status": "completed",
+  "baseline_error_codes": [],
+  "split_name": "private_holdout_v0.2",
+  "holdout_policy": "Private blind holdout kept strictly outside public repository & PyPI/Release archives; only sanitized aggregate metrics are published.",
+  "environment": {
+    "bwb_version": "0.2.0",
+    "python_version": "3.11.9",
+    "platform": "Windows-10-10.0.26100-SP0",
+    "ocp_version": "8.0.1.1",
+    "numpy_version": "2.4.6",
+    "scipy_version": "1.17.1",
+    "pydantic_version": "2.14.4",
+    "trimesh_version": "5.2.6",
+    "ocp_package_version": "8.0.1.1.0"
+  },
+  "holdout_integrity": {
+    "ok": true,
+    "protocol_version": "0.2.0",
+    "standard_parts_count": 30,
+    "adversarial_cases_count": 20,
+    "checked_hashes": 130,
+    "checked_three_source_parts": 30,
+    "exporters_covered": [
+      "SOLIDWORKS 2026 SP03.2 (Parasolid)",
+      "FreeCAD 26.3.0 (OCCT 8.0)",
+      "build123d 0.15.0 (OCCT 8.0)"
+    ],
+    "exporters_not_yet_covered": [
+      "ACIS / ASM",
+      "CGM"
+    ],
+    "error_count": 0
+  },
+  "step_schema_notices": [
+    "HEQ06_sw_ap242_revolve_equiv: case_meta exporter label 'SOLIDWORKS 2026 SP03.2 (Parasolid AP242)' differs from actual STEP header 'STEP AP203 / CONFIG_CONTROL_DESIGN'; grouped under observed 'STEP AP203'."
+  ],
+  "standard_summary": {
+    "total": 30,
+    "pass": 30,
+    "fail": 0,
+    "not_verified": 0,
+    "pass_rate": 1.0,
+    "avg_elapsed_ms": 24.29
+  },
+  "adversarial_summary": {
+    "overall": {
+      "tp": 14,
+      "fp": 1,
+      "tn": 5,
+      "fn": 0,
+      "precision": 0.9333,
+      "recall": 1.0,
+      "f1_score": 0.9655,
+      "not_verified": 0,
+      "total_cases": 20,
+      "avg_elapsed_ms": 145.17
+    },
+    "by_category": {
+      "blind_hole_depth_error": {
+        "tp": 1,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "not_verified": 0,
+        "count": 1,
+        "avg_elapsed_ms": 66.71
+      },
+      "boundary_exceeds_precision_tolerance": {
+        "tp": 1,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "not_verified": 0,
+        "count": 1,
+        "avg_elapsed_ms": 172.7
+      },
+      "boundary_exceeds_tolerance": {
+        "tp": 1,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "not_verified": 0,
+        "count": 1,
+        "avg_elapsed_ms": 99.07
+      },
+      "boundary_within_precision_tolerance": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 1,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1_score": null,
+        "not_verified": 0,
+        "count": 1,
+        "avg_elapsed_ms": 290.37
+      },
+      "boundary_within_tolerance": {
+        "tp": 0,
+        "fp": 1,
+        "tn": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1_score": null,
+        "not_verified": 0,
+        "count": 1,
+        "avg_elapsed_ms": 102.69
+      },
+      "chamfer_direction_error": {
+        "tp": 1,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "not_verified": 0,
+        "count": 1,
+        "avg_elapsed_ms": 38.4
+      },
+      "coordinate_orientation_error": {
+        "tp": 1,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "not_verified": 0,
+        "count": 1,
+        "avg_elapsed_ms": 44.32
+      },
+      "cross_exporter_equiv_build123d": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 1,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1_score": null,
+        "not_verified": 0,
+        "count": 1,
+        "avg_elapsed_ms": 256.95
+      },
+      "cross_exporter_equiv_freecad": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 2,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1_score": null,
+        "not_verified": 0,
+        "count": 2,
+        "avg_elapsed_ms": 117.76
+      },
+      "cross_exporter_error_build123d": {
+        "tp": 1,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "not_verified": 0,
+        "count": 1,
+        "avg_elapsed_ms": 63.53
+      },
+      "cross_exporter_error_freecad": {
+        "tp": 1,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "not_verified": 0,
+        "count": 1,
+        "avg_elapsed_ms": 159.74
+      },
+      "equivalent_revolve_ap203": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 1,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1_score": null,
+        "not_verified": 0,
+        "count": 1,
+        "avg_elapsed_ms": 81.48
+      },
+      "fillet_radius_error": {
+        "tp": 1,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "not_verified": 0,
+        "count": 1,
+        "avg_elapsed_ms": 103.29
+      },
+      "hole_position_error": {
+        "tp": 1,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "not_verified": 0,
+        "count": 1,
+        "avg_elapsed_ms": 197.05
+      },
+      "mirror_error": {
+        "tp": 1,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "not_verified": 0,
+        "count": 1,
+        "avg_elapsed_ms": 238.32
+      },
+      "pattern_angle_error": {
+        "tp": 1,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "not_verified": 0,
+        "count": 1,
+        "avg_elapsed_ms": 347.13
+      },
+      "pattern_count_error": {
+        "tp": 1,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "not_verified": 0,
+        "count": 1,
+        "avg_elapsed_ms": 243.39
+      },
+      "stepped_hole_inverted": {
+        "tp": 1,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "not_verified": 0,
+        "count": 1,
+        "avg_elapsed_ms": 106.5
+      },
+      "topology_unmerged_bodies": {
+        "tp": 1,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "not_verified": 0,
+        "count": 1,
+        "avg_elapsed_ms": 56.17
+      }
+    }
+  },
+  "by_exporter": {
+    "FreeCAD 26.3.0 (OCCT 8.0) [STEP AP214]": {
+      "tp": 1,
+      "fp": 0,
+      "tn": 2,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "not_verified": 0,
+      "total": 3
+    },
+    "SOLIDWORKS 2026 SP03.2 (Parasolid) [STEP AP203]": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 1,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1_score": null,
+      "not_verified": 0,
+      "total": 1
+    },
+    "SOLIDWORKS 2026 SP03.2 (Parasolid) [STEP AP214]": {
+      "tp": 12,
+      "fp": 1,
+      "tn": 1,
+      "fn": 0,
+      "precision": 0.9231,
+      "recall": 1.0,
+      "f1_score": 0.96,
+      "not_verified": 0,
+      "total": 14
+    },
+    "build123d 0.15.0 (OCCT 8.0) [STEP AP214]": {
+      "tp": 1,
+      "fp": 0,
+      "tn": 1,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "not_verified": 0,
+      "total": 2
+    }
+  },
+  "baselines_summary": {
+    "naive_volume_only": {
+      "baseline": "Naive Volume-Only Checker",
+      "total_cases": 20,
+      "elapsed_ms": 972.35,
+      "metrics": {
+        "tp": 4,
+        "fp": 0,
+        "tn": 6,
+        "fn": 10,
+        "not_verified": 0,
+        "scored_coverage_ratio": 1.0,
+        "precision": 1.0,
+        "recall": 0.2857,
+        "f1_score": 0.4444
+      },
+      "missed_count": 10
+    },
+    "naive_volume_plus_bbox": {
+      "baseline": "Naive Volume + BBox Checker",
+      "total_cases": 20,
+      "elapsed_ms": 972.35,
+      "metrics": {
+        "tp": 4,
+        "fp": 0,
+        "tn": 6,
+        "fn": 10,
+        "not_verified": 0,
+        "scored_coverage_ratio": 1.0,
+        "precision": 1.0,
+        "recall": 0.2857,
+        "f1_score": 0.4444
+      },
+      "missed_count": 10
+    },
+    "brep_witness_full": {
+      "baseline": "BRep Witness Benchmark (Full OCP Strict)",
+      "total_cases": 20,
+      "elapsed_ms": 3166.66,
+      "metrics": {
+        "tp": 14,
+        "fp": 1,
+        "tn": 5,
+        "fn": 0,
+        "not_verified": 0,
+        "scored_coverage_ratio": 1.0,
+        "precision": 0.9333,
+        "recall": 1.0,
+        "f1_score": 0.9655
+      },
+      "missed_count": 0
+    },
+    "step_witness_v1": {
+      "tool": "STEP Witness (cadparts-witness)",
+      "schema_version": 1,
+      "cadparts_version": "0.2.0",
+      "total_cases": 20,
+      "adapter_prefiltered_cases": 9,
+      "adapter_prefilter_breakdown": {
+        "no_through_holes_in_reference_spec": 5,
+        "reference_hole_kind_out_of_scope:blind": 2,
+        "reference_hole_kind_out_of_scope:stepped_segment": 2
+      },
+      "tool_executed_cases": 11,
+      "tool_unsupported_cases": 0,
+      "error_cases": 0,
+      "scored_in_scope_cases": 11,
+      "scored_coverage_ratio": 0.55,
+      "in_scope_metrics": {
+        "tp": 7,
+        "fp": 0,
+        "tn": 4,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0
+      },
+      "full_suite_error_detection_rate": 0.5,
+      "batch_elapsed_ms": 5281.46,
+      "batch_elapsed_note": "Primary verify-batch pass only (excludes optional holes_only rerun)."
+    },
+    "step_witness_v2": {
+      "tool": "STEP Witness (cadparts-witness schema v2)",
+      "schema_version": 2,
+      "cadparts_version": "0.2.0",
+      "total_cases": 20,
+      "adapter_prefiltered_cases": 5,
+      "adapter_prefilter_breakdown": {
+        "no_holes_in_reference_spec": 5
+      },
+      "tool_executed_cases": 15,
+      "tool_unsupported_cases": 0,
+      "error_cases": 0,
+      "scored_in_scope_cases": 15,
+      "scored_coverage_ratio": 0.75,
+      "in_scope_metrics": {
+        "tp": 10,
+        "fp": 0,
+        "tn": 5,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0
+      },
+      "full_suite_error_detection_rate": 0.7143,
+      "batch_elapsed_ms": 4394.88,
+      "batch_elapsed_note": "Primary verify-batch pass only (excludes optional holes_only rerun).",
+      "holes_only_attribution": {
+        "status": "ok",
+        "rerun_elapsed_ms": 3725.72,
+        "no_volume_metrics": {
+          "tp": 10,
+          "fp": 0,
+          "tn": 5,
+          "fn": 0,
+          "error": 0
+        },
+        "no_volume_full_error_detection_rate": 0.7143,
+        "tp_detected_by": {
+          "both": 3,
+          "holes_only": 7
+        }
+      }
+    }
+  }
+}

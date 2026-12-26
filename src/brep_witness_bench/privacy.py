@@ -10,6 +10,7 @@ from __future__ import annotations
 import os
 import re
 import struct
+import tarfile
 import zipfile
 import zlib
 from pathlib import Path
@@ -236,7 +237,7 @@ def _scan_png_bytes(raw: bytes) -> tuple[list[str], list[str]]:
 
 
 def audit_archive_privacy(archive_path: Path, display_name: str | None = None) -> dict[str, Any]:
-    """Audit all text, metadata, and PNG entries inside a wheel (.whl) or release ZIP archive."""
+    """Audit all text, metadata, and PNG entries inside a wheel (.whl), ZIP (.zip), or sdist (.tar.gz) archive."""
     if not archive_path.is_file():
         return {
             "archive": display_name or archive_path.name,
@@ -245,34 +246,53 @@ def audit_archive_privacy(archive_path: Path, display_name: str | None = None) -
             "total_members": 0,
             "text_members_scanned": 0,
             "png_members_scanned": 0,
+            "unscanned_binary_count": 0,
             "flagged_count": 1,
             "flagged": [{"member": str(archive_path.name), "hits": ["ARCHIVE_NOT_FOUND"]}],
         }
     text_exts = {".py", ".txt", ".md", ".json", ".toml", ".cfg", ".html", ".step", ".stp", ".yml", ".yaml", ""}
+    meta_suffixes = ("METADATA", "WHEEL", "RECORD", "LICENSE", "LICENSE-DATA", "PKG-INFO", "ENTRY_POINTS.TXT")
     total_members = 0
     text_scanned = 0
     png_scanned = 0
     unscanned_binary: list[str] = []
     flagged: list[dict[str, Any]] = []
-    with zipfile.ZipFile(archive_path, "r") as zf:
-        for name in zf.namelist():
-            if name.endswith("/"):
-                continue
-            total_members += 1
-            ext = Path(name).suffix.lower()
-            if ext == ".png":
-                png_scanned += 1
-                hits, _ = _scan_png_bytes(zf.read(name))
-                if hits:
-                    flagged.append({"member": name, "hits": hits})
-            elif ext in text_exts or name.upper().endswith(("METADATA", "WHEEL", "RECORD", "LICENSE", "LICENSE-DATA")):
-                text_scanned += 1
-                txt = zf.read(name).decode("utf-8", errors="replace")
-                hits = _scan_text_for_secrets(txt)
-                if hits:
-                    flagged.append({"member": name, "hits": hits})
-            else:
-                unscanned_binary.append(name)
+
+    def _inspect_member(name: str, raw: bytes) -> None:
+        nonlocal total_members, text_scanned, png_scanned
+        total_members += 1
+        ext = Path(name).suffix.lower()
+        if ext == ".png":
+            png_scanned += 1
+            hits, _ = _scan_png_bytes(raw)
+            if hits:
+                flagged.append({"member": name, "hits": hits})
+        elif ext in text_exts or name.upper().endswith(meta_suffixes):
+            text_scanned += 1
+            txt = raw.decode("utf-8", errors="replace")
+            hits = _scan_text_for_secrets(txt)
+            if hits:
+                flagged.append({"member": name, "hits": hits})
+        else:
+            unscanned_binary.append(name)
+
+    lower_name = archive_path.name.lower()
+    if lower_name.endswith((".tar.gz", ".tgz")):
+        with tarfile.open(archive_path, "r:gz") as tf:
+            for member in tf.getmembers():
+                if not member.isfile():
+                    continue
+                fobj = tf.extractfile(member)
+                if fobj is None:
+                    continue
+                _inspect_member(member.name, fobj.read())
+    else:
+        with zipfile.ZipFile(archive_path, "r") as zf:
+            for name in zf.namelist():
+                if name.endswith("/"):
+                    continue
+                _inspect_member(name, zf.read(name))
+
     if unscanned_binary:
         flagged.append({"member": f"{len(unscanned_binary)}_binary_members", "hits": ["UNSCANNED_BINARY_IN_ARCHIVE"]})
     return {

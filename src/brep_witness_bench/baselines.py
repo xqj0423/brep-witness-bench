@@ -16,7 +16,7 @@ from brep_witness_bench.adapters.step_witness_adapter import (
     resolve_cadparts_bin,
     run_step_witness_adapter,
 )
-from brep_witness_bench.models import PartSpecification, ToleranceSpec, Verdict
+from brep_witness_bench.models import PartSpecification, ToleranceSpec, Verdict, resolve_within_root
 from brep_witness_bench.ocp_analyzer import inspect_step_file
 from brep_witness_bench.validator import compare_step_files
 
@@ -75,9 +75,52 @@ def run_naive_baselines(benchmarks_dir: Path | str) -> dict[str, Any]:
         meta = json.loads(mp.read_text(encoding="utf-8"))
         cid = meta["case_id"]
         expected_err = bool(meta["expected_is_error"])
-        cand = mp.parent / meta["candidate_step"]
-        ref = (root / meta["reference_step_relpath"]).resolve()
-        ref_spec_path = ref.parent / "specification.json"
+
+        cand, cand_err = resolve_within_root(mp.parent, meta.get("candidate_step"), allow_benchmarks_prefix=False)
+        if cand_err is None and cand is not None:
+            try:
+                cand.relative_to(root)
+            except ValueError:
+                cand_err = f"candidate_escapes_root:{meta.get('candidate_step')}"
+        ref, ref_err = resolve_within_root(root, meta.get("reference_step_relpath"), allow_benchmarks_prefix=True)
+
+        if cand_err or ref_err or cand is None or ref is None or not cand.is_file() or not ref.is_file():
+            vol_records.append(
+                {
+                    "case_id": cid,
+                    "error_category": meta["error_category"],
+                    "expected_is_error": expected_err,
+                    "volume_diff_mm3": None,
+                    "verdict": Verdict.NOT_VERIFIED.value,
+                    "outcome": "NOT_VERIFIED",
+                    "detail": cand_err or ref_err or "missing_step_file",
+                }
+            )
+            bbox_vol_records.append(
+                {
+                    "case_id": cid,
+                    "error_category": meta["error_category"],
+                    "expected_is_error": expected_err,
+                    "volume_diff_mm3": None,
+                    "bbox_max_diff_mm": None,
+                    "verdict": Verdict.NOT_VERIFIED.value,
+                    "outcome": "NOT_VERIFIED",
+                    "detail": cand_err or ref_err or "missing_step_file",
+                }
+            )
+            full_records.append(
+                {
+                    "case_id": cid,
+                    "error_category": meta["error_category"],
+                    "expected_is_error": expected_err,
+                    "verdict": Verdict.NOT_VERIFIED.value,
+                    "outcome": "NOT_VERIFIED",
+                    "detail": cand_err or ref_err or "missing_step_file",
+                }
+            )
+            continue
+
+        ref_spec_path = (ref.parent / "specification.json").resolve(strict=False)
         tol = (
             PartSpecification.model_validate(json.loads(ref_spec_path.read_text(encoding="utf-8"))).tolerances
             if ref_spec_path.is_file()
@@ -181,12 +224,28 @@ def main() -> int:
     )
     parser.add_argument("--benchmarks-dir", default="benchmarks", help="Path to benchmarks directory.")
     parser.add_argument("--cadparts-bin", default=None, help="Optional path to STEP Witness `cadparts` CLI.")
+    parser.add_argument(
+        "--step-witness-schema",
+        default="1",
+        choices=["1", "2", "both"],
+        help="STEP Witness schema version to run (1=legacy through-bores, 2=v0.2.0 Z-axis holes, both=run v1 and v2).",
+    )
     parser.add_argument("--output", default="reports/baselines_results.json", help="Output JSON path.")
     args = parser.parse_args()
 
     res = run_naive_baselines(args.benchmarks_dir)
     if resolve_cadparts_bin(args.cadparts_bin) is not None or args.cadparts_bin:
-        res["step_witness_adapter"] = run_step_witness_adapter(args.benchmarks_dir, cadparts_bin=args.cadparts_bin)
+        if args.step_witness_schema in ("1", "both"):
+            res["step_witness_adapter"] = run_step_witness_adapter(
+                args.benchmarks_dir, cadparts_bin=args.cadparts_bin, schema_version=1
+            )
+        if args.step_witness_schema in ("2", "both"):
+            res["step_witness_v2_adapter"] = run_step_witness_adapter(
+                args.benchmarks_dir,
+                cadparts_bin=args.cadparts_bin,
+                schema_version=2,
+                include_holes_only=True,
+            )
 
     out = Path(args.output)
     out.parent.mkdir(parents=True, exist_ok=True)

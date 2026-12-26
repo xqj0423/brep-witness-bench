@@ -3,9 +3,37 @@
 from __future__ import annotations
 
 from enum import Enum
+from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel, Field
+
+
+def resolve_within_root(
+    root: Path, rel: Any, *, allow_benchmarks_prefix: bool = True
+) -> tuple[Path | None, str | None]:
+    """Resolve a relative path strictly inside `root`. Rejects absolute paths, traversal, and symlink escapes."""
+    if not isinstance(rel, str) or not rel.strip():
+        return None, "empty_or_non_string_path"
+    rel_norm = rel.replace("\\", "/").strip()
+    if rel_norm.startswith("/") or (len(rel_norm) >= 2 and rel_norm[1] == ":"):
+        return None, f"absolute_path_rejected:{rel_norm}"
+    if allow_benchmarks_prefix and rel_norm.startswith("benchmarks/"):
+        sub = rel_norm[len("benchmarks/") :]
+    else:
+        sub = rel_norm
+    parts = [p for p in sub.split("/") if p != ""]
+    if not parts or any(p in ("..", ".") for p in parts):
+        return None, f"traversal_path_rejected:{rel_norm}"
+    root_res = root.resolve()
+    candidate = (root_res / Path(*parts)).resolve(strict=False)
+    try:
+        candidate.relative_to(root_res)
+    except ValueError:
+        return None, f"path_escapes_root:{rel_norm}"
+    if candidate == root_res:
+        return None, f"path_equals_root:{rel_norm}"
+    return candidate, None
 
 
 class ProvenanceKind(str, Enum):

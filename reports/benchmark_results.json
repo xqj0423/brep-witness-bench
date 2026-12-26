@@ -2,7 +2,7 @@
   "suite": "all",
   "benchmarks_dir": "benchmarks",
   "environment": {
-    "bwb_version": "0.1.0",
+    "bwb_version": "0.2.0",
     "python_version": "3.11.9",
     "platform": "Windows-10-10.0.26100-SP0",
     "ocp_version": "8.0.1.1",
@@ -12,14 +12,14 @@
     "trimesh_version": "5.2.6",
     "ocp_package_version": "8.0.1.1.0"
   },
-  "total_elapsed_ms": 6209.5,
+  "total_elapsed_ms": 7179.65,
   "standard_summary": {
     "total": 30,
     "pass": 30,
     "fail": 0,
     "not_verified": 0,
     "pass_rate": 1.0,
-    "avg_elapsed_ms": 25.01
+    "avg_elapsed_ms": 28.88
   },
   "adversarial_summary": {
     "overall": {
@@ -32,7 +32,7 @@
       "f1_score": 1.0,
       "not_verified": 0,
       "total_cases": 32,
-      "avg_elapsed_ms": 134.72
+      "avg_elapsed_ms": 154.34
     },
     "by_category": {
       "blind_hole_depth_error": {
@@ -45,7 +45,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 59.44
+        "avg_elapsed_ms": 67.83
       },
       "blind_to_through": {
         "tp": 1,
@@ -57,7 +57,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 61.86
+        "avg_elapsed_ms": 67.49
       },
       "chamfer_direction_error": {
         "tp": 1,
@@ -69,7 +69,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 36.05
+        "avg_elapsed_ms": 39.05
       },
       "coordinate_rotation": {
         "tp": 1,
@@ -81,7 +81,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 141.77
+        "avg_elapsed_ms": 166.91
       },
       "countersink_angle_error": {
         "tp": 1,
@@ -93,7 +93,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 89.35
+        "avg_elapsed_ms": 104.62
       },
       "dimensional_thickness_error": {
         "tp": 1,
@@ -105,7 +105,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 229.28
+        "avg_elapsed_ms": 258.02
       },
       "equal_volume_area_feature_shift": {
         "tp": 1,
@@ -117,7 +117,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 90.94
+        "avg_elapsed_ms": 98.47
       },
       "equal_volume_hole_shift": {
         "tp": 1,
@@ -129,7 +129,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 112.47
+        "avg_elapsed_ms": 126.34
       },
       "equal_volume_swap": {
         "tp": 1,
@@ -141,7 +141,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 49.06
+        "avg_elapsed_ms": 54.89
       },
       "equivalent_construction_method": {
         "tp": 0,
@@ -153,7 +153,7 @@
         "f1_score": null,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 40.06
+        "avg_elapsed_ms": 45.32
       },
       "equivalent_feature_tree": {
         "tp": 0,
@@ -165,7 +165,7 @@
         "f1_score": null,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 227.43
+        "avg_elapsed_ms": 258.58
       },
       "equivalent_fillet_history": {
         "tp": 0,
@@ -177,7 +177,7 @@
         "f1_score": null,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 214.7
+        "avg_elapsed_ms": 243.84
       },
       "equivalent_step_protocol": {
         "tp": 0,
@@ -189,7 +189,7 @@
         "f1_score": null,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 61.36
+        "avg_elapsed_ms": 68.81
       },
       "equivalent_topology_split": {
         "tp": 0,
@@ -201,7 +201,7 @@
         "f1_score": null,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 25.43
+        "avg_elapsed_ms": 28.7
       },
       "extra_hole": {
         "tp": 1,
@@ -213,7 +213,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 242.32
+        "avg_elapsed_ms": 274.23
       },
       "feature_depth_error": {
         "tp": 1,
@@ -225,7 +225,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 115.63
+        "avg_elapsed_ms": 128.09
       },
       "fillet_radius_error": {
         "tp": 1,
@@ -237,7 +237,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 46.57
+        "avg_elapsed_ms": 52.27
       },
       "hole_center_shift": {
         "tp": 2,
@@ -249,7 +249,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 2,
-        "avg_elapsed_ms": 83.22
+        "avg_elapsed_ms": 90.45
       },
       "hole_center_shift_micro": {
         "tp": 1,
@@ -261,7 +261,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 161.64
+        "avg_elapsed_ms": 174.96
       },
       "hole_diameter_error": {
         "tp": 2,
@@ -273,7 +273,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 2,
-        "avg_elapsed_ms": 95.15
+        "avg_elapsed_ms": 109.44
       },
       "mirror_direction": {
         "tp": 1,
@@ -285,7 +285,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 227.24
+        "avg_elapsed_ms": 287.44
       },
       "missing_hole": {
         "tp": 1,
@@ -297,7 +297,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 204.02
+        "avg_elapsed_ms": 226.7
       },
       "pattern_count_error": {
         "tp": 1,
@@ -309,7 +309,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 175.09
+        "avg_elapsed_ms": 222.95
       },
       "pattern_phase_error": {
         "tp": 1,
@@ -321,7 +321,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 310.21
+        "avg_elapsed_ms": 338.33
       },
       "pattern_skip_error": {
         "tp": 1,
@@ -333,7 +333,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 239.65
+        "avg_elapsed_ms": 274.57
       },
       "pattern_spacing_error": {
         "tp": 1,
@@ -345,7 +345,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 230.87
+        "avg_elapsed_ms": 260.1
       },
       "same_bbox_internal_diff": {
         "tp": 1,
@@ -357,7 +357,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 83.78
+        "avg_elapsed_ms": 102.5
       },
       "stepped_hole_inverted": {
         "tp": 1,
@@ -369,7 +369,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 94.41
+        "avg_elapsed_ms": 109.04
       },
       "unmerged_bodies": {
         "tp": 1,
@@ -381,7 +381,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 355.97
+        "avg_elapsed_ms": 427.04
       },
       "wrong_unit": {
         "tp": 1,
@@ -393,7 +393,7 @@
         "f1_score": 1.0,
         "not_verified": 0,
         "count": 1,
-        "avg_elapsed_ms": 27.62
+        "avg_elapsed_ms": 31.85
       }
     }
   },
@@ -408,7 +408,7 @@
       "verdict": "PASS",
       "failed_checks": [],
       "not_verified_checks": [],
-      "elapsed_ms": 10.98,
+      "elapsed_ms": 10.03,
       "checks": [
         {
           "name": "topology_valid",
@@ -572,7 +572,7 @@
         "spheres": [],
         "chamfer_candidates": [],
         "limitations": [],
-        "elapsed_ms": 10.46
+        "elapsed_ms": 9.61
       },
       "ground_truth_summary": {
         "analytical_volume_mm3": 80000.0,
@@ -591,7 +591,7 @@
       "verdict": "PASS",
       "failed_checks": [],
       "not_verified_checks": [],
-      "elapsed_ms": 4.23,
+      "elapsed_ms": 4.9,
       "checks": [
         {
           "name": "topology_valid",
@@ -773,7 +773,7 @@
         "spheres": [],
         "chamfer_candidates": [],
         "limitations": [],
-        "elapsed_ms": 3.83
+        "elapsed_ms": 4.49
       },
       "ground_truth_summary": {
         "analytical_volume_mm3": 75398.223686,
@@ -792,7 +792,7 @@
       "verdict": "PASS",
       "failed_checks": [],
       "not_verified_checks": [],
-      "elapsed_ms": 3.86,
+      "elapsed_ms": 4.89,
       "checks": [
         {
           "name": "topology_valid",
@@ -991,7 +991,7 @@
         "spheres": [],
         "chamfer_candidates": [],
         "limitations": [],
-        "elapsed_ms": 3.54
+        "elapsed_ms": 4.46
       },
       "ground_truth_summary": {
         "analytical_volume_mm3": 50375.4382,
@@ -1010,7 +1010,7 @@
       "verdict": "PASS",
       "failed_checks": [],
       "not_verified_checks": [],
-      "elapsed_ms": 19.63,
+      "elapsed_ms": 36.44,
       "checks": [
         {
           "name": "topology_valid",
@@ -1193,7 +1193,7 @@
         ],
         "chamfer_candidates": [],
         "limitations": [],
-        "elapsed_ms": 19.27
+        "elapsed_ms": 35.98
       },
       "ground_truth_summary": {
         "analytical_volume_mm3": 65449.84695,
@@ -1212,7 +1212,7 @@
       "verdict": "PASS",
       "failed_checks": [],
       "not_verified_checks": [],
-      "elapsed_ms": 8.74,
+      "elapsed_ms": 9.78,
       "checks": [
         {
           "name": "topology_valid",
@@ -1416,7 +1416,7 @@
         "spheres": [],
         "chamfer_candidates": [],
         "limitations": [],
-        "elapsed_ms": 8.26
+        "elapsed_ms": 9.28
       },
       "ground_truth_summary": {
         "analytical_volume_mm3": 100530.964915,
@@ -1435,7 +1435,7 @@
       "verdict": "PASS",
       "failed_checks": [],
       "not_verified_checks": [],
-      "elapsed_ms": 9.58,
+      "elapsed_ms": 10.86,
       "checks": [
         {
           "name": "topology_valid",
@@ -1621,7 +1621,7 @@
         "spheres": [],
         "chamfer_candidates": [],
         "limitations": [],
-        "elapsed_ms": 9.15
+        "elapsed_ms": 10.35
       },
       "ground_truth_summary": {
         "analytical_volume_mm3": 55187.256842,
@@ -1640,7 +1640,7 @@
       "verdict": "PASS",
       "failed_checks": [],
       "not_verified_checks": [],
-      "elapsed_ms": 8.54,
+      "elapsed_ms": 9.97,
       "checks": [
         {
           "name": "topology_valid",
@@ -1826,7 +1826,7 @@
         "spheres": [],
         "chamfer_candidates": [],
         "limitations": [],
-        "elapsed_ms": 8.13
+        "elapsed_ms": 9.5
       },
       "ground_truth_summary": {
         "analytical_volume_mm3": 85190.9294,
@@ -1845,7 +1845,7 @@
       "verdict": "PASS",
       "failed_checks": [],
       "not_verified_checks": [],
-      "elapsed_ms": 16.57,
+      "elapsed_ms": 19.5,
       "checks": [
         {
           "name": "topology_valid",
@@ -2052,7 +2052,7 @@
         "spheres": [],
         "chamfer_candidates": [],
         "limitations": [],
-        "elapsed_ms": 16.04
+        "elapsed_ms": 18.92
       },
       "ground_truth_summary": {
         "analytical_volume_mm3": 137402.655427,
@@ -2071,7 +2071,7 @@
       "verdict": "PASS",
       "failed_checks": [],
       "not_verified_checks": [],
-      "elapsed_ms": 12.34,
+      "elapsed_ms": 13.91,
       "checks": [
         {
           "name": "topology_valid",
@@ -2292,7 +2292,7 @@
         "spheres": [],
         "chamfer_candidates": [],
         "limitations": [],
-        "elapsed_ms": 11.75
+        "elapsed_ms": 13.42
       },
       "ground_truth_summary": {
         "analytical_volume_mm3": 75019.764163,
@@ -2311,7 +2311,7 @@
       "verdict": "PASS",
       "failed_checks": [],
       "not_verified_checks": [],
-      "elapsed_ms": 47.36,
+      "elapsed_ms": 50.63,
       "checks": [
         {
           "name": "topology_valid",
@@ -2581,7 +2581,7 @@
         "spheres": [],
         "chamfer_candidates": [],
         "limitations": [],
-        "elapsed_ms": 46.49
+        "elapsed_ms": 49.71
       },
       "ground_truth_summary": {
         "analytical_volume_mm3": 91538.938432,
@@ -2600,7 +2600,7 @@
       "verdict": "PASS",
       "failed_checks": [],
       "not_verified_checks": [],
-      "elapsed_ms": 6.53,
+      "elapsed_ms": 6.97,
       "checks": [
         {
           "name": "topology_valid",
@@ -2790,7 +2790,7 @@
         "spheres": [],
         "chamfer_candidates": [],
         "limitations": [],
-        "elapsed_ms": 6.1
+        "elapsed_ms": 6.54
       },
       "ground_truth_summary": {
         "analytical_volume_mm3": 69725.309649,
@@ -2809,7 +2809,7 @@
       "verdict": "PASS",
       "failed_checks": [],
       "not_verified_checks": [],
-      "elapsed_ms": 46.52,
+      "elapsed_ms": 51.75,
       "checks": [
         {
           "name": "topology_valid",
@@ -3117,7 +3117,7 @@
         "spheres": [],
         "chamfer_candidates": [],
         "limitations": [],
-        "elapsed_ms": 45.74
+        "elapsed_ms": 50.92
       },
       "ground_truth_summary": {
         "analytical_volume_mm3": 57912.124041,
@@ -3136,7 +3136,7 @@
       "verdict": "PASS",
       "failed_checks": [],
       "not_verified_checks": [],
-      "elapsed_ms": 9.12,
+      "elapsed_ms": 10.89,
       "checks": [
         {
           "name": "topology_valid",
@@ -3326,7 +3326,7 @@
         "spheres": [],
         "chamfer_candidates": [],
         "limitations": [],
-        "elapsed_ms": 8.56
+        "elapsed_ms": 10.27
       },
       "ground_truth_summary": {
         "analytical_volume_mm3": 117886.283306,
@@ -3345,7 +3345,7 @@
       "verdict": "PASS",
       "failed_checks": [],
       "not_verified_checks": [],
-      "elapsed_ms": 6.02,
+      "elapsed_ms": 7.22,
       "checks": [
         {
           "name": "topology_valid",
@@ -3558,7 +3558,7 @@
           }
         ],
         "limitations": [],
-        "elapsed_ms": 5.6
+        "elapsed_ms": 6.69
       },
       "ground_truth_summary": {
         "analytical_volume_mm3": 69125.0,
@@ -3577,7 +3577,7 @@
       "verdict": "PASS",
       "failed_checks": [],
       "not_verified_checks": [],
-      "elapsed_ms": 5.48,
+      "elapsed_ms": 7.06,
       "checks": [
         {
           "name": "topology_valid",
@@ -3790,7 +3790,7 @@
           }
         ],
         "limitations": [],
-        "elapsed_ms": 5.08
+        "elapsed_ms": 6.52
       },
       "ground_truth_summary": {
         "analytical_volume_mm3": 68880.0,
@@ -3809,7 +3809,7 @@
       "verdict": "PASS",
       "failed_checks": [],
       "not_verified_checks": [],
-      "elapsed_ms": 41.86,
+      "elapsed_ms": 50.49,
       "checks": [
         {
           "name": "topology_valid",
@@ -4079,7 +4079,7 @@
         "spheres": [],
         "chamfer_candidates": [],
         "limitations": [],
-        "elapsed_ms": 40.91
+        "elapsed_ms": 49.54
       },
       "ground_truth_summary": {
         "analytical_volume_mm3": 53486.725877,
@@ -4098,7 +4098,7 @@
       "verdict": "PASS",
       "failed_checks": [],
       "not_verified_checks": [],
-      "elapsed_ms": 51.44,
+      "elapsed_ms": 63.11,
       "checks": [
         {
           "name": "topology_valid",
@@ -4389,7 +4389,7 @@
         "spheres": [],
         "chamfer_candidates": [],
         "limitations": [],
-        "elapsed_ms": 50.44
+        "elapsed_ms": 62.0
       },
       "ground_truth_summary": {
         "analytical_volume_mm3": 62984.071053,
@@ -4408,7 +4408,7 @@
       "verdict": "PASS",
       "failed_checks": [],
       "not_verified_checks": [],
-      "elapsed_ms": 65.09,
+      "elapsed_ms": 78.23,
       "checks": [
         {
           "name": "topology_valid",
@@ -4738,7 +4738,7 @@
         "spheres": [],
         "chamfer_candidates": [],
         "limitations": [],
-        "elapsed_ms": 63.98
+        "elapsed_ms": 76.31
       },
       "ground_truth_summary": {
         "analytical_volume_mm3": 67292.91464,
@@ -4757,7 +4757,7 @@
       "verdict": "PASS",
       "failed_checks": [],
       "not_verified_checks": [],
-      "elapsed_ms": 49.22,
+      "elapsed_ms": 59.83,
       "checks": [
         {
           "name": "topology_valid",
@@ -5006,7 +5006,7 @@
         "spheres": [],
         "chamfer_candidates": [],
         "limitations": [],
-        "elapsed_ms": 48.45
+        "elapsed_ms": 58.94
       },
       "ground_truth_summary": {
         "analytical_volume_mm3": 74303.36318,
@@ -5025,7 +5025,7 @@
       "verdict": "PASS",
       "failed_checks": [],
       "not_verified_checks": [],
-      "elapsed_ms": 56.21,
+      "elapsed_ms": 64.63,
       "checks": [
         {
           "name": "topology_valid",
@@ -5316,7 +5316,7 @@
         "spheres": [],
         "chamfer_candidates": [],
         "limitations": [],
-        "elapsed_ms": 55.23
+        "elapsed_ms": 63.42
       },
       "ground_truth_summary": {
         "analytical_volume_mm3": 74984.071053,
@@ -5335,7 +5335,7 @@
       "verdict": "PASS",
       "failed_checks": [],
       "not_verified_checks": [],
-      "elapsed_ms": 15.76,
+      "elapsed_ms": 17.87,
       "checks": [
         {
           "name": "topology_valid",
@@ -5557,7 +5557,7 @@
         "spheres": [],
         "chamfer_candidates": [],
         "limitations": [],
-        "elapsed_ms": 15.35
+        "elapsed_ms": 17.21
       },
       "ground_truth_summary": {
         "analytical_volume_mm3": 61735.846551,
@@ -5576,7 +5576,7 @@
       "verdict": "PASS",
       "failed_checks": [],
       "not_verified_checks": [],
-      "elapsed_ms": 72.72,
+      "elapsed_ms": 83.88,
       "checks": [
         {
           "name": "topology_valid",
@@ -5923,7 +5923,7 @@
         "spheres": [],
         "chamfer_candidates": [],
         "limitations": [],
-        "elapsed_ms": 71.47
+        "elapsed_ms": 82.23
       },
       "ground_truth_summary": {
         "analytical_volume_mm3": 118965.830606,
@@ -5942,7 +5942,7 @@
       "verdict": "PASS",
       "failed_checks": [],
       "not_verified_checks": [],
-      "elapsed_ms": 33.03,
+      "elapsed_ms": 36.46,
       "checks": [
         {
           "name": "topology_valid",
@@ -6182,7 +6182,7 @@
         "spheres": [],
         "chamfer_candidates": [],
         "limitations": [],
-        "elapsed_ms": 32.33
+        "elapsed_ms": 35.57
       },
       "ground_truth_summary": {
         "analytical_volume_mm3": 140668.883816,
@@ -6201,7 +6201,7 @@
       "verdict": "PASS",
       "failed_checks": [],
       "not_verified_checks": [],
-      "elapsed_ms": 45.09,
+      "elapsed_ms": 49.86,
       "checks": [
         {
           "name": "topology_valid",
@@ -6476,7 +6476,7 @@
         "spheres": [],
         "chamfer_candidates": [],
         "limitations": [],
-        "elapsed_ms": 44.34
+        "elapsed_ms": 49.05
       },
       "ground_truth_summary": {
         "analytical_volume_mm3": 63257.632997,
@@ -6495,7 +6495,7 @@
       "verdict": "PASS",
       "failed_checks": [],
       "not_verified_checks": [],
-      "elapsed_ms": 23.73,
+      "elapsed_ms": 25.02,
       "checks": [
         {
           "name": "topology_valid",
@@ -6722,7 +6722,7 @@
           }
         ],
         "limitations": [],
-        "elapsed_ms": 23.16
+        "elapsed_ms": 24.3
       },
       "ground_truth_summary": {
         "analytical_volume_mm3": 93943.654975,
@@ -6741,7 +6741,7 @@
       "verdict": "PASS",
       "failed_checks": [],
       "not_verified_checks": [],
-      "elapsed_ms": 17.72,
+      "elapsed_ms": 17.74,
       "checks": [
         {
           "name": "topology_valid",
@@ -6948,7 +6948,7 @@
         "spheres": [],
         "chamfer_candidates": [],
         "limitations": [],
-        "elapsed_ms": 17.15
+        "elapsed_ms": 17.19
       },
       "ground_truth_summary": {
         "analytical_volume_mm3": 57738.053289,
@@ -6967,7 +6967,7 @@
       "verdict": "PASS",
       "failed_checks": [],
       "not_verified_checks": [],
-      "elapsed_ms": 12.96,
+      "elapsed_ms": 12.64,
       "checks": [
         {
           "name": "topology_valid",
@@ -7149,7 +7149,7 @@
         "spheres": [],
         "chamfer_candidates": [],
         "limitations": [],
-        "elapsed_ms": 12.47
+        "elapsed_ms": 12.17
       },
       "ground_truth_summary": {
         "analytical_volume_mm3": 99210.619298,
@@ -7168,7 +7168,7 @@
       "verdict": "PASS",
       "failed_checks": [],
       "not_verified_checks": [],
-      "elapsed_ms": 26.11,
+      "elapsed_ms": 26.63,
       "checks": [
         {
           "name": "topology_valid",
@@ -7396,7 +7396,7 @@
         "spheres": [],
         "chamfer_candidates": [],
         "limitations": [],
-        "elapsed_ms": 25.47
+        "elapsed_ms": 25.99
       },
       "ground_truth_summary": {
         "analytical_volume_mm3": 57643.80551,
@@ -7415,7 +7415,7 @@
       "verdict": "PASS",
       "failed_checks": [],
       "not_verified_checks": [],
-      "elapsed_ms": 9.89,
+      "elapsed_ms": 9.8,
       "checks": [
         {
           "name": "topology_valid",
@@ -7601,7 +7601,7 @@
         "spheres": [],
         "chamfer_candidates": [],
         "limitations": [],
-        "elapsed_ms": 9.41
+        "elapsed_ms": 9.35
       },
       "ground_truth_summary": {
         "analytical_volume_mm3": 82152.74352,
@@ -7620,7 +7620,7 @@
       "verdict": "PASS",
       "failed_checks": [],
       "not_verified_checks": [],
-      "elapsed_ms": 13.93,
+      "elapsed_ms": 15.5,
       "checks": [
         {
           "name": "topology_valid",
@@ -7806,7 +7806,7 @@
         "spheres": [],
         "chamfer_candidates": [],
         "limitations": [],
-        "elapsed_ms": 13.42
+        "elapsed_ms": 14.97
       },
       "ground_truth_summary": {
         "analytical_volume_mm3": 61614.601837,
@@ -7844,7 +7844,7 @@
         "hole_center_err=0.01000mm > tol=0.005mm"
       ],
       "rigid_alignment_diagnostic": null,
-      "elapsed_ms": 161.64
+      "elapsed_ms": 174.96
     },
     {
       "case_id": "ADV02_hole_shift_0p1mm",
@@ -7875,7 +7875,7 @@
         "surface_hausdorff=0.10000mm > tol=0.05000mm"
       ],
       "rigid_alignment_diagnostic": null,
-      "elapsed_ms": 90.1
+      "elapsed_ms": 95.48
     },
     {
       "case_id": "ADV03_hole_shift_1p0mm",
@@ -7906,7 +7906,7 @@
         "surface_hausdorff=1.00000mm > tol=0.05000mm"
       ],
       "rigid_alignment_diagnostic": null,
-      "elapsed_ms": 76.33
+      "elapsed_ms": 85.42
     },
     {
       "case_id": "ADV04_hole_diameter_change",
@@ -7938,7 +7938,7 @@
         "surface_hausdorff=0.25000mm > tol=0.05000mm"
       ],
       "rigid_alignment_diagnostic": null,
-      "elapsed_ms": 65.45
+      "elapsed_ms": 74.58
     },
     {
       "case_id": "ADV05_missing_hole",
@@ -7971,7 +7971,7 @@
         "sym_diff=502.6548mm3 > tol=5.7912mm3"
       ],
       "rigid_alignment_diagnostic": null,
-      "elapsed_ms": 204.02
+      "elapsed_ms": 226.7
     },
     {
       "case_id": "ADV06_extra_hole",
@@ -8003,7 +8003,7 @@
         "sym_diff=502.6548mm3 > tol=5.7912mm3"
       ],
       "rigid_alignment_diagnostic": null,
-      "elapsed_ms": 242.32
+      "elapsed_ms": 274.23
     },
     {
       "case_id": "ADV07_blind_to_through",
@@ -8039,7 +8039,7 @@
         "surface_hausdorff=3.29895mm > tol=0.05000mm"
       ],
       "rigid_alignment_diagnostic": null,
-      "elapsed_ms": 61.86
+      "elapsed_ms": 67.49
     },
     {
       "case_id": "ADV08_fillet_radius_wrong",
@@ -8072,7 +8072,7 @@
         "surface_hausdorff=1.23390mm > tol=0.05000mm"
       ],
       "rigid_alignment_diagnostic": null,
-      "elapsed_ms": 46.57
+      "elapsed_ms": 52.27
     },
     {
       "case_id": "ADV09_chamfer_direction_wrong",
@@ -8102,7 +8102,7 @@
         "surface_hausdorff=1.78885mm > tol=0.05000mm"
       ],
       "rigid_alignment_diagnostic": null,
-      "elapsed_ms": 36.05
+      "elapsed_ms": 39.05
     },
     {
       "case_id": "ADV10_pattern_spacing_wrong",
@@ -8134,7 +8134,7 @@
         "surface_hausdorff=4.00000mm > tol=0.05000mm"
       ],
       "rigid_alignment_diagnostic": null,
-      "elapsed_ms": 230.87
+      "elapsed_ms": 260.1
     },
     {
       "case_id": "ADV11_pattern_count_wrong",
@@ -8167,7 +8167,7 @@
         "sym_diff=502.6548mm3 > tol=5.3487mm3"
       ],
       "rigid_alignment_diagnostic": null,
-      "elapsed_ms": 175.09
+      "elapsed_ms": 222.95
     },
     {
       "case_id": "ADV12_mirror_direction_wrong",
@@ -8209,7 +8209,7 @@
           13.32656
         ]
       },
-      "elapsed_ms": 227.24
+      "elapsed_ms": 287.44
     },
     {
       "case_id": "ADV13_unmerged_bodies",
@@ -8241,7 +8241,7 @@
         "surface_hausdorff=3.71681mm > tol=0.05000mm"
       ],
       "rigid_alignment_diagnostic": null,
-      "elapsed_ms": 355.97
+      "elapsed_ms": 427.04
     },
     {
       "case_id": "ADV14_wrong_unit_inch",
@@ -8276,7 +8276,7 @@
         "surface_hausdorff=2353.05079mm > tol=0.05000mm"
       ],
       "rigid_alignment_diagnostic": null,
-      "elapsed_ms": 27.62
+      "elapsed_ms": 31.85
     },
     {
       "case_id": "ADV15_coord_rotation_90z",
@@ -8317,7 +8317,7 @@
           0.0
         ]
       },
-      "elapsed_ms": 141.77
+      "elapsed_ms": 166.91
     },
     {
       "case_id": "ADV16_equal_volume_shape_swap",
@@ -8349,7 +8349,7 @@
         "surface_hausdorff=11.48742mm > tol=0.05000mm"
       ],
       "rigid_alignment_diagnostic": null,
-      "elapsed_ms": 49.06
+      "elapsed_ms": 54.89
     },
     {
       "case_id": "ADV17_circular_pattern_angle_offset",
@@ -8379,7 +8379,7 @@
         "sym_diff=7238.2295mm3 > tol=6.7293mm3"
       ],
       "rigid_alignment_diagnostic": null,
-      "elapsed_ms": 310.21
+      "elapsed_ms": 338.33
     },
     {
       "case_id": "ADV18_stepped_hole_inverted",
@@ -8411,7 +8411,7 @@
         "surface_hausdorff=5.00000mm > tol=0.05000mm"
       ],
       "rigid_alignment_diagnostic": null,
-      "elapsed_ms": 94.41
+      "elapsed_ms": 109.04
     },
     {
       "case_id": "ADV19_countersink_angle_wrong",
@@ -8444,7 +8444,7 @@
         "surface_hausdorff=1.49429mm > tol=0.05000mm"
       ],
       "rigid_alignment_diagnostic": null,
-      "elapsed_ms": 89.35
+      "elapsed_ms": 104.62
     },
     {
       "case_id": "ADV20_pattern_wrong_skip",
@@ -8475,7 +8475,7 @@
         "sym_diff=1005.3096mm3 > tol=7.4984mm3"
       ],
       "rigid_alignment_diagnostic": null,
-      "elapsed_ms": 239.65
+      "elapsed_ms": 274.57
     },
     {
       "case_id": "ADV21_keyway_depth_wrong",
@@ -8508,7 +8508,7 @@
         "surface_hausdorff=1.50000mm > tol=0.05000mm"
       ],
       "rigid_alignment_diagnostic": null,
-      "elapsed_ms": 115.63
+      "elapsed_ms": 128.09
     },
     {
       "case_id": "ADV22_plate_thickness_error",
@@ -8544,7 +8544,7 @@
         "surface_hausdorff=0.50000mm > tol=0.05000mm"
       ],
       "rigid_alignment_diagnostic": null,
-      "elapsed_ms": 229.28
+      "elapsed_ms": 258.02
     },
     {
       "case_id": "EQ01_block_two_extrudes_merged",
@@ -8571,7 +8571,7 @@
       "max_hole_center_err_mm": 0.0,
       "reasons": [],
       "rigid_alignment_diagnostic": null,
-      "elapsed_ms": 25.43
+      "elapsed_ms": 28.7
     },
     {
       "case_id": "EQ02_cylinder_revolve_vs_extrude",
@@ -8598,7 +8598,7 @@
       "max_hole_center_err_mm": 0.0,
       "reasons": [],
       "rigid_alignment_diagnostic": null,
-      "elapsed_ms": 40.06
+      "elapsed_ms": 45.32
     },
     {
       "case_id": "EQ03_holes_individual_vs_batch",
@@ -8625,7 +8625,7 @@
       "max_hole_center_err_mm": 0.0,
       "reasons": [],
       "rigid_alignment_diagnostic": null,
-      "elapsed_ms": 227.43
+      "elapsed_ms": 258.58
     },
     {
       "case_id": "EQ04_fillet_in_sketch_vs_feature",
@@ -8652,7 +8652,7 @@
       "max_hole_center_err_mm": 0.0,
       "reasons": [],
       "rigid_alignment_diagnostic": null,
-      "elapsed_ms": 214.7
+      "elapsed_ms": 243.84
     },
     {
       "case_id": "EQ05_step_ap242_vs_ap214",
@@ -8679,7 +8679,7 @@
       "max_hole_center_err_mm": 0.0,
       "reasons": [],
       "rigid_alignment_diagnostic": null,
-      "elapsed_ms": 61.36
+      "elapsed_ms": 68.81
     },
     {
       "case_id": "F01_wrong_hole_pos",
@@ -8711,7 +8711,7 @@
         "surface_hausdorff=2.00000mm > tol=0.05000mm"
       ],
       "rigid_alignment_diagnostic": null,
-      "elapsed_ms": 112.47
+      "elapsed_ms": 126.34
     },
     {
       "case_id": "F02_wrong_internal_struct",
@@ -8743,7 +8743,7 @@
         "surface_hausdorff=4.00000mm > tol=0.05000mm"
       ],
       "rigid_alignment_diagnostic": null,
-      "elapsed_ms": 83.78
+      "elapsed_ms": 102.5
     },
     {
       "case_id": "F03_wrong_hole_dia",
@@ -8775,7 +8775,7 @@
         "surface_hausdorff=1.00000mm > tol=0.05000mm"
       ],
       "rigid_alignment_diagnostic": null,
-      "elapsed_ms": 124.84
+      "elapsed_ms": 144.3
     },
     {
       "case_id": "F04_wrong_blind_depth",
@@ -8809,7 +8809,7 @@
         "surface_hausdorff=6.00000mm > tol=0.05000mm"
       ],
       "rigid_alignment_diagnostic": null,
-      "elapsed_ms": 59.44
+      "elapsed_ms": 67.83
     },
     {
       "case_id": "F05_wrong_feature_pos",
@@ -8841,7 +8841,7 @@
         "surface_hausdorff=8.00000mm > tol=0.05000mm"
       ],
       "rigid_alignment_diagnostic": null,
-      "elapsed_ms": 90.94
+      "elapsed_ms": 98.47
     }
   ],
   "partial_run": false,
