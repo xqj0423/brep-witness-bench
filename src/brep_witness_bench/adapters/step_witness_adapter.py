@@ -7,8 +7,13 @@ Supports both:
 - `schema_version=2` (versioned Z-axis hole contract, cadparts-witness >=0.2.0:
   through, flat-bottom blind (+Z/-Z openings), counterbore, and stepped holes)
 
-Explicitly separates adapter pre-filtering (`adapter_prefiltered`) from cases actually
-executed by STEP Witness (`tool_executed`, `tool_unsupported`, `scored_in_scope`).
+Security & integrity invariants:
+- All candidate and reference paths are strictly confined inside `benchmarks_dir` via `resolve_within_root`.
+- Temporary batch filenames use safe sequential internal stems (`item_0001`), never unsanitized `case_id`.
+- Coaxial stepped segments are split into contiguous axial components (`gap <= 1e-3 mm`) so opposing
+  stepped blind holes separated by a thin septum are never merged, and thin floors (`>= 0.10 mm`) are
+  never misclassified as through-holes (`boundary_tol = 1e-3 mm`).
+- Optional no-volume attribution reruns fail loudly rather than reporting fabricated 0% rates.
 """
 
 from __future__ import annotations
@@ -23,7 +28,9 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from brep_witness_bench.models import ExpectedHoleSpec, PartSpecification
+from brep_witness_bench.models import ExpectedHoleSpec, PartSpecification, resolve_within_root
+
+_AXIAL_CONTACT_TOL_MM = 1e-3
 
 
 def resolve_cadparts_bin(explicit_bin: str | None = None) -> str | None:
@@ -55,8 +62,26 @@ def _detect_cadparts_version(exe: str) -> str | None:
     return None
 
 
+def _split_contiguous_axial_components(segs: list[ExpectedHoleSpec]) -> list[list[ExpectedHoleSpec]]:
+    """Split coaxial stepped segments into axially contiguous groups (top-down along Z)."""
+    ordered = sorted(segs, key=lambda s: -(float(s.center_mm[2]) + float(s.depth_mm or 0.0) / 2.0))
+    components: list[list[ExpectedHoleSpec]] = []
+    for seg in ordered:
+        seg_top = float(seg.center_mm[2]) + float(seg.depth_mm or 0.0) / 2.0
+        if not components:
+            components.append([seg])
+            continue
+        prev = components[-1][-1]
+        prev_bot = float(prev.center_mm[2]) - float(prev.depth_mm or 0.0) / 2.0
+        if abs(prev_bot - seg_top) <= _AXIAL_CONTACT_TOL_MM:
+            components[-1].append(seg)
+        else:
+            components.append([seg])
+    return components
+
+
 def _group_z_holes_v2(spec: PartSpecification) -> tuple[list[dict[str, Any]] | None, str | None]:
-    """Translate ExpectedHoleSpec entries into STEP Witness schema_version=2 hole objects."""
+    """Translate ExpectedHoleSpec entries into STEP Witness `version: 2` hole objects."""
     if not spec.expected_holes:
         return None, "no_holes_in_reference_spec"
 
@@ -69,7 +94,6 @@ def _group_z_holes_v2(spec: PartSpecification) -> tuple[list[dict[str, Any]] | N
         if h.depth_mm is None or h.depth_mm <= 0:
             return None, "missing_reference_hole_depth"
 
-    # Separate stepped segments (to group coaxially) from standalone through/blind holes
     stepped_by_xy: dict[tuple[float, float], list[ExpectedHoleSpec]] = {}
     standalone: list[ExpectedHoleSpec] = []
     for h in spec.expected_holes:
@@ -89,17 +113,28 @@ def _group_z_holes_v2(spec: PartSpecification) -> tuple[list[dict[str, Any]] | N
         cz = float(h.center_mm[2])
         dep = float(h.depth_mm or 0.0)
         kind = h.hole_kind or "through"
+        top_z = cz + dep / 2.0
+        bot_z = cz - dep / 2.0
         if kind == "through":
             opening = "+Z"
-            z_open = cz + dep / 2.0
+            z_open = top_z
             is_through = True
         else:
-            # Determine +Z vs -Z opening using bounding box when available
-            top_z = cz + dep / 2.0
-            bot_z = cz - dep / 2.0
-            if z_min is not None and z_max is not None and abs(bot_z - z_min) < abs(top_z - z_max):
-                opening = "-Z"
-                z_open = bot_z
+            if z_min is not None and z_max is not None:
+                opens_top = abs(top_z - z_max) <= _AXIAL_CONTACT_TOL_MM
+                opens_bot = abs(bot_z - z_min) <= _AXIAL_CONTACT_TOL_MM
+                if opens_bot and not opens_top:
+                    opening = "-Z"
+                    z_open = bot_z
+                elif opens_top and not opens_bot:
+                    opening = "+Z"
+                    z_open = top_z
+                elif abs(bot_z - z_min) < abs(top_z - z_max):
+                    opening = "-Z"
+                    z_open = bot_z
+                else:
+                    opening = "+Z"
+                    z_open = top_z
             else:
                 opening = "+Z"
                 z_open = top_z
@@ -117,45 +152,64 @@ def _group_z_holes_v2(spec: PartSpecification) -> tuple[list[dict[str, Any]] | N
         )
 
     for _, segs in sorted(stepped_by_xy.items()):
-        # Order segments top-down (+Z -> -Z)
-        segs_top = sorted(segs, key=lambda s: -float(s.center_mm[2]))
-        top_z = float(segs_top[0].center_mm[2]) + float(segs_top[0].depth_mm or 0.0) / 2.0
-        bot_z = float(segs_top[-1].center_mm[2]) - float(segs_top[-1].depth_mm or 0.0) / 2.0
-        is_through = True
-        if z_min is not None and z_max is not None:
-            is_through = (abs(top_z - z_max) <= 0.2) and (abs(bot_z - z_min) <= 0.2)
+        for comp in _split_contiguous_axial_components(segs):
+            top_z = float(comp[0].center_mm[2]) + float(comp[0].depth_mm or 0.0) / 2.0
+            bot_z = float(comp[-1].center_mm[2]) - float(comp[-1].depth_mm or 0.0) / 2.0
 
-        # For a 2-stage through hole (counterbore), v2 starts from the larger diameter end
-        opening = "+Z"
-        ordered = segs_top
-        z_open = top_z
-        if len(segs_top) == 2 and is_through and segs_top[-1].diameter_mm > segs_top[0].diameter_mm + 1e-6:
-            opening = "-Z"
-            ordered = list(reversed(segs_top))
-            z_open = bot_z
-        elif (not is_through) and z_min is not None and z_max is not None and abs(bot_z - z_min) < abs(top_z - z_max):
-            opening = "-Z"
-            ordered = list(reversed(segs_top))
-            z_open = bot_z
+            if z_min is not None and z_max is not None:
+                opens_top = abs(top_z - z_max) <= _AXIAL_CONTACT_TOL_MM
+                opens_bot = abs(bot_z - z_min) <= _AXIAL_CONTACT_TOL_MM
+                if not opens_top and not opens_bot:
+                    return None, "reference_stepped_cavity_not_open_to_z_boundary"
+                is_through = opens_top and opens_bot
+            else:
+                opens_top = True
+                opens_bot = True
+                is_through = True
 
-        kind = "counterbore" if (len(ordered) == 2 and is_through) else "stepped"
-        v2_holes.append(
-            {
-                "x": round(float(ordered[0].center_mm[0]), 6),
-                "y": round(float(ordered[0].center_mm[1]), 6),
-                "z": round(z_open, 6),
-                "type": kind,
-                "opening": opening,
-                "through": is_through,
-                "stages": [
-                    {
-                        "diameter": round(float(s.diameter_mm), 6),
-                        "depth": round(float(s.depth_mm or 0.0), 6),
-                    }
-                    for s in ordered
-                ],
-            }
-        )
+            if is_through:
+                # For a 2-stage through hole (counterbore), v2 starts from the larger diameter end
+                if len(comp) == 2 and comp[-1].diameter_mm > comp[0].diameter_mm + 1e-6:
+                    opening = "-Z"
+                    ordered = list(reversed(comp))
+                    z_open = bot_z
+                else:
+                    opening = "+Z"
+                    ordered = comp
+                    z_open = top_z
+            elif opens_bot and not opens_top:
+                opening = "-Z"
+                ordered = list(reversed(comp))
+                z_open = bot_z
+            else:
+                opening = "+Z"
+                ordered = comp
+                z_open = top_z
+
+            if len(ordered) == 1:
+                kind = "through" if is_through else "blind"
+            elif len(ordered) == 2 and is_through:
+                kind = "counterbore"
+            else:
+                kind = "stepped"
+
+            v2_holes.append(
+                {
+                    "x": round(float(ordered[0].center_mm[0]), 6),
+                    "y": round(float(ordered[0].center_mm[1]), 6),
+                    "z": round(z_open, 6),
+                    "type": kind,
+                    "opening": opening,
+                    "through": is_through,
+                    "stages": [
+                        {
+                            "diameter": round(float(s.diameter_mm), 6),
+                            "depth": round(float(s.depth_mm or 0.0), 6),
+                        }
+                        for s in ordered
+                    ],
+                }
+            )
 
     return v2_holes, None
 
@@ -166,15 +220,7 @@ def translate_spec_for_step_witness(
     schema_version: int = 1,
     include_volume: bool = True,
 ) -> tuple[dict[str, Any] | None, str | None]:
-    """Translate a BRep Witness specification.json into STEP Witness's schema (v1 or v2).
-
-    Pre-filter policy (explicitly documented in README & protocol):
-    - `schema_version=1`: dispatches only Z-axis circular through-hole reference designs.
-    - `schema_version=2`: dispatches Z-axis through, flat-bottom blind, counterbored, and
-      stepped hole reference designs (requires `cadparts-witness >=0.2.0`).
-    Out-of-scope reference designs are recorded under `adapter_prefiltered` rather than
-    counted as tool refusals.
-    """
+    """Translate a BRep Witness specification.json into STEP Witness's schema (v1 or v2)."""
     if schema_version not in (1, 2):
         raise ValueError(f"Unsupported STEP Witness schema_version: {schema_version}")
 
@@ -214,7 +260,6 @@ def translate_spec_for_step_witness(
             None,
         )
 
-    # schema_version == 2
     v2_holes, skip_reason = _group_z_holes_v2(spec)
     if v2_holes is None:
         return None, skip_reason
@@ -240,15 +285,18 @@ def _run_verify_batch_cli(
     exe: str,
     batch_items: list[tuple[dict[str, Any], Path, dict[str, Any]]],
 ) -> tuple[dict[str, dict[str, Any]] | None, float, str | None]:
+    """Run `cadparts verify-batch` using safe sequential temporary stems mapped back to `case_id`."""
     if not batch_items:
         return {}, 0.0, None
 
+    stem_to_cid: dict[str, str] = {}
     with tempfile.TemporaryDirectory(prefix="bwb_step_witness_") as tmpdir:
         tdir = Path(tmpdir)
-        for meta, cand_step, sw_spec in batch_items:
-            cid = meta["case_id"]
-            shutil.copy2(cand_step, tdir / f"{cid}.step")
-            (tdir / f"{cid}.json").write_text(json.dumps(sw_spec, indent=2), encoding="utf-8")
+        for idx, (meta, cand_step, sw_spec) in enumerate(batch_items, 1):
+            safe_stem = f"item_{idx:04d}"
+            stem_to_cid[safe_stem] = str(meta["case_id"])
+            shutil.copy2(cand_step, tdir / f"{safe_stem}.step")
+            (tdir / f"{safe_stem}.json").write_text(json.dumps(sw_spec, indent=2), encoding="utf-8")
 
         tb0 = time.perf_counter()
         proc = subprocess.run(
@@ -267,16 +315,21 @@ def _run_verify_batch_cli(
                 f"Failed to parse cadparts verify-batch JSON (exit={proc.returncode}): {exc}; stderr={proc.stderr[:400]}",
             )
 
-    by_stem: dict[str, dict[str, Any]] = {}
+    by_stem_safe: dict[str, dict[str, Any]] = {}
     raw_results = batch_raw.get("results", batch_raw.get("items", batch_raw.get("files", {})))
     if isinstance(raw_results, dict):
-        by_stem = {str(k): v for k, v in raw_results.items() if isinstance(v, dict)}
+        by_stem_safe = {str(k): v for k, v in raw_results.items() if isinstance(v, dict)}
     elif isinstance(raw_results, list):
         for item in raw_results:
             stem = item.get("stem") or item.get("name") or Path(item.get("step", item.get("file", ""))).stem
             if stem:
-                by_stem[stem] = item
-    return by_stem, elapsed_ms, None
+                by_stem_safe[stem] = item
+
+    by_cid: dict[str, dict[str, Any]] = {}
+    for safe_stem, cid in stem_to_cid.items():
+        if safe_stem in by_stem_safe:
+            by_cid[cid] = by_stem_safe[safe_stem]
+    return by_cid, elapsed_ms, None
 
 
 def _classify_sw_status(sw_st: str, expected_err: bool) -> str:
@@ -328,9 +381,40 @@ def run_step_witness_adapter(
 
     for mp in manifest_paths:
         meta = json.loads(mp.read_text(encoding="utf-8"))
-        case_id = meta["case_id"]
-        cand_step = mp.parent / meta["candidate_step"]
-        ref_spec_path = (root / meta["reference_step_relpath"]).parent / "specification.json"
+        case_id = str(meta["case_id"])
+        expected_err = bool(meta["expected_is_error"])
+
+        # Strict root confinement for candidate_step and reference_step_relpath
+        cand_rel_to_parent = meta.get("candidate_step")
+        cand_step, cand_err = resolve_within_root(mp.parent, cand_rel_to_parent, allow_benchmarks_prefix=False)
+        if cand_err is None and cand_step is not None:
+            try:
+                cand_step.relative_to(root)
+            except ValueError:
+                cand_err = f"candidate_escapes_root:{cand_rel_to_parent}"
+
+        ref_step, ref_err = resolve_within_root(root, meta.get("reference_step_relpath"), allow_benchmarks_prefix=True)
+        ref_spec_path = (ref_step.parent / "specification.json").resolve(strict=False) if ref_step is not None else None
+        if ref_err is None and ref_spec_path is not None:
+            try:
+                ref_spec_path.relative_to(root)
+            except ValueError:
+                ref_err = f"ref_spec_escapes_root:{meta.get('reference_step_relpath')}"
+
+        if cand_err or ref_err or cand_step is None or not cand_step.is_file() or ref_spec_path is None or not ref_spec_path.is_file():
+            records.append(
+                {
+                    "case_id": case_id,
+                    "error_category": meta["error_category"],
+                    "expected_is_error": expected_err,
+                    "stage": "path_validation",
+                    "step_witness_status": "error",
+                    "outcome": "ERROR",
+                    "detail": cand_err or ref_err or "missing_candidate_or_reference_spec",
+                }
+            )
+            continue
+
         spec = PartSpecification.model_validate(json.loads(ref_spec_path.read_text(encoding="utf-8")))
         sw_spec, skip_reason = translate_spec_for_step_witness(
             spec, schema_version=schema_version, include_volume=True
@@ -341,7 +425,7 @@ def run_step_witness_adapter(
                 {
                     "case_id": case_id,
                     "error_category": meta["error_category"],
-                    "expected_is_error": bool(meta["expected_is_error"]),
+                    "expected_is_error": expected_err,
                     "stage": "adapter_prefiltered",
                     "step_witness_status": "not_run",
                     "outcome": "ADAPTER_PREFILTERED",
@@ -367,15 +451,15 @@ def run_step_witness_adapter(
             "error": err_msg or "unknown verify-batch error",
         }
 
-    by_stem_no_vol: dict[str, dict[str, Any]] = {}
+    by_stem_no_vol: dict[str, dict[str, Any]] | None = None
+    holes_only_elapsed_ms: float | None = None
+    holes_only_err: str | None = None
     if schema_version == 2 and include_holes_only and batch_items_no_vol:
-        nv_res, _, nv_err = _run_verify_batch_cli(exe, batch_items_no_vol)
-        if nv_err is None and nv_res is not None:
-            by_stem_no_vol = nv_res
+        by_stem_no_vol, holes_only_elapsed_ms, holes_only_err = _run_verify_batch_cli(exe, batch_items_no_vol)
 
     attribution: Counter[str] = Counter()
     for meta, _, _ in batch_items:
-        cid = meta["case_id"]
+        cid = str(meta["case_id"])
         expected_err = bool(meta["expected_is_error"])
         res = by_stem.get(cid)
         if res is None:
@@ -402,22 +486,26 @@ def run_step_witness_adapter(
             "outcome": outcome,
             "detail": res.get("summary") or res.get("reason") or res.get("error") or "",
         }
-        if schema_version == 2 and include_holes_only and cid in by_stem_no_vol:
-            nv_st = str(by_stem_no_vol[cid].get("status", "error")).lower()
-            nv_out = _classify_sw_status(nv_st, expected_err)
-            rec["holes_only_outcome"] = nv_out
-            if outcome == "TP":
-                issue_kinds = {str(i.get("kind", "")) for i in res.get("issues", []) if isinstance(i, dict)}
-                vol_hit = "volume" in issue_kinds
-                hole_hit = nv_out == "TP"
-                if vol_hit and hole_hit:
-                    attribution["both"] += 1
-                elif vol_hit:
-                    attribution["volume_only"] += 1
-                elif hole_hit:
-                    attribution["holes_only"] += 1
-                else:
-                    attribution["other"] += 1
+        if schema_version == 2 and include_holes_only and holes_only_err is None and by_stem_no_vol is not None:
+            nv_item = by_stem_no_vol.get(cid)
+            if nv_item is None:
+                rec["holes_only_outcome"] = "ERROR"
+            else:
+                nv_st = str(nv_item.get("status", "error")).lower()
+                nv_out = _classify_sw_status(nv_st, expected_err)
+                rec["holes_only_outcome"] = nv_out
+                if outcome == "TP":
+                    issue_kinds = {str(i.get("kind", "")) for i in res.get("issues", []) if isinstance(i, dict)}
+                    vol_hit = "volume" in issue_kinds
+                    hole_hit = nv_out == "TP"
+                    if vol_hit and hole_hit:
+                        attribution["both"] += 1
+                    elif vol_hit:
+                        attribution["volume_only"] += 1
+                    elif hole_hit:
+                        attribution["holes_only"] += 1
+                    else:
+                        attribution["other"] += 1
         records.append(rec)
 
     records.sort(key=lambda r: r["case_id"])
@@ -448,6 +536,7 @@ def run_step_witness_adapter(
         "cadparts_version": detected_version,
         "available": True,
         "batch_elapsed_ms": batch_elapsed_ms,
+        "batch_elapsed_note": "Primary verify-batch pass only (excludes optional holes_only rerun).",
         "total_elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
         "total_cases": total,
         "adapter_prefiltered_cases": prefiltered,
@@ -472,13 +561,29 @@ def run_step_witness_adapter(
         "records": records,
     }
     if schema_version == 2 and include_holes_only:
-        nv_tp = sum(1 for r in records if r.get("holes_only_outcome") == "TP")
-        nv_fp = sum(1 for r in records if r.get("holes_only_outcome") == "FP")
-        nv_tn = sum(1 for r in records if r.get("holes_only_outcome") == "TN")
-        nv_fn = sum(1 for r in records if r.get("holes_only_outcome") == "FN")
-        result["holes_only_attribution"] = {
-            "no_volume_metrics": {"tp": nv_tp, "fp": nv_fp, "tn": nv_tn, "fn": nv_fn},
-            "no_volume_full_error_detection_rate": round(nv_tp / total_pos, 4) if total_pos else None,
-            "tp_detected_by": dict(sorted(attribution.items())),
-        }
+        if holes_only_err is not None or by_stem_no_vol is None:
+            result["holes_only_attribution"] = {
+                "status": "error",
+                "error": holes_only_err or "no_volume verify-batch failed",
+                "rerun_elapsed_ms": holes_only_elapsed_ms,
+                "no_volume_metrics": None,
+                "no_volume_full_error_detection_rate": None,
+                "tp_detected_by": None,
+            }
+            result["error"] = f"holes_only rerun failed: {holes_only_err}"
+        else:
+            nv_tp = sum(1 for r in records if r.get("holes_only_outcome") == "TP")
+            nv_fp = sum(1 for r in records if r.get("holes_only_outcome") == "FP")
+            nv_tn = sum(1 for r in records if r.get("holes_only_outcome") == "TN")
+            nv_fn = sum(1 for r in records if r.get("holes_only_outcome") == "FN")
+            nv_err_cnt = sum(1 for r in records if r.get("holes_only_outcome") == "ERROR")
+            result["holes_only_attribution"] = {
+                "status": "error" if nv_err_cnt > 0 else "ok",
+                "rerun_elapsed_ms": holes_only_elapsed_ms,
+                "no_volume_metrics": {"tp": nv_tp, "fp": nv_fp, "tn": nv_tn, "fn": nv_fn, "error": nv_err_cnt},
+                "no_volume_full_error_detection_rate": round(nv_tp / total_pos, 4) if (total_pos and nv_err_cnt == 0) else None,
+                "tp_detected_by": dict(sorted(attribution.items())),
+            }
+            if nv_err_cnt > 0:
+                result["error"] = f"holes_only rerun had {nv_err_cnt} error case(s)"
     return result

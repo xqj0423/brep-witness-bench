@@ -2,7 +2,7 @@
   "naive_volume_only": {
     "baseline": "Naive Volume-Only Checker",
     "total_cases": 32,
-    "elapsed_ms": 1821.49,
+    "elapsed_ms": 1727.71,
     "timing_note": "Shared OCP STEP load + mass/bbox pass with Naive Volume+BBox",
     "metrics": {
       "tp": 13,
@@ -294,7 +294,7 @@
   "naive_volume_plus_bbox": {
     "baseline": "Naive Volume + BBox Checker",
     "total_cases": 32,
-    "elapsed_ms": 1821.49,
+    "elapsed_ms": 1727.71,
     "timing_note": "Shared OCP STEP load + mass/bbox pass with Naive Volume-Only",
     "metrics": {
       "tp": 15,
@@ -616,7 +616,7 @@
   "brep_witness_full": {
     "baseline": "BRep Witness Benchmark (Full OCP Strict)",
     "total_cases": 32,
-    "elapsed_ms": 4796.97,
+    "elapsed_ms": 4659.17,
     "timing_note": "Independent full strict compare pass",
     "metrics": {
       "tp": 27,
@@ -863,8 +863,9 @@
     "schema_version": 1,
     "cadparts_version": "0.2.0",
     "available": true,
-    "batch_elapsed_ms": 5354.47,
-    "total_elapsed_ms": 5599.38,
+    "batch_elapsed_ms": 3815.33,
+    "batch_elapsed_note": "Primary verify-batch pass only (excludes optional holes_only rerun).",
+    "total_elapsed_ms": 4065.6,
     "total_cases": 32,
     "adapter_prefiltered_cases": 11,
     "adapter_prefilter_breakdown": {
@@ -1183,8 +1184,9 @@
     "schema_version": 2,
     "cadparts_version": "0.2.0",
     "available": true,
-    "batch_elapsed_ms": 4120.76,
-    "total_elapsed_ms": 8667.52,
+    "batch_elapsed_ms": 3575.14,
+    "batch_elapsed_note": "Primary verify-batch pass only (excludes optional holes_only rerun).",
+    "total_elapsed_ms": 7596.28,
     "total_cases": 32,
     "adapter_prefiltered_cases": 8,
     "adapter_prefilter_breakdown": {
@@ -1520,11 +1522,14 @@
       }
     ],
     "holes_only_attribution": {
+      "status": "ok",
+      "rerun_elapsed_ms": 3696.55,
       "no_volume_metrics": {
         "tp": 17,
         "fp": 0,
         "tn": 3,
-        "fn": 0
+        "fn": 0,
+        "error": 0
       },
       "no_volume_full_error_detection_rate": 0.6296,
       "tp_detected_by": {

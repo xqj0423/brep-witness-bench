@@ -26,25 +26,25 @@ Measured live locally with `brep-witness-bench 0.2.0` (`reports/baselines_result
 
 | Evaluator / Baseline | Pre-Filtered | Executed | Tool Unsupported | Scored (`In-Scope/32`) | TP | FP | TN | FN | NV | In-Scope P / R / F1 | Full-Suite Error Det (`TP/27`) | Runtime |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Naive Volume-Only Checker** | 0 | 32 | 0 | 32 / 32 (100%) | 13 | 0 | 5 | 14 | 0 | 1.0 / 0.4815 / **0.6500** | 48.15% | 1.82 s *(shared pass)* |
-| **Naive Volume + BBox Checker** | 0 | 32 | 0 | 32 / 32 (100%) | 15 | 0 | 5 | 12 | 0 | 1.0 / 0.5556 / **0.7143** | 55.56% | 1.82 s *(shared pass)* |
-| **STEP Witness (`cadparts-witness 0.2.0`, schema v1)** | 11 *(8 no-hole, 2 blind, 1 stepped)* | 21 | 4 | 17 / 32 (53.1%) | 14 | 0 | 3 | 0 | 0 | **1.0 / 1.0 / 1.0000** | 51.85% | 5.35 s |
-| **STEP Witness (`cadparts-witness 0.2.0`, schema v2)** | 8 *(8 no-hole)* | 24 | 4 | 20 / 32 (62.5%) | 17 | 0 | 3 | 0 | 0 | **1.0 / 1.0 / 1.0000** | **62.96%** | 4.12 s |
-| **BRep Witness Benchmark (Full OCP Strict)** | 0 | 32 | 0 | 32 / 32 (100%) | **27** | **0** | **5** | **0** | **0** | **1.0 / 1.0 / 1.0000** | **100.00%** | 4.80 s |
+| **Naive Volume-Only Checker** | 0 | 32 | 0 | 32 / 32 (100%) | 13 | 0 | 5 | 14 | 0 | 1.0 / 0.4815 / **0.6500** | 48.15% | 1.73 s *(shared pass)* |
+| **Naive Volume + BBox Checker** | 0 | 32 | 0 | 32 / 32 (100%) | 15 | 0 | 5 | 12 | 0 | 1.0 / 0.5556 / **0.7143** | 55.56% | 1.73 s *(shared pass)* |
+| **STEP Witness (`cadparts-witness 0.2.0`, schema v1)** | 11 *(8 no-hole, 2 blind, 1 stepped)* | 21 | 4 | 17 / 32 (53.1%) | 14 | 0 | 3 | 0 | 0 | **1.0 / 1.0 / 1.0000** | 51.85% | 3.82 s |
+| **STEP Witness (`cadparts-witness 0.2.0`, schema v2)** | 8 *(8 no-hole)* | 24 | 4 | 20 / 32 (62.5%) | 17 | 0 | 3 | 0 | 0 | **1.0 / 1.0 / 1.0000** | **62.96%** | 3.58 s *(primary pass)* |
+| **BRep Witness Benchmark (Full OCP Strict)** | 0 | 32 | 0 | 32 / 32 (100%) | **27** | **0** | **5** | **0** | **0** | **1.0 / 1.0 / 1.0000** | **100.00%** | 4.66 s |
 
 Key takeaways on `public_dev_v0.1`:
 - **Naive Volume-Only** misses **14 / 27 (51.9%)** errors; adding **BBox** still misses **12 / 27 (44.4%)**.
-- **STEP Witness schema v2 (`cadparts-witness 0.2.0`)** expands scored coverage from **17/32 (53.1%)** to **20/32 (62.5%)** and full-suite error detection from **51.85%** to **62.96%** (`17/17 TP, 3/3 TN, 0 FP, 0 FN`). Re-running schema v2 with volume checks removed (`holes_only_attribution`) preserves **`17/27 (62.96%)`** (`9` detected by holes only, `8` by both holes and volume, `0` volume-only).
+- **STEP Witness schema v2 (`cadparts-witness 0.2.0`)** expands scored coverage from **17/32 (53.1%)** to **20/32 (62.5%)** and full-suite error detection from **51.85%** to **62.96%** (`17/17 TP, 3/3 TN, 0 FP, 0 FN`). The reported runtime (`3.58 s`) covers the primary `verify-batch` pass only and excludes the optional no-volume attribution rerun. Re-running schema v2 with volume checks removed (`holes_only_attribution`) preserves **`17/27 (62.96%)`** (`9` detected by holes only, `8` by both holes and volume, `0` volume-only).
 - **Full BRep Witness Engine** achieves **`27/27 TP, 5/5 TN, 0 FP, 0 FN, 0 NV`** (`F1 = 1.0000`) on the public dev set. Note that `F1 = 1.0` on `public_dev_v0.1` does not imply zero error on unseen models—see the blind holdout below.
 
 ---
 
 ## Private Blind Holdout Results (`private_holdout_v0.2`, 50 Unseen Models)
 
-To guard against threshold overfitting, 50 unseen models (**30 unseen SOLIDWORKS 2026 standard parts** passing `30/30` three-source truth arbitration + **20 unseen boundary/adversarial/cross-exporter pairs**: 14 positive errors and 6 negative equivalents across SOLIDWORKS 2026 Parasolid AP214/AP242, FreeCAD 26.3.0 OCCT 8.0, and build123d 0.15.0 OCCT 8.0) were built and evaluated strictly outside the public tree with **zero threshold retuning** (sanitized aggregate evidence: [`reports/holdout_v0.2_summary.json`](reports/holdout_v0.2_summary.json)):
+To guard against threshold overfitting, 50 unseen models (**30 unseen SOLIDWORKS 2026 standard parts** passing `30/30` three-source truth arbitration + **20 unseen boundary/adversarial/cross-exporter pairs**: 14 positive errors and 6 negative equivalents across SOLIDWORKS 2026 Parasolid STEP AP214/AP203, FreeCAD 26.3.0 OCCT 8.0 STEP AP214, and build123d 0.15.0 OCCT 8.0 STEP AP214) were built and evaluated strictly outside the public tree with **zero threshold retuning** (sanitized aggregate evidence: [`reports/holdout_v0.2_summary.json`](reports/holdout_v0.2_summary.json)):
 
 - **Unseen Standard Parts (`H01`–`H30`)**: **30 / 30 PASS** (`0` fail, `0` `NOT_VERIFIED`, `130/130` manifest SHA-256 hashes, `30/30` three-source analytical/SW/OCP arbitration).
-- **Cross-Exporter Generalization (Parasolid ref vs FreeCAD 26.3.0 & build123d 0.15.0 OCCT exports + SW AP242)**: **0 FP / 0 FN** across all 6 cross-exporter/AP242 pairs (`SymDiff = 0.0 mm³` on all 4 equivalent negative controls; `2/2 TP` on FreeCAD/build123d errors). *(Non-Parasolid/non-OCCT kernels such as ACIS/ASM and CGM are not yet installed on the build host and remain planned for a later split.)*
+- **Cross-Exporter & Protocol Generalization (Parasolid AP214 ref vs FreeCAD 26.3.0 / build123d 0.15.0 OCCT AP214 exports + SW AP203 revolve control)**: **0 FP / 0 FN** across all 6 cross-exporter/AP203 pairs (`SymDiff = 0.0 mm³` on all 4 equivalent negative controls; `2/2 TP` on FreeCAD/build123d errors; note that frozen `HEQ06` carries actual header `STEP AP203 / CONFIG_CONTROL_DESIGN`). *(Non-Parasolid/non-OCCT kernels such as ACIS/ASM and CGM are not yet installed on the build host and remain planned for a later split.)*
 
 | Evaluator / Baseline (`private_holdout_v0.2`, 20 Blind Pairs) | Pre-Filtered | Executed | Scored (`In-Scope/20`) | TP | FP | TN | FN | NV | In-Scope P / R / F1 | Full-Suite Error Det (`TP/14`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -58,16 +58,16 @@ To guard against threshold overfitting, 50 unseen models (**30 unseen SOLIDWORKS
 
 ---
 
-## Full Verification Summary (`v0.2.0-rc1`)
+## Full Verification Summary (`v0.2.0-rc2`)
 
 | Check | Measured Result | Evidence |
 | :--- | :--- | :--- |
 | Frozen `public_dev_v0.1` Standard Suite (`A01`–`F05`, 30 parts) | **30 / 30 PASS** (`0` fail, `0` `NOT_VERIFIED`, max \|OCP − Theory\| volume error `0.0000 mm³`) | `reports/benchmark_results.json` |
 | Frozen `public_dev_v0.1` Manifest Integrity & Three-Source Consistency | **PASS** (`159/159` SHA-256 hashes + `30/30` analytical/SW/OCP cross-check, `protocol_version = 0.1.0` untouched) | `benchmarks/dataset_manifest.json`, `brep-witness-bench verify-dataset` |
 | Private Blind Holdout (`private_holdout_v0.2`, 50 unseen models) | **30 / 30** standard PASS; **14 TP / 1 FP / 5 TN / 0 FN** (`F1 = 0.9655`) Strict; **10 TP / 5 TN** (`In-Scope F1 = 1.0`) STEP Witness v2 | `reports/holdout_v0.2_summary.json` |
-| Automated Test Suite & Static Checks | **46 / 46 pytest PASS** (incl. v2 STEP Witness adapter, holdout tamper checks, closed cavity, thin floor/septum, tri-state baselines, PNG/HTML privacy, template discovery, Python 3.10 compatibility), **Ruff 0 errors** | `tests/`, `.github/workflows/ci.yml` |
+| Automated Test Suite & Static Checks | **51 / 51 pytest PASS** (incl. v2 STEP Witness adapter, thin-floor/septum split, path confinement, holdout bidirectional manifest & tamper block, sdist `.tar.gz` privacy, closed cavity, tri-state baselines, Python 3.10 compatibility), **Ruff 0 errors** | `tests/`, `.github/workflows/ci.yml` |
 | Published-Artifact Privacy Audit (Neutral STEP + PNG + HTML + Wheel + sdist + Source ZIP) | **CLEAN (`0` local leaks, `0` emails/tokens/hostnames)**; native `.sldprt` binaries are **withheld** | `src/brep_witness_bench/privacy.py`, `.github/workflows/ci.yml` |
-| Editable CI Matrix vs Clean-Room Wheel Install Evidence | **CI matrix** runs editable install across Ubuntu/Windows × Python 3.10/3.11/3.12; **Clean-room wheel install** is verified outside the repo tree (`verify-dataset`, `run --suite all`, `baselines --cadparts-bin --step-witness-schema both`, `pytest 46/46`) | `.github/workflows/ci.yml`, `docs/REPRODUCE.md` |
+| Editable CI Matrix vs Clean-Room Wheel Install Evidence | **CI matrix** runs editable install across Ubuntu/Windows × Python 3.10/3.11/3.12; **Clean-room wheel install** is verified outside the repo tree (`verify-dataset`, `run --suite all`, `baselines --cadparts-bin --step-witness-schema both`, `pytest 51/51`) | `.github/workflows/ci.yml`, `docs/REPRODUCE.md` |
 
 ---
 
@@ -75,7 +75,7 @@ To guard against threshold overfitting, 50 unseen models (**30 unseen SOLIDWORKS
 
 - **`public_dev_v0.1` (62 models + 5 AI Agent tasks, frozen)** — 30 standard parts (Groups A–F), 5 Group F decoys, 22 controlled adversarial error models (`ADV01`–`ADV22`), 5 equivalent controls (`EQ01`–`EQ05`), plus 5 bilingual CN/EN AI CAD Agent tasks (`TASK01`–`TASK05`). Per-file SHA-256 hashes remain frozen in [`benchmarks/dataset_manifest.json`](benchmarks/dataset_manifest.json).
 - **`synthetic_unit_regressions` (5 programmatic OCCT B-Rep counterexamples)** — Closed `1×1×1 mm` internal cavity, `0.10 mm` thin-floor blind hole, disjoint coaxial blind holes, `0.10 mm` solid septum opposing blind holes, and obfuscated unknown STEP units.
-- **`private_holdout_v0.2` (50 unseen models, kept offline outside public repo)** — 30 unseen SOLIDWORKS 2026 standard parts + 20 unseen boundary/adversarial/cross-exporter pairs (FreeCAD 26.3.0, build123d 0.15.0, SOLIDWORKS AP242). Only sanitized aggregate metrics are committed in [`reports/holdout_v0.2_summary.json`](reports/holdout_v0.2_summary.json).
+- **`private_holdout_v0.2` (50 unseen models, kept offline outside public repo)** — 30 unseen SOLIDWORKS 2026 standard parts + 20 unseen boundary/adversarial/cross-exporter pairs (FreeCAD 26.3.0 AP214, build123d 0.15.0 AP214, SOLIDWORKS AP203 revolve control). Only sanitized aggregate metrics are committed in [`reports/holdout_v0.2_summary.json`](reports/holdout_v0.2_summary.json).
 
 ---
 
@@ -121,6 +121,7 @@ brep-witness-bench report --format html --input reports/benchmark_results.json -
 brep-witness-bench baselines --cadparts-bin /path/to/cadparts --step-witness-schema both --output reports/baselines_results.json
 
 # Verify & evaluate an external private holdout split
+# (Note: on private_holdout_v0.2, `run-holdout` exits 1 fail-closed due to the known HEQ01 boundary FP under frozen 0.1.0 tolerances)
 brep-witness-bench run-holdout --holdout-dir /path/to/private-holdout/v0.2 \
   --cadparts-bin /path/to/cadparts --summary-output reports/holdout_v0.2_summary.json
 

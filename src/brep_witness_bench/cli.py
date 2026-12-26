@@ -304,7 +304,7 @@ def cmd_baselines(args: argparse.Namespace) -> int:
     sw_ok = True
     for swk in sw_keys:
         sw = res[swk]
-        if sw.get("available") and "in_scope_metrics" in sw:
+        if sw.get("available") and "in_scope_metrics" in sw and not sw.get("error"):
             m = sw["in_scope_metrics"]
             print(
                 f"{sw['tool']:42s} | PreFiltered={sw['adapter_prefiltered_cases']} Exec={sw['tool_executed_cases']} "
@@ -312,6 +312,8 @@ def cmd_baselines(args: argparse.Namespace) -> int:
                 f"| TP={m['tp']:2d} FP={m['fp']} TN={m['tn']} FN={m['fn']:2d} "
                 f"| InScope F1={m['f1_score']} | FullErrDet={sw['full_suite_error_detection_rate']} | {sw['batch_elapsed_ms']:.1f} ms"
             )
+            if sw.get("error_cases", 0) > 0:
+                sw_ok = False
         else:
             sw_ok = False
             print(f"STEP Witness Adapter ({swk}) unavailable/error: {sw.get('error')}")

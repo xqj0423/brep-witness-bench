@@ -26,25 +26,25 @@
 
 | 评测基线 / 验证器 | 适配器预筛 | 实际执行 | 工具拒识 (`unsupported`) | 可评分 (`In-Scope/32`) | TP | FP | TN | FN | NV | 域内 P / R / F1 | 全量错件检出 (`TP/27`) | 耗时 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **朴素体积检查器（Volume-Only）** | 0 | 32 | 0 | 32 / 32 (100%) | 13 | 0 | 5 | 14 | 0 | 1.0 / 0.4815 / **0.6500** | 48.15% | 1.82 s *(共享读取)* |
-| **体积 + 包围盒（Volume+BBox）** | 0 | 32 | 0 | 32 / 32 (100%) | 15 | 0 | 5 | 12 | 0 | 1.0 / 0.5556 / **0.7143** | 55.56% | 1.82 s *(共享读取)* |
-| **STEP Witness（`cadparts-witness 0.2.0`，schema v1）** | 11 *(8 无孔, 2 盲孔, 1 阶梯孔)* | 21 | 4 | 17 / 32 (53.1%) | 14 | 0 | 3 | 0 | 0 | **1.0 / 1.0 / 1.0000** | 51.85% | 5.35 s |
-| **STEP Witness（`cadparts-witness 0.2.0`，schema v2）** | 8 *(8 无孔)* | 24 | 4 | 20 / 32 (62.5%) | 17 | 0 | 3 | 0 | 0 | **1.0 / 1.0 / 1.0000** | **62.96%** | 4.12 s |
-| **BRep Witness Benchmark（全量 OCP 严格）** | 0 | 32 | 0 | 32 / 32 (100%) | **27** | **0** | **5** | **0** | **0** | **1.0 / 1.0 / 1.0000** | **100.00%** | 4.80 s |
+| **朴素体积检查器（Volume-Only）** | 0 | 32 | 0 | 32 / 32 (100%) | 13 | 0 | 5 | 14 | 0 | 1.0 / 0.4815 / **0.6500** | 48.15% | 1.73 s *(共享读取)* |
+| **体积 + 包围盒（Volume+BBox）** | 0 | 32 | 0 | 32 / 32 (100%) | 15 | 0 | 5 | 12 | 0 | 1.0 / 0.5556 / **0.7143** | 55.56% | 1.73 s *(共享读取)* |
+| **STEP Witness（`cadparts-witness 0.2.0`，schema v1）** | 11 *(8 无孔, 2 盲孔, 1 阶梯孔)* | 21 | 4 | 17 / 32 (53.1%) | 14 | 0 | 3 | 0 | 0 | **1.0 / 1.0 / 1.0000** | 51.85% | 3.82 s |
+| **STEP Witness（`cadparts-witness 0.2.0`，schema v2）** | 8 *(8 无孔)* | 24 | 4 | 20 / 32 (62.5%) | 17 | 0 | 3 | 0 | 0 | **1.0 / 1.0 / 1.0000** | **62.96%** | 3.58 s *(仅主批次)* |
+| **BRep Witness Benchmark（全量 OCP 严格）** | 0 | 32 | 0 | 32 / 32 (100%) | **27** | **0** | **5** | **0** | **0** | **1.0 / 1.0 / 1.0000** | **100.00%** | 4.66 s |
 
 结论解读：
 - **朴素体积检查器**漏掉 **14 / 27（51.9%）** 个真实几何错误；加上包围盒后仍漏掉 **12 / 27（44.4%）**。
-- **STEP Witness schema v2（`cadparts-witness 0.2.0`）**将可评分覆盖率从 **17/32（53.1%）** 提升至 **20/32（62.5%）**，全量错件检出率从 **51.85%** 提升至 **62.96%**（`17/17 TP, 3/3 TN, 0 FP, 0 FN`）；关闭体积检查重跑（`holes_only_attribution`）依然保持 **`17/27（62.96%）`**（9 件纯孔项触发 + 8 件孔与体积共同触发，0 件纯体积触发）。
+- **STEP Witness schema v2（`cadparts-witness 0.2.0`）**将可评分覆盖率从 **17/32（53.1%）** 提升至 **20/32（62.5%）**，全量错件检出率从 **51.85%** 提升至 **62.96%**（`17/17 TP, 3/3 TN, 0 FP, 0 FN`）；表中耗时（`3.58 s`）仅统计主 `verify-batch` 批次，不含可选的去体积归因重跑。关闭体积检查重跑（`holes_only_attribution`）依然保持 **`17/27（62.96%）`**（9 件纯孔项触发 + 8 件孔与体积共同触发，0 件纯体积触发）。
 - **BRep Witness 全量引擎**在公开开发集上取得 **`27/27 TP, 5/5 TN, 0 FP, 0 FN, 0 NV`（`F1 = 1.0000`）**；该分数仅代表公开开发集表现，未知模型的泛化能力见下方盲测集结果。
 
 ---
 
 ## 私有盲集实测结果（`private_holdout_v0.2`，50 件未见过模型）
 
-为防止阈值过拟合，在公开仓库之外独立构建并冻结了 50 件未见过模型（**30 件全新 SOLIDWORKS 2026 标准件**全部通过 `30/30` 三源真值仲裁 + **20 件盲测临界偏移/对抗/跨导出器配对**：14 件阳性错件 + 6 件阴性等价对照，覆盖 SOLIDWORKS 2026 Parasolid AP214/AP242、FreeCAD 26.3.0 OCCT 8.0 与 build123d 0.15.0 OCCT 8.0），在**不回调任何冻结阈值**的前提下一次实跑完成（脱敏汇总证据：[`reports/holdout_v0.2_summary.json`](reports/holdout_v0.2_summary.json)）：
+为防止阈值过拟合，在公开仓库之外独立构建并冻结了 50 件未见过模型（**30 件全新 SOLIDWORKS 2026 标准件**全部通过 `30/30` 三源真值仲裁 + **20 件盲测临界偏移/对抗/跨导出器配对**：14 件阳性错件 + 6 件阴性等价对照，覆盖 SOLIDWORKS 2026 Parasolid STEP AP214/AP203、FreeCAD 26.3.0 OCCT 8.0 STEP AP214 与 build123d 0.15.0 OCCT 8.0 STEP AP214），在**不回调任何冻结阈值**的前提下一次实跑完成（脱敏汇总证据：[`reports/holdout_v0.2_summary.json`](reports/holdout_v0.2_summary.json)）：
 
 - **未见过标准件（`H01`–`H30`）**：**30 / 30 PASS**（0 失败，0 `NOT_VERIFIED`，`130/130` 清单 SHA-256 哈希 + `30/30` 解析/SW/OCP 三源真值全过）。
-- **跨导出器泛化（Parasolid 参考 vs FreeCAD 26.3.0 / build123d 0.15.0 OCCT 导出 + SW AP242）**：全部 6 组跨导出器/AP242 配对实现 **0 FP / 0 FN**（4 件跨导出器/AP242 等价负对照 `SymDiff = 0.0 mm³`，2 件跨导出器错件 `2/2 TP`）。*注：本机构建环境未安装 ACIS/ASM 或 CGM 等第三几何内核，该类内核验证留待后续扩展。*
+- **跨导出器与协议泛化（Parasolid AP214 参考 vs FreeCAD 26.3.0 / build123d 0.15.0 OCCT AP214 导出 + SW AP203 旋转等价对照）**：全部 6 组跨导出器/AP203 配对实现 **0 FP / 0 FN**（4 件等价负对照 `SymDiff = 0.0 mm³`，2 件跨导出器错件 `2/2 TP`；冻结原件 `HEQ06` 实测文件头为 `STEP AP203 / CONFIG_CONTROL_DESIGN`）。*注：本机构建环境未安装 ACIS/ASM 或 CGM 等第三几何内核，该类内核验证留待后续扩展。*
 
 | 评测基线 / 验证器（`private_holdout_v0.2`，20 组盲测配对） | 适配器预筛 | 实际执行 | 可评分 (`In-Scope/20`) | TP | FP | TN | FN | NV | 域内 P / R / F1 | 全量错件检出 (`TP/14`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -58,16 +58,16 @@
 
 ---
 
-## 全项验收摘要（`v0.2.0-rc1`）
+## 全项验收摘要（`v0.2.0-rc2`）
 
 | 验收项 | 实测结果 | 证据文件 |
 | :--- | :--- | :--- |
 | 冻结 `public_dev_v0.1` 标准件（A–F 组 30 件） | **30 / 30 PASS**（0 失败，0 `NOT_VERIFIED`，全部 30 件 OCP 与解析理论体积偏差 `0.0000 mm³`） | `reports/benchmark_results.json` |
 | 冻结 `public_dev_v0.1` 清单完整性与三源一致性 | **PASS**（`159/159` SHA-256 哈希 + `30/30` 解析/SW/OCP 三源校验，`protocol_version = 0.1.0` 未改动） | `benchmarks/dataset_manifest.json`, `brep-witness-bench verify-dataset` |
 | 私有盲集 `private_holdout_v0.2`（50 件未见过模型） | 标准件 **30/30 PASS**；严格引擎 **14 TP / 1 FP / 5 TN / 0 FN**（`F1 = 0.9655`）；STEP Witness v2 域内 **10 TP / 5 TN**（`In-Scope F1 = 1.0`） | `reports/holdout_v0.2_summary.json` |
-| 自动化测试与静态检查 | **pytest 46 / 46 PASS**（含 STEP Witness v2 适配器、盲集清单篡改、封闭内腔、薄底/薄隔板、三态基线、PNG/HTML 隐私、模板发现与 Python 3.10 兼容），**Ruff 0 错误** | `tests/`, `.github/workflows/ci.yml` |
+| 自动化测试与静态检查 | **pytest 51 / 51 PASS**（含 STEP Witness v2 适配器、薄底/隔板阶梯孔拆分、路径限根、盲集清单双向对账与阻断评分、sdist `.tar.gz` 隐私、封闭内腔、三态基线与 Python 3.10 兼容），**Ruff 0 错误** | `tests/`, `.github/workflows/ci.yml` |
 | 发布资产隐私与元数据审计（中性 STEP/PNG/HTML/Wheel/sdist/源码 ZIP） | **CLEAN（0 本地隐私告警）**；原生 `.sldprt` **不随任何公开包发布** | `src/brep_witness_bench/privacy.py`, `.github/workflows/ci.yml` |
-| CI 矩阵（editable）与脱离源码树 Wheel 干净安装证据 | **远端 CI** 覆盖 Ubuntu/Windows × Python 3.10/3.11/3.12（editable 安装）；**独立 Wheel 干净安装**在源码树外临时环境验证 `verify-dataset`、`run --suite all`、`baselines --cadparts-bin --step-witness-schema both` 与 `pytest 46/46` | `.github/workflows/ci.yml`, `docs/REPRODUCE.md` |
+| CI 矩阵（editable）与脱离源码树 Wheel 干净安装证据 | **远端 CI** 覆盖 Ubuntu/Windows × Python 3.10/3.11/3.12（editable 安装）；**独立 Wheel 干净安装**在源码树外临时环境验证 `verify-dataset`、`run --suite all`、`baselines --cadparts-bin --step-witness-schema both` 与 `pytest 51/51` | `.github/workflows/ci.yml`, `docs/REPRODUCE.md` |
 
 ---
 
@@ -107,7 +107,7 @@ brep-witness-bench report --format html --input reports/benchmark_results.json -
 # 运行基线对照（支持 --step-witness-schema both 同时实测 v1 与 v2）
 brep-witness-bench baselines --cadparts-bin /path/to/cadparts --step-witness-schema both --output reports/baselines_results.json
 
-# 校验并评测外部私有盲集目录
+# 校验并评测外部私有盲集目录（注：private_holdout_v0.2 因冻结 0.1.0 容差下存在已知 HEQ01 临界 FP，run-holdout 会按 fail-closed 规则返回退出码 1）
 brep-witness-bench run-holdout --holdout-dir /path/to/private-holdout/v0.2 --cadparts-bin /path/to/cadparts --summary-output reports/holdout_v0.2_summary.json
 ```
 
