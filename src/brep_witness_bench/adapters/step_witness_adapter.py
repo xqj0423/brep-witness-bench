@@ -34,8 +34,15 @@ _AXIAL_CONTACT_TOL_MM = 1e-3
 
 
 def resolve_cadparts_bin(explicit_bin: str | None = None) -> str | None:
-    """Resolve the `cadparts` CLI binary from explicit arg, env var STEP_WITNESS_BIN, or PATH."""
-    for cand in (explicit_bin, os.environ.get("STEP_WITNESS_BIN"), shutil.which("cadparts")):
+    """Resolve the `cadparts` CLI binary.
+
+    When `explicit_bin` is provided, only that exact path is checked (no silent fallback to env/PATH).
+    When `explicit_bin` is None, checks `STEP_WITNESS_BIN` and then `PATH`.
+    """
+    if explicit_bin is not None:
+        p = Path(explicit_bin)
+        return str(p) if (str(explicit_bin).strip() and p.is_file()) else None
+    for cand in (os.environ.get("STEP_WITNESS_BIN"), shutil.which("cadparts")):
         if cand and Path(cand).is_file():
             return str(Path(cand))
     return None

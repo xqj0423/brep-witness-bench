@@ -524,3 +524,158 @@ def test_run_holdout_cli_exits_nonzero_when_holes_only_fails_even_if_main_green(
     assert "secret" not in summ_out.read_text(encoding="utf-8")
     assert summ_data["baselines_summary"]["step_witness_v2"]["holes_only_attribution"]["error_code"] == "holes_only_rerun_failed"
 
+
+def test_verify_holdout_manifest_rejects_missing_gt_part_id_null_gt_and_nested_null(tmp_path: Path):
+    hdir = tmp_path / "h_gt_edge"
+    pdir, manifest = _build_minimal_holdout(hdir)
+    gt_p = pdir / "ground_truth.json"
+
+    def _sync_and_check(gt_text: str) -> dict:
+        gt_p.write_text(gt_text, encoding="utf-8")
+        manifest["standard_parts"][0]["ground_truth_sha256"] = hashlib.sha256(gt_p.read_bytes()).hexdigest()
+        (hdir / "holdout_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        return verify_holdout_manifest(hdir)
+
+    # 1. Missing part_id in ground_truth.json
+    res_no_id = _sync_and_check(
+        json.dumps(
+            {
+                "analytical_theory": {"volume_mm3": {"value": 1000.0}},
+                "solidworks_measured": {"volume_mm3": {"value": 1000.0}},
+                "ocp_independent": {"volume_mm3": {"value": 1000.0}},
+            }
+        )
+    )
+    assert res_no_id["ok"] is False
+    assert any("std_gt_part_id_mismatch" in e for e in res_no_id["errors"])
+
+    # 2. JSON null root in ground_truth.json
+    res_null = _sync_and_check("null")
+    assert res_null["ok"] is False
+    assert any("std_invalid_gt_root" in e for e in res_null["errors"])
+    assert any("three_source_count_mismatch" in e for e in res_null["errors"])
+
+    # 3. Nested null in ground_truth.json (must NOT raise AttributeError)
+    res_nested = _sync_and_check(
+        json.dumps(
+            {
+                "part_id": "H01",
+                "analytical_theory": None,
+                "solidworks_measured": {"volume_mm3": None},
+                "ocp_independent": {"volume_mm3": {"value": True}},
+            }
+        )
+    )
+    assert res_nested["ok"] is False
+    assert any("std_incomplete_three_source" in e for e in res_nested["errors"])
+
+
+def test_verify_holdout_manifest_rejects_null_case_meta_and_string_labels(tmp_path: Path):
+    hdir = tmp_path / "h_adv_edge"
+    _, manifest = _build_minimal_holdout(hdir)
+    adir = hdir / "adversarial" / "A1"
+    adir.mkdir(parents=True)
+    astep = adir / "A1.step"
+    ameta = adir / "case_meta.json"
+    astep.write_text("ISO-10303-21;\nEND-ISO-10303-21;\n", encoding="utf-8")
+
+    # 1. null case_meta.json
+    ameta.write_text("null", encoding="utf-8")
+    manifest["adversarial_cases"] = [
+        {
+            "case_id": "A1",
+            "expected_is_error": True,
+            "step_relpath": "adversarial/A1/A1.step",
+            "step_sha256": hashlib.sha256(astep.read_bytes()).hexdigest(),
+            "meta_sha256": hashlib.sha256(ameta.read_bytes()).hexdigest(),
+        }
+    ]
+    manifest["counts"]["adversarial_and_paired_count"] = 1
+    manifest["counts"]["positive_error_count"] = 1
+    (hdir / "holdout_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    res_null = verify_holdout_manifest(hdir)
+    assert res_null["ok"] is False
+    assert any("adv_invalid_meta_root" in e for e in res_null["errors"])
+
+    # 2. String "false" fake label instead of bool
+    ameta.write_text(
+        json.dumps(
+            {
+                "case_id": "A1",
+                "expected_is_error": "false",
+                "candidate_step": "A1.step",
+                "reference_step_relpath": "primitives/H01/H01.step",
+            }
+        ),
+        encoding="utf-8",
+    )
+    manifest["adversarial_cases"][0]["meta_sha256"] = hashlib.sha256(ameta.read_bytes()).hexdigest()
+    (hdir / "holdout_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    res_str = verify_holdout_manifest(hdir)
+    assert res_str["ok"] is False
+    assert any("adv_meta_invalid_expected_is_error" in e for e in res_str["errors"])
+
+
+def test_holdout_redacted_summary_filters_path_like_split_name_and_exporters(tmp_path: Path):
+    hdir = tmp_path / "h_meta_redact"
+    _, manifest = _build_minimal_holdout(hdir)
+    sim_path = "".join(["C", ":", "\\", "Users", "\\", "secret_user", "\\", "private_split"])
+    manifest["split_name"] = sim_path
+    manifest["exporters_covered"] = [sim_path, "FreeCAD 26.3.0"]
+    manifest["exporters_not_yet_covered"] = "not-a-list"
+    (hdir / "holdout_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+    _, summ = run_holdout_evaluation(hdir)
+    raw = json.dumps(summ)
+    assert "secret_user" not in raw
+    assert "private_split" not in raw
+    assert summ["split_name"] == "private_holdout"
+    assert summ["holdout_integrity"]["exporters_covered"] == ["[redacted]", "FreeCAD 26.3.0"]
+    assert "invalid_exporters_not_yet_covered" in summ["holdout_integrity"]["error_codes"]
+
+
+def test_run_holdout_explicit_missing_cadparts_bin_fails_closed(tmp_path: Path):
+    hdir = tmp_path / "h_missing_cli"
+    hdir.mkdir()
+    green_integrity = {
+        "ok": True,
+        "split_name": "synthetic_holdout",
+        "protocol_version": "0.2.0",
+        "standard_parts_count": 1,
+        "adversarial_cases_count": 0,
+        "checked_hashes": 3,
+        "checked_three_source_parts": 1,
+        "exporters_covered": [],
+        "exporters_not_yet_covered": [],
+        "error_count": 0,
+        "errors": [],
+    }
+    green_suite = {
+        "environment": {"bwb_version": "0.2.0"},
+        "standard_summary": {"total": 1, "pass": 1, "fail": 0, "not_verified": 0, "pass_rate": 1.0, "avg_elapsed_ms": 1.0},
+        "adversarial_summary": {
+            "overall": {"tp": 0, "fp": 0, "tn": 0, "fn": 0, "precision": None, "recall": None, "f1_score": None, "not_verified": 0, "total_cases": 0, "avg_elapsed_ms": 0.0},
+            "by_category": {},
+        },
+        "standard_results": [],
+        "adversarial_results": [],
+    }
+    green_naive = {
+        k: {"baseline": k, "total_cases": 0, "elapsed_ms": 1.0, "metrics": {"tp": 0, "fp": 0, "tn": 0, "fn": 0, "not_verified": 0}, "missed_error_cases": []}
+        for k in ("naive_volume_only", "naive_volume_plus_bbox", "brep_witness_full")
+    }
+    missing_bin = str(tmp_path / "does_not_exist_cadparts.exe")
+    summ_out = tmp_path / "summary.json"
+    with (
+        patch("brep_witness_bench.runner.verify_holdout_manifest", return_value=green_integrity),
+        patch("brep_witness_bench.runner.run_benchmark_suite", return_value=green_suite),
+        patch("brep_witness_bench.baselines.run_naive_baselines", return_value=green_naive),
+    ):
+        rc = cli.main(["run-holdout", "--holdout-dir", str(hdir), "--cadparts-bin", missing_bin, "--summary-output", str(summ_out)])
+
+    assert rc == 1
+    summ = json.loads(summ_out.read_text(encoding="utf-8"))
+    assert summ["status"] == "baseline_error"
+    assert "step_witness_v1_unavailable_or_failed" in summ["baseline_error_codes"]
+    assert "does_not_exist_cadparts" not in summ_out.read_text(encoding="utf-8")
+
