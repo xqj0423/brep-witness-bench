@@ -823,3 +823,165 @@ def test_run_holdout_completed_e2e_redacts_notices_categories_and_merges_collidi
     assert summ["by_exporter"]["[redacted]"]["total"] == 2
 
 
+def test_run_holdout_redacts_embedded_posix_paths_in_success_and_failure_summaries(tmp_path: Path):
+    """Embedded POSIX absolute paths (e.g. source=/home/... or (/srv/...)) must be redacted in both completed and failed summaries."""
+    import shutil
+
+    repo_root = Path(__file__).resolve().parents[1]
+    bench_root = repo_root / "benchmarks"
+    b01_dir = bench_root / "holes" / "B01_single_through_hole"
+    adv02_dir = bench_root / "adversarial" / "ADV02_hole_shift_0p1mm"
+    adv03_dir = bench_root / "adversarial" / "ADV03_hole_shift_1p0mm"
+
+    hdir = tmp_path / "synthetic_posix_e2e"
+    std_dir = hdir / "holes" / "B01_single_through_hole"
+    std_dir.mkdir(parents=True)
+    for fn in ("B01_single_through_hole.step", "specification.json", "ground_truth.json"):
+        shutil.copy2(b01_dir / fn, std_dir / fn)
+
+    posix_home = "/".join(["", "home", "QA_MARKER", "parts"])
+    posix_srv = "/".join(["", "srv", "QA_MARKER", "parts"])
+    posix_opt = "/".join(["", "opt", "QA_MARKER", "cat"])
+    posix_data = "/".join(["", "data", "QA_MARKER", "cat2"])
+
+    exp_1 = f"FreeCAD (source={posix_home}) AP242"
+    exp_2 = f"FreeCAD ({posix_srv})"
+    cat_1 = f"cat ({posix_opt})"
+    cat_2 = f"cat (dir={posix_data})"
+
+    adv_entries = []
+    for cid, src_dir, exp_label, cat_label in (
+        ("POSIX_ADV1", adv02_dir, exp_1, cat_1),
+        ("POSIX_ADV2", adv03_dir, exp_2, cat_2),
+    ):
+        src_meta = json.loads((src_dir / "case_meta.json").read_text(encoding="utf-8"))
+        dst_dir = hdir / "adversarial" / cid
+        dst_dir.mkdir(parents=True)
+        step_name = f"{cid}.step"
+        shutil.copy2(src_dir / src_meta["candidate_step"], dst_dir / step_name)
+        meta_obj = {
+            "case_id": cid,
+            "expected_is_error": True,
+            "error_category": cat_label,
+            "exporter": exp_label,
+            "candidate_step": step_name,
+            "reference_step_relpath": "holes/B01_single_through_hole/B01_single_through_hole.step",
+            "tolerance_tier": "standard",
+        }
+        meta_path = dst_dir / "case_meta.json"
+        meta_path.write_text(json.dumps(meta_obj), encoding="utf-8")
+        adv_entries.append(
+            {
+                "case_id": cid,
+                "expected_is_error": True,
+                "step_relpath": f"adversarial/{cid}/{step_name}",
+                "step_sha256": hashlib.sha256((dst_dir / step_name).read_bytes()).hexdigest(),
+                "meta_sha256": hashlib.sha256(meta_path.read_bytes()).hexdigest(),
+            }
+        )
+
+    manifest = {
+        "protocol_version": "0.2.0",
+        "split_name": "synthetic_posix_e2e",
+        "exporters_covered": ["SOLIDWORKS 2026 (Parasolid)", "FreeCAD 26.3.0 (OCCT 8.0)"],
+        "exporters_not_yet_covered": ["ACIS / ASM", "CGM"],
+        "counts": {
+            "standard_parts_count": 1,
+            "adversarial_and_paired_count": 2,
+            "positive_error_count": 2,
+            "negative_equivalent_count": 0,
+        },
+        "standard_parts": [
+            {
+                "part_id": "B01_single_through_hole",
+                "step_relpath": "holes/B01_single_through_hole/B01_single_through_hole.step",
+                "step_sha256": hashlib.sha256((std_dir / "B01_single_through_hole.step").read_bytes()).hexdigest(),
+                "spec_sha256": hashlib.sha256((std_dir / "specification.json").read_bytes()).hexdigest(),
+                "ground_truth_sha256": hashlib.sha256((std_dir / "ground_truth.json").read_bytes()).hexdigest(),
+            }
+        ],
+        "adversarial_cases": adv_entries,
+    }
+    (hdir / "holdout_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+    # 1. Completed (exit 0) path must redact all embedded POSIX paths and preserve merged counts
+    summ_ok = tmp_path / "posix_ok_summary.json"
+    with patch("brep_witness_bench.adapters.step_witness_adapter.resolve_cadparts_bin", return_value=None):
+        rc_ok = cli.main(["run-holdout", "--holdout-dir", str(hdir), "--summary-output", str(summ_ok)])
+    assert rc_ok == 0
+    raw_ok = summ_ok.read_text(encoding="utf-8")
+    assert "QA_MARKER" not in raw_ok
+    data_ok = json.loads(raw_ok)
+    assert data_ok["status"] == "completed"
+    assert len(data_ok["step_schema_notices"]) == 1
+    assert "[redacted]" in data_ok["step_schema_notices"][0]
+    assert data_ok["by_exporter"]["[redacted]"]["tp"] == 2
+    assert data_ok["by_exporter"]["[redacted]"]["total"] == 2
+    assert data_ok["adversarial_summary"]["by_category"]["[redacted]"]["tp"] == 2
+    assert data_ok["adversarial_summary"]["by_category"]["[redacted]"]["count"] == 2
+    assert data_ok["holdout_integrity"]["exporters_not_yet_covered"] == ["ACIS / ASM", "CGM"]
+
+    # 2. Failure (integrity_failed) path must also redact embedded POSIX paths in split_name / exporters_covered
+    manifest_fail = json.loads(json.dumps(manifest))
+    manifest_fail["split_name"] = f"split (source={posix_home})"
+    manifest_fail["exporters_covered"] = [f"FreeCAD ({posix_srv})", "ACIS/ASM"]
+    manifest_fail["exporters_not_yet_covered"] = []
+    (hdir / "holdout_manifest.json").write_text(json.dumps(manifest_fail), encoding="utf-8")
+    summ_fail = tmp_path / "posix_fail_summary.json"
+    rc_fail = cli.main(["run-holdout", "--holdout-dir", str(hdir), "--summary-output", str(summ_fail)])
+    assert rc_fail == 1
+    raw_fail = summ_fail.read_text(encoding="utf-8")
+    assert "QA_MARKER" not in raw_fail
+    data_fail = json.loads(raw_fail)
+    assert data_fail["status"] == "integrity_failed"
+    assert data_fail["split_name"] == "private_holdout"
+    assert data_fail["holdout_integrity"]["exporters_covered"] == ["[redacted]", "ACIS/ASM"]
+
+
+def test_verify_holdout_manifest_rejects_missing_null_or_list_error_category(tmp_path: Path):
+    """Missing, null, blank, or non-string error_category must fail integrity check instead of crashing CLI with KeyError/TypeError."""
+    hdir = tmp_path / "h_bad_cat"
+    _, manifest = _build_minimal_holdout(hdir)
+    adir = hdir / "adversarial" / "A1"
+    adir.mkdir(parents=True)
+    astep = adir / "A1.step"
+    ameta = adir / "case_meta.json"
+    astep.write_text("ISO-10303-21;\nEND-ISO-10303-21;\n", encoding="utf-8")
+    manifest["adversarial_cases"] = [
+        {
+            "case_id": "A1",
+            "expected_is_error": True,
+            "step_relpath": "adversarial/A1/A1.step",
+            "step_sha256": hashlib.sha256(astep.read_bytes()).hexdigest(),
+            "meta_sha256": "",
+        }
+    ]
+    manifest["counts"]["adversarial_and_paired_count"] = 1
+    manifest["counts"]["positive_error_count"] = 1
+
+    base_meta = {
+        "case_id": "A1",
+        "expected_is_error": True,
+        "candidate_step": "A1.step",
+        "reference_step_relpath": "primitives/H01/H01.step",
+    }
+    bad_variants = [
+        dict(base_meta),  # missing error_category
+        dict(base_meta, error_category=None),
+        dict(base_meta, error_category=["shift"]),
+        dict(base_meta, error_category="   "),
+    ]
+    for idx, meta_obj in enumerate(bad_variants):
+        ameta.write_text(json.dumps(meta_obj), encoding="utf-8")
+        manifest["adversarial_cases"][0]["meta_sha256"] = hashlib.sha256(ameta.read_bytes()).hexdigest()
+        (hdir / "holdout_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        res = verify_holdout_manifest(hdir)
+        assert res["ok"] is False, f"variant {idx} should fail"
+        assert any("adv_meta_invalid_error_category:A1" in e for e in res["errors"])
+        summ_out = tmp_path / f"bad_cat_{idx}.json"
+        rc = cli.main(["run-holdout", "--holdout-dir", str(hdir), "--summary-output", str(summ_out)])
+        assert rc == 1
+        assert json.loads(summ_out.read_text(encoding="utf-8"))["status"] == "integrity_failed"
+
+
+

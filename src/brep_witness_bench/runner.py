@@ -982,9 +982,24 @@ def _is_path_or_secret_like(text: str) -> bool:
 
     if _scan_text_for_secrets(text):
         return True
-    if "\\" in text or ".." in text or text.startswith("/") or re.search(r"[A-Za-z]:[/\\]", text):
+    if "\\" in text or ".." in text or text.startswith("/"):
         return True
-    if re.search(r"(^|[\s'\"(])/(?:Users|home|tmp|var|etc|opt|mnt)/", text, re.I):
+    if re.search(r"[A-Za-z]:[/\\]", text):
+        return True
+    if re.search(r"(?i)\bfile://", text):
+        return True
+    if re.search(r"(^|[^A-Za-z0-9_])~/", text):
+        return True
+    if re.search(
+        r"(^|[^A-Za-z0-9_])/(?:[^\s/'\"()\[\]{}<>,;:=]+)/(?:[^\s/'\"()\[\]{}<>,;:=]+)",
+        text,
+    ):
+        return True
+    if re.search(
+        r"(^|[^A-Za-z0-9_])/(?:Users|home|root|tmp|var|etc|opt|mnt|srv|proc|sys|dev|run|media|Volumes|Private|Applications|Library)(?:$|[^A-Za-z0-9_-])",
+        text,
+        re.I,
+    ):
         return True
     return False
 
@@ -1306,6 +1321,13 @@ def verify_holdout_manifest(holdout_dir: Path | str) -> dict[str, Any]:
                         errors.append(f"adv_meta_label_mismatch:{cid}")
                     if meta.get("candidate_step") != step_p.name:
                         errors.append(f"adv_meta_step_name_mismatch:{cid}")
+                    meta_err_cat = meta.get("error_category")
+                    if not isinstance(meta_err_cat, str) or not meta_err_cat.strip():
+                        errors.append(f"adv_meta_invalid_error_category:{cid}")
+                    if "exporter" in meta and (
+                        not isinstance(meta.get("exporter"), str) or not meta["exporter"].strip()
+                    ):
+                        errors.append(f"adv_meta_invalid_exporter:{cid}")
                     ref_p, ref_err = _resolve_within_root(
                         root, meta.get("reference_step_relpath"), allow_benchmarks_prefix=False
                     )
