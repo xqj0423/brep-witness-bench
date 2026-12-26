@@ -8,7 +8,7 @@
 
 ## Why BRep Witness Benchmark?
 
-Naive checks (file existence, bounding box, or volume matching) miss half of realistic CAD failures: two STEP solids can share the **exact same volume, surface area, bounding box, and hole count**, yet have shifted hole centers (`+0.01 / +0.1 / +1.0 mm`), swapped asymmetric chamfer directions, inverted counterbores, unmerged bodies, wrong mirror planes, or rotated coordinate frames.
+Naive checks (file existence, bounding box, or volume matching) miss **14 / 27 (51.9%)** of the controlled errors in `public_dev_v0.1`: two STEP solids can share the **exact same volume, surface area, bounding box, and hole count**, yet have shifted hole centers (`+0.01 / +0.1 / +1.0 mm`), swapped asymmetric chamfer directions, inverted counterbores, unmerged bodies, wrong mirror planes, or rotated coordinate frames.
 
 **BRep Witness Benchmark** (`brep-witness-bench`) provides an offline, cross-platform benchmark and independent B-Rep verification engine:
 
@@ -26,10 +26,10 @@ Measured live locally (`reports/baselines_results.json`, Windows 11, Python 3.11
 
 | Evaluator / Baseline | Pre-Filtered | Executed | Tool Unsupported | Scored (`In-Scope/32`) | TP | FP | TN | FN | NV | In-Scope P / R / F1 | Full-Suite Error Det (`TP/27`) | Runtime |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Naive Volume-Only Checker** | 0 | 32 | 0 | 32 / 32 (100%) | 13 | 0 | 5 | 14 | 0 | 1.0 / 0.4815 / **0.6500** | 48.15% | ~1.6 s *(shared pass)* |
-| **Naive Volume + BBox Checker** | 0 | 32 | 0 | 32 / 32 (100%) | 15 | 0 | 5 | 12 | 0 | 1.0 / 0.5556 / **0.7143** | 55.56% | ~1.6 s *(shared pass)* |
-| **STEP Witness (`cadparts-witness 0.1.0` adapter)** | 11 *(8 no-hole, 2 blind, 1 stepped)* | 21 | 4 | 17 / 32 (53.1%) | 14 | 0 | 3 | 0 | 0 | **1.0 / 1.0 / 1.0000** | 51.85% | 3.81 s |
-| **BRep Witness Benchmark (Full OCP Strict)** | 0 | 32 | 0 | 32 / 32 (100%) | **27** | **0** | **5** | **0** | **0** | **1.0 / 1.0 / 1.0000** | **100.00%** | 4.30 s |
+| **Naive Volume-Only Checker** | 0 | 32 | 0 | 32 / 32 (100%) | 13 | 0 | 5 | 14 | 0 | 1.0 / 0.4815 / **0.6500** | 48.15% | 1.63 s *(shared pass)* |
+| **Naive Volume + BBox Checker** | 0 | 32 | 0 | 32 / 32 (100%) | 15 | 0 | 5 | 12 | 0 | 1.0 / 0.5556 / **0.7143** | 55.56% | 1.63 s *(shared pass)* |
+| **STEP Witness (`cadparts-witness 0.1.0` adapter)** | 11 *(8 no-hole, 2 blind, 1 stepped)* | 21 | 4 | 17 / 32 (53.1%) | 14 | 0 | 3 | 0 | 0 | **1.0 / 1.0 / 1.0000** | 51.85% | 3.85 s |
+| **BRep Witness Benchmark (Full OCP Strict)** | 0 | 32 | 0 | 32 / 32 (100%) | **27** | **0** | **5** | **0** | **0** | **1.0 / 1.0 / 1.0000** | **100.00%** | 4.39 s |
 
 Key takeaways:
 - **Naive Volume-Only** misses **14 / 27** real errors (all hole shifts, equal-volume shape swap, inverted counterbore, chamfer direction flip, mirror error, unmerged bodies, 90° rotation, circular phase shift, wrong pattern skip). Adding **BBox** still misses **12 / 27**. Both naive baselines share one OCP load + mass/bbox pass.
@@ -38,16 +38,16 @@ Key takeaways:
 
 ---
 
-## Full Verification Summary (`v0.1.0` Pre-Release Candidate)
+## Full Verification Summary (`public_dev_v0.1`)
 
 | Check | Measured Result | Evidence |
 | :--- | :--- | :--- |
 | Standard Parametric Suite (`A01`–`F05`, 30 parts) | **30 / 30 PASS** (`0` fail, `0` `NOT_VERIFIED`, max \|OCP − Theory\| volume error `0.0000 mm³`) | `reports/benchmark_results.json` |
 | Dataset Manifest Integrity & Three-Source Consistency | **PASS** (`159/159` SHA-256 hashes + `30/30` analytical/SW/OCP cross-check) | `benchmarks/dataset_manifest.json`, `brep-witness-bench verify-dataset` |
 | Single-Model `validate` Error Sweep | **27 / 27** positive error models rejected against reference `specification.json` | `tests/test_codex_regressions.py` |
-| Automated Test Suite & Static Checks | **40 / 40 pytest PASS** (incl. closed cavity, thin floor/septum, tri-state `NOT_VERIFIED` baselines, manifest tamper, PNG/HTML privacy, and template discovery), **Ruff 0 errors** | `tests/`, `.github/workflows/ci.yml` |
+| Automated Test Suite & Static Checks | **41 / 41 pytest PASS** (incl. closed cavity, thin floor/septum, tri-state `NOT_VERIFIED` baselines, manifest tamper, PNG/HTML privacy, template discovery, and Python 3.10 compatibility), **Ruff 0 errors** | `tests/`, `.github/workflows/ci.yml` |
 | Published-Artifact Privacy Audit (Neutral STEP + PNG + HTML + Wheel + Source ZIP) | **CLEAN (`0` local leaks, `0` emails/tokens/hostnames)**; native `.sldprt` binaries are **withheld from `v0.1.0`** | `src/brep_witness_bench/privacy.py`, `.github/workflows/ci.yml` |
-| Clean-Room Wheel Install & Full CLI Verification (Outside Repo) | **Verified** in isolated temporary venv (`run --suite all`, `verify-dataset`, `baselines --cadparts-bin`, `pytest 40/40`) | `docs/REPRODUCE.md`, `.github/workflows/ci.yml` |
+| Clean-Room Wheel Install & Full CLI Verification (Outside Repo) | **Verified** in isolated temporary venv (`run --suite all`, `verify-dataset`, `baselines --cadparts-bin`, `pytest 41/41`) | `docs/REPRODUCE.md`, `.github/workflows/ci.yml` |
 
 ---
 
@@ -61,14 +61,29 @@ Key takeaways:
 
 ## Quick Start
 
+### Option A: Install the CLI from PyPI (for inspecting/comparing your own STEP files)
+
 ```bash
-# Install in a dedicated Python 3.10+ virtual environment
+python -m pip install brep-witness-bench
+brep-witness-bench inspect path/to/your_part.step
+brep-witness-bench compare path/to/ref.step path/to/candidate.step
+```
+
+> **Dataset separation note:** The PyPI wheel (`~77 KB`) ships the Python verification engine and CLI only; it does **not** bundle the 12 MB `benchmarks/` dataset. To run `verify-dataset`, `run --suite all`, or `baselines`, either clone this repository or unpack `brep-witness-bench-v0.1.0-source-and-dataset.zip` from [GitHub Releases](https://github.com/xqj0423/brep-witness-bench/releases) and pass `--benchmarks-dir <unpacked>/benchmarks` (or run from the repository root).
+
+### Option B: Run the full 62-model benchmark suite from a source checkout
+
+```bash
+# Install in a dedicated Python 3.10+ virtual environment from the repo root
 python -m pip install -e ".[dev]"
 
 # Windows non-ASCII / Chinese path note: editable installs may fail to import
 # the package under non-ASCII paths; use a standard (non-editable) install instead:
 # uv pip install --python .venv/Scripts/python.exe ".[dev]"
 # (or: python -m pip install ".[dev]")
+
+# Verify dataset integrity (159 SHA-256 hashes + 30 three-source truth checks)
+brep-witness-bench verify-dataset --benchmarks-dir benchmarks
 
 # Inspect a STEP model (no SOLIDWORKS needed)
 brep-witness-bench inspect benchmarks/holes/B01_single_through_hole/B01_single_through_hole.step

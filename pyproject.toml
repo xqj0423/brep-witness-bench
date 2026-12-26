@@ -4,10 +4,10 @@ build-backend = "hatchling.build"
 
 [project]
 name = "brep-witness-bench"
-version = "0.1.0"
+version = "0.1.1"
 description = "BRep Witness Benchmark — parametric CAD geometry benchmark and independent Open CASCADE verification suite for CAD kernels, STEP translators, and AI CAD Agents."
 readme = "README.md"
-license = "Apache-2.0"
+license = "Apache-2.0 AND CC-BY-4.0"
 license-files = ["LICENSE", "LICENSE-DATA"]
 requires-python = ">=3.10"
 keywords = ["cad", "brep", "step", "open-cascade", "ocp", "geometry", "benchmark", "verification"]
@@ -44,6 +44,13 @@ dev = [
     "trimesh>=4.0.0",
 ]
 
+[project.urls]
+Homepage = "https://github.com/xqj0423/brep-witness-bench"
+Repository = "https://github.com/xqj0423/brep-witness-bench"
+Documentation = "https://github.com/xqj0423/brep-witness-bench/tree/main/docs"
+Issues = "https://github.com/xqj0423/brep-witness-bench/issues"
+Releases = "https://github.com/xqj0423/brep-witness-bench/releases"
+
 [project.scripts]
 brep-witness-bench = "brep_witness_bench.cli:main"
 
@@ -57,7 +64,7 @@ addopts = "-q"
 
 [tool.ruff]
 line-length = 100
-target-version = "py311"
+target-version = "py310"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "W", "UP", "B"]

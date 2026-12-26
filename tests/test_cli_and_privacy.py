@@ -16,6 +16,16 @@ ROOT = Path(__file__).resolve().parents[1]
 BENCH = ROOT / "benchmarks"
 
 
+def test_enum_py310_str_compatibility() -> None:
+    """Ensure Verdict and ProvenanceKind behave as string enums on Python 3.10+."""
+    from brep_witness_bench.models import ProvenanceKind
+
+    assert isinstance(Verdict.PASS, str)
+    assert str(Verdict.PASS) == "PASS"
+    assert f"{Verdict.FAIL}" == "FAIL"
+    assert str(ProvenanceKind.ANALYTICAL_THEORY) == "analytical_theory"
+
+
 def test_cli_inspect_and_validate_json(capsys: pytest.CaptureFixture[str]) -> None:
     step = BENCH / "primitives/A01_rect_block/A01_rect_block.step"
     spec = BENCH / "primitives/A01_rect_block/specification.json"

@@ -8,7 +8,7 @@
 
 ## 核心价值
 
-仅检查“文件能否打开”“包围盒一致”或“体积一致”会漏掉约一半真实工程几何错误：两个 STEP 模型可以拥有**完全相同的体积、表面积、包围盒与孔数量**，却存在孔心偏移（`+0.01 / +0.1 / +1.0 mm`）、非对称倒角方向反转、阶梯孔倒置、实体未合并、错镜像面或坐标系旋转。
+仅检查“文件能否打开”“包围盒一致”或“体积一致”在 `public_dev_v0.1` 受控错误集中会漏掉 **14 / 27（51.9%）** 的几何错误：两个 STEP 模型可以拥有**完全相同的体积、表面积、包围盒与孔数量**，却存在孔心偏移（`+0.01 / +0.1 / +1.0 mm`）、非对称倒角方向反转、阶梯孔倒置、实体未合并、错镜像面或坐标系旋转。
 
 **BRep Witness Benchmark**（`brep-witness-bench`）提供跨平台、离线、零作弊的独立基准与验证基础设施：
 
@@ -26,10 +26,10 @@
 
 | 评测基线 / 验证器 | 适配器预筛 | 实际执行 | 工具拒识 (`unsupported`) | 可评分 (`In-Scope/32`) | TP | FP | TN | FN | NV | 域内 P / R / F1 | 全量错件检出 (`TP/27`) | 耗时 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **朴素体积检查器（Volume-Only）** | 0 | 32 | 0 | 32 / 32 (100%) | 13 | 0 | 5 | 14 | 0 | 1.0 / 0.4815 / **0.6500** | 48.15% | ~1.6 s *(共享读取)* |
-| **体积 + 包围盒（Volume+BBox）** | 0 | 32 | 0 | 32 / 32 (100%) | 15 | 0 | 5 | 12 | 0 | 1.0 / 0.5556 / **0.7143** | 55.56% | ~1.6 s *(共享读取)* |
-| **STEP Witness（`cadparts-witness 0.1.0` 适配器）** | 11 *(8 无孔, 2 盲孔, 1 阶梯孔)* | 21 | 4 | 17 / 32 (53.1%) | 14 | 0 | 3 | 0 | 0 | **1.0 / 1.0 / 1.0000** | 51.85% | 3.81 s |
-| **BRep Witness Benchmark（全量 OCP 严格）** | 0 | 32 | 0 | 32 / 32 (100%) | **27** | **0** | **5** | **0** | **0** | **1.0 / 1.0 / 1.0000** | **100.00%** | 4.30 s |
+| **朴素体积检查器（Volume-Only）** | 0 | 32 | 0 | 32 / 32 (100%) | 13 | 0 | 5 | 14 | 0 | 1.0 / 0.4815 / **0.6500** | 48.15% | 1.63 s *(共享读取)* |
+| **体积 + 包围盒（Volume+BBox）** | 0 | 32 | 0 | 32 / 32 (100%) | 15 | 0 | 5 | 12 | 0 | 1.0 / 0.5556 / **0.7143** | 55.56% | 1.63 s *(共享读取)* |
+| **STEP Witness（`cadparts-witness 0.1.0` 适配器）** | 11 *(8 无孔, 2 盲孔, 1 阶梯孔)* | 21 | 4 | 17 / 32 (53.1%) | 14 | 0 | 3 | 0 | 0 | **1.0 / 1.0 / 1.0000** | 51.85% | 3.85 s |
+| **BRep Witness Benchmark（全量 OCP 严格）** | 0 | 32 | 0 | 32 / 32 (100%) | **27** | **0** | **5** | **0** | **0** | **1.0 / 1.0 / 1.0000** | **100.00%** | 4.39 s |
 
 结论解读：
 - **朴素体积检查器**漏掉 **14 / 27** 个真实几何错误；加上包围盒后仍漏掉 **12 / 27**（两项朴素基线共享单次 OCP 读取与体积/包围盒计算计时）。
@@ -38,20 +38,32 @@
 
 ---
 
-## 全项验收摘要（`v0.1.0` 发布前候选状态）
+## 全项验收摘要（`public_dev_v0.1`）
 
 | 验收项 | 实测结果 | 证据文件 |
 | :--- | :--- | :--- |
 | 标准参数化基准集（A–F 组 30 件） | **30 / 30 PASS**（0 失败，0 `NOT_VERIFIED`，全部 30 件 OCP 与解析理论体积偏差 `0.0000 mm³`） | `reports/benchmark_results.json` |
 | 数据集清单完整性与三源一致性门禁 | **PASS**（`159/159` SHA-256 哈希 + `30/30` 解析/SW/OCP 三源校验） | `benchmarks/dataset_manifest.json`, `brep-witness-bench verify-dataset` |
 | 单件 `validate` 错件全扫 | **27 / 27** 阳性错误模型全部被参考 `specification.json` 拒收 | `tests/test_codex_regressions.py` |
-| 自动化测试与静态检查 | **pytest 40 / 40 PASS**（含封闭内腔、薄底/薄隔板、三态 `NOT_VERIFIED` 基线、清单篡改、PNG/HTML 隐私与模板发现测试），**Ruff 0 错误** | `tests/`, `.github/workflows/ci.yml` |
+| 自动化测试与静态检查 | **pytest 41 / 41 PASS**（含封闭内腔、薄底/薄隔板、三态 `NOT_VERIFIED` 基线、清单篡改、PNG/HTML 隐私、模板发现与 Python 3.10 兼容测试），**Ruff 0 错误** | `tests/`, `.github/workflows/ci.yml` |
 | 发布资产隐私与元数据审计（中性 STEP/PNG/HTML/Wheel/源码 ZIP） | **CLEAN（0 本地隐私告警）**；原生 `.sldprt` **不随 `v0.1.0` 发布** | `src/brep_witness_bench/privacy.py`, `.github/workflows/ci.yml` |
-| 脱离源码树的干净环境 Wheel 独立复测 | 已从全新临时虚拟环境验证 `run --suite all`、`verify-dataset`、`baselines --cadparts-bin` 与 `pytest 40/40` | `docs/REPRODUCE.md`, `.github/workflows/ci.yml` |
+| 脱离源码树的干净环境 Wheel 独立复测 | 已从全新临时虚拟环境验证 `run --suite all`、`verify-dataset`、`baselines --cadparts-bin` 与 `pytest 41/41` | `docs/REPRODUCE.md`, `.github/workflows/ci.yml` |
 
 ---
 
 ## 快速上手
+
+### 方式一：直接从 PyPI 安装 CLI（用于检查或比对你自己的 STEP 文件）
+
+```powershell
+python -m pip install brep-witness-bench
+brep-witness-bench inspect path/to/your_part.step
+brep-witness-bench compare path/to/ref.step path/to/candidate.step
+```
+
+> **代码包与数据集分流说明**：PyPI Wheel（约 `77 KB`）仅包含 Python 验证引擎与 CLI，**不包含**约 12 MB 的 `benchmarks/` 基准数据集。如需运行 `verify-dataset`、`run --suite all` 或 `baselines`，请克隆本仓库或从 [GitHub Releases](https://github.com/xqj0423/brep-witness-bench/releases) 下载解压 `brep-witness-bench-v0.1.0-source-and-dataset.zip`，并在命令中传入 `--benchmarks-dir <解压目录>/benchmarks`（或在仓库根目录执行）。
+
+### 方式二：在源码仓库根目录复现全量 62 模型基准套件
 
 ```powershell
 python -m pip install -e ".[dev]"
@@ -59,6 +71,9 @@ python -m pip install -e ".[dev]"
 # Windows 中文/非 ASCII 目录提示：editable 安装可能出现安装成功但 CLI 无法导入包，请改用普通安装：
 # uv pip install --python .venv/Scripts/python.exe ".[dev]"
 # （或：python -m pip install ".[dev]"）
+
+# 校验数据集完整性（159 项 SHA-256 + 30 件三源真值）
+brep-witness-bench verify-dataset --benchmarks-dir benchmarks
 
 # 检查单个 STEP 文件
 brep-witness-bench inspect benchmarks/holes/B01_single_through_hole/B01_single_through_hole.step

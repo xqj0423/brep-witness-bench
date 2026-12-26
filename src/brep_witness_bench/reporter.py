@@ -5,7 +5,7 @@ from __future__ import annotations
 import base64
 import html
 import json
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -83,7 +83,7 @@ def generate_html_report(
     overall = adv_sum.get("overall", {})
     by_cat = adv_sum.get("by_category", {})
     env = run_data.get("environment", {})
-    generated_at = datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S UTC")
+    generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
     def fmt(val: Any, nd: int = 3) -> str:
         if val is None:

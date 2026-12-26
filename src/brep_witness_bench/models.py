@@ -2,25 +2,31 @@
 
 from __future__ import annotations
 
-from enum import StrEnum
+from enum import Enum
 from typing import Any
 
 from pydantic import BaseModel, Field
 
 
-class ProvenanceKind(StrEnum):
+class ProvenanceKind(str, Enum):
     ANALYTICAL_THEORY = "analytical_theory"
     SOLIDWORKS_MEASURED = "solidworks_measured"
     OCP_INDEPENDENT = "ocp_independent"
     REFERENCE_ONLY = "reference_only"
     NOT_VERIFIED = "NOT_VERIFIED"
 
+    def __str__(self) -> str:
+        return self.value
 
-class Verdict(StrEnum):
+
+class Verdict(str, Enum):
     PASS = "PASS"
     FAIL = "FAIL"
     WARN = "WARN"
     NOT_VERIFIED = "NOT_VERIFIED"
+
+    def __str__(self) -> str:
+        return self.value
 
 
 class BoundingBoxMm(BaseModel):

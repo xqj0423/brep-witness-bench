@@ -16,7 +16,7 @@ import shutil
 import subprocess
 import sys
 import zipfile
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -125,7 +125,7 @@ def generate_dataset_manifest() -> Path:
         "benchmark_name": "BRep Witness Benchmark",
         "package_name": "brep-witness-bench",
         "protocol_version": VERSION,
-        "frozen_at_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "frozen_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "native_sldprt_distributed": False,
         "licenses": {
             "code": "Apache-2.0",
