@@ -14,7 +14,6 @@ from typing import Any
 
 from brep_witness_bench.adapters.step_witness_adapter import (
     resolve_cadparts_bin,
-    run_step_witness_adapter,
 )
 from brep_witness_bench.models import PartSpecification, ToleranceSpec, Verdict, resolve_within_root
 from brep_witness_bench.ocp_analyzer import inspect_step_file
@@ -233,20 +232,41 @@ def main() -> int:
     parser.add_argument("--output", default="reports/baselines_results.json", help="Output JSON path.")
     args = parser.parse_args()
 
-    res = run_naive_baselines(args.benchmarks_dir)
+    import sys
+
+    from brep_witness_bench.adapters.step_witness_adapter import (
+        _adapter_failure,
+        _prepare_scoring_inputs,
+        _run_sealed_step_witness_adapter,
+    )
+    from brep_witness_bench.scoring_inputs import ScoringInputError
+
+    try:
+        root = Path(args.benchmarks_dir).resolve()
+        sealed = _prepare_scoring_inputs(root, require_public=True)
+    except (OSError, RuntimeError, ScoringInputError) as exc:
+        print(f"ERROR: dataset integrity: {exc}", file=sys.stderr)
+        return 1
+    res = run_naive_baselines(root)
     if resolve_cadparts_bin(args.cadparts_bin) is not None or args.cadparts_bin:
         if args.step_witness_schema in ("1", "both"):
-            res["step_witness_adapter"] = run_step_witness_adapter(
-                args.benchmarks_dir, cadparts_bin=args.cadparts_bin, schema_version=1
+            res["step_witness_adapter"] = _run_sealed_step_witness_adapter(
+                root, sealed, cadparts_bin=args.cadparts_bin, schema_version=1
             )
         if args.step_witness_schema in ("2", "both"):
-            res["step_witness_v2_adapter"] = run_step_witness_adapter(
-                args.benchmarks_dir,
+            res["step_witness_v2_adapter"] = _run_sealed_step_witness_adapter(
+                root, sealed,
                 cadparts_bin=args.cadparts_bin,
                 schema_version=2,
                 include_holes_only=True,
             )
 
+    keys = [key for key in ("step_witness_adapter", "step_witness_v2_adapter") if key in res]
+    for key in keys:
+        problem = _adapter_failure(res[key])
+        if problem:
+            print(f"ERROR: {key}: {problem}", file=sys.stderr)
+            return 1
     out = Path(args.output)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -257,8 +277,8 @@ def main() -> int:
             f"{res[k]['baseline']:42s} | TP={m['tp']:2d} FP={m['fp']} TN={m['tn']} FN={m['fn']:2d} NV={m['not_verified']} "
             f"| P={m['precision']} R={m['recall']} F1={m['f1_score']} | {res[k]['elapsed_ms']:.1f} ms"
         )
-    if "step_witness_adapter" in res:
-        sw = res["step_witness_adapter"]
+    for key in keys:
+        sw = res[key]
         if sw.get("available") and "in_scope_metrics" in sw:
             m = sw["in_scope_metrics"]
             print(

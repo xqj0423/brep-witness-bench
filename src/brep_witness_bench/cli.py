@@ -269,29 +269,46 @@ def cmd_verify_dataset(args: argparse.Namespace) -> int:
 
 
 def cmd_baselines(args: argparse.Namespace) -> int:
+    import sys
+
     from brep_witness_bench.adapters.step_witness_adapter import (
+        _adapter_failure,
+        _prepare_scoring_inputs,
+        _run_sealed_step_witness_adapter,
         resolve_cadparts_bin,
-        run_step_witness_adapter,
     )
     from brep_witness_bench.baselines import run_naive_baselines
 
     bdir = Path(args.benchmarks_dir) if args.benchmarks_dir else _default_benchmarks_dir()
+    from brep_witness_bench.scoring_inputs import ScoringInputError
+
+    try:
+        bdir = bdir.resolve()
+        sealed = _prepare_scoring_inputs(bdir, require_public=True)
+    except (OSError, RuntimeError, ScoringInputError) as exc:
+        print(f"ERROR: dataset integrity: {exc}", file=sys.stderr)
+        return 1
     res = run_naive_baselines(bdir)
     sw_keys: list[str] = []
     if args.cadparts_bin or resolve_cadparts_bin(None) is not None:
         if args.step_witness_schema in ("1", "both"):
-            res["step_witness_adapter"] = run_step_witness_adapter(
-                bdir, cadparts_bin=args.cadparts_bin, schema_version=1
+            res["step_witness_adapter"] = _run_sealed_step_witness_adapter(
+                bdir, sealed, cadparts_bin=args.cadparts_bin, schema_version=1
             )
             sw_keys.append("step_witness_adapter")
         if args.step_witness_schema in ("2", "both"):
-            res["step_witness_v2_adapter"] = run_step_witness_adapter(
-                bdir,
+            res["step_witness_v2_adapter"] = _run_sealed_step_witness_adapter(
+                bdir, sealed,
                 cadparts_bin=args.cadparts_bin,
                 schema_version=2,
                 include_holes_only=True,
             )
             sw_keys.append("step_witness_v2_adapter")
+    for key in sw_keys:
+        problem = _adapter_failure(res[key])
+        if problem:
+            print(f"ERROR: {key}: {problem}", file=sys.stderr)
+            return 1
     out = Path(args.output)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")

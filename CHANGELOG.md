@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Pass optional directed exterior chamfer requirements, including the paired angle fields, through both STEP Witness v2 scoring paths. Verify the frozen public C05 drawing sidecar separately from the released dataset manifest.
+
 ## 0.2.0 · Release preparation
 
 - **STEP Witness v2 adapter support & hardening**: Upgraded `brep_witness_bench.adapters.step_witness_adapter` and `brep-witness-bench baselines --step-witness-schema {1,2,both}` to support `cadparts-witness >=0.2.0` (`version: 2` Z-axis through, flat-bottom blind `+Z/-Z`, counterbored, and multi-stage stepped holes) plus optional no-volume (`holes_only_attribution`) breakdown. Hardened root path confinement across runner, adapter, and baselines, sanitized temporary batch stems, split coaxial stepped segments across solid septa (`gap > 1e-3 mm`; only merging contiguous segments with `gap <= 1e-3 mm`) while tightening thin-floor through-boundary detection (`1e-3 mm`), and made no-volume rerun errors fail loudly with non-zero CLI exit codes instead of reporting fabricated 0% rates.
