@@ -41,11 +41,11 @@ The optional paired `angle_deg` and `angle_tolerance_deg` fields inside
 `chamfer` specify an independent exterior angle to the named Z support.
 The adapter preserves both fields in both v2 payloads. The sidecar
 integrity and reference-ownership checks apply to the whole document.
-Stage-one STEP Witness accepts the pair and reports the required angle
+The historical stage-one STEP Witness accepted the pair and reported the required angle
 as unsupported when no independent measurement is available.
 
 
-Stage-two STEP Witness measures the angle of a single certified planar
+STEP Witness 0.3.0 measures the angle of a single certified planar
 bevel against the named Z support. The BRep adapter uses the same v2
-translation for both stages. Its native BRep heuristic for expected
+translation for both v2 scoring paths. Its native BRep heuristic for expected
 chamfer leg sizes is separate from this drawing-side contract.

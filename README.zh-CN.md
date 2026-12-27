@@ -2,7 +2,7 @@
 
 > 面向 CAD 内核、STEP 几何转换器、几何验证工具与 AI CAD Agent 的可复现参数化几何基准与 **Open CASCADE (OCP)** 独立验收套件。
 
-[STEP Witness](https://github.com/xqj0423/cad_parts) 用于对照独立 JSON 规格核验板件/实体中的 Z 轴孔特征；本基准内置适配器，现同时支持 v1（旧版通孔契约）与 v2（`cadparts-witness >=0.2.0` 通孔/盲孔/沉孔/阶梯孔契约），与朴素基线并列实测。
+[STEP Witness](https://github.com/xqj0423/cad_parts) 用于对照独立 JSON 规格核验板件/实体中的 Z 轴孔特征；本基准内置适配器，现同时支持 v1（旧版通孔契约）与 v2（Z 轴孔与图纸显式指定的外倒角）契约，与朴素基线并列实测。在 Python 3.12+ 安装 `brep-witness-bench[step-witness]` 可获取可选基线 `cadparts-witness>=0.3.0`，也可让适配器指向独立的 STEP Witness 环境。
 
 [English README](README.md) · [评测协议与划分](docs/BENCHMARK_PROTOCOL.md) · [系统架构](docs/ARCHITECTURE.md) · [已知限制](docs/LIMITATIONS.md) · [许可与第三方边界](docs/LICENSING.md) · [命名查重](docs/NAME_AUDIT.md) · [复现指南](docs/REPRODUCE.md) · [更新日志](CHANGELOG.md)
 
@@ -16,13 +16,13 @@
 2. **无 SOLIDWORKS 依赖的独立 OCP 验证内核**：基于 `cadquery-ocp` 在 Windows/Linux（Python `3.10+`）离线运行。利用 `BRepClass3d_SolidClassifier`（含薄底微探针与共轴实心隔板检测）精确分离通孔/盲孔/阶梯孔、圆柱凸台与内外圆角弧面，结合 `shell_count` 校验（捕获封闭内腔）、双向布尔对称差（`BRepAlgoAPI_Cut`）与双向表面采样点到边界面距离（`BRepExtrema_DistShapeShape`，作为连续 Hausdorff 距离的离散采样下界）完成严格几何验收。
 3. **默认严格世界坐标对比**：`brep-witness-bench compare` 默认禁止自动对齐；刚体对齐（`--allow-rigid-alignment`）为显式可选诊断，且同时保留 `strict_pass` 与 `aligned_pass`。
 4. **受控对抗错误集 + 几何等价阴性对照 + 离线私有盲集**：公开集 `public_dev_v0.1` 包含 27 件受控阳性错误模型与 5 件等价阴性对照；私有盲集 `private_holdout_v0.2` 新增 30 件未见过标准件与 20 件临界偏移/对抗/跨导出器样件，严格留在公开树之外以检验真实泛化表现。
-5. **与 STEP Witness 独立建仓、双协议适配器联动**：通过 [`adapters/step_witness_adapter.py`](adapters/step_witness_adapter.py) 同时接入 v1 与 v2（`cadparts-witness 0.2.0`）协议，严格区分适配器预筛、域内精度、全量错件检出率与去体积纯孔归因。
+5. **与 STEP Witness 独立建仓、双协议适配器联动**：通过 [`adapters/step_witness_adapter.py`](adapters/step_witness_adapter.py) 同时接入 v1 与 v2（当前评分要求 `cadparts-witness>=0.3.0`）协议，严格区分适配器预筛、域内精度、全量错件检出率与去体积纯孔归因。
 
 ---
 
 ## 基线实测对照表（`public_dev_v0.1`，32 组对抗与等价配对）
 
-以下数字全部由 `brep-witness-bench 0.2.0` 本机实跑生成（`reports/baselines_results.json`，Windows 11，Python 3.11.9，`cadquery-ocp 8.0.1.1.0`，`cadparts-witness 0.2.0`）：
+以下为 `brep-witness-bench 0.2.0` 的历史本机实跑结果（`reports/baselines_results.json`，Windows 11，Python 3.11.9，`cadquery-ocp 8.0.1.1.0`，`cadparts-witness 0.2.0`）：
 
 | 评测基线 / 验证器 | 适配器预筛 | 实际执行 | 工具拒识 (`unsupported`) | 可评分 (`In-Scope/32`) | TP | FP | TN | FN | NV | 域内 P / R / F1 | 全量错件检出 (`TP/27`) | 耗时 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -81,7 +81,7 @@ brep-witness-bench inspect path/to/your_part.step
 brep-witness-bench compare path/to/ref.step path/to/candidate.step
 ```
 
-> **代码包与数据集分流说明**：PyPI Wheel（约 `80 KB`）仅包含 Python 验证引擎与 CLI，**不包含**约 12 MB 的 `benchmarks/` 基准数据集。如需运行 `verify-dataset`、`run --suite all` 或 `baselines`，请克隆本仓库或从 [GitHub Releases](https://github.com/xqj0423/brep-witness-bench/releases) 下载解压 `brep-witness-bench-v0.2.0-source-and-dataset.zip`，并在命令中传入 `--benchmarks-dir <解压目录>/benchmarks`（或在仓库根目录执行）。
+> **代码包与数据集分流说明**：PyPI Wheel（约 `80 KB`）仅包含 Python 验证引擎与 CLI，**不包含**约 12 MB 的 `benchmarks/` 基准数据集。如需运行 `verify-dataset`、`run --suite all` 或 `baselines`，请检出本仓库的对应发布标签，并在命令中传入 `--benchmarks-dir <解压目录>/benchmarks`（或在仓库根目录执行）。
 
 ### 方式二：在源码仓库根目录复现全量 62 模型基准套件
 

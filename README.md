@@ -2,7 +2,7 @@
 
 > A reproducible parametric CAD geometry benchmark and independent **Open CASCADE (OCP)** verification suite for CAD kernels, STEP translators, geometry validators, and AI CAD Agents.
 
-[STEP Witness](https://github.com/xqj0423/cad_parts) checks Z-axis bores in STEP plates/solids against independent JSON specifications. The benchmark includes an adapter supporting both v1 (legacy through-bore) and v2 (`cadparts-witness >=0.2.0` Z-axis through/blind/counterbore/stepped) schemas alongside naive baselines.
+[STEP Witness](https://github.com/xqj0423/cad_parts) checks Z-axis bores in STEP plates/solids against independent JSON specifications. The benchmark includes an adapter supporting both v1 (legacy through-bore) and v2 (Z-axis holes and opted-in exterior chamfers) schemas alongside naive baselines. Install `brep-witness-bench[step-witness]` on Python 3.12+ for the optional `cadparts-witness>=0.3.0` baseline, or point the adapter to a separate STEP Witness environment.
 
 [中文文档 (README.zh-CN.md)](README.zh-CN.md) · [Protocol & Split](docs/BENCHMARK_PROTOCOL.md) · [Architecture](docs/ARCHITECTURE.md) · [Limitations](docs/LIMITATIONS.md) · [Licensing](docs/LICENSING.md) · [Name Audit](docs/NAME_AUDIT.md) · [Reproduce](docs/REPRODUCE.md) · [Changelog](CHANGELOG.md)
 
@@ -16,13 +16,13 @@ In `public_dev_v0.1`, a **Volume-Only** check misses **14 / 27 (51.9%)** of the 
 2. **Independent Offline Open CASCADE Validator (`brep_witness_bench`)** — Runs on Windows and Linux without SOLIDWORKS (Python `3.10+`). Separates holes, cylindrical bosses, and internal/external fillet arcs via `BRepClass3d_SolidClassifier` (with multi-scale micro probing for thin-floor blind holes and solid-septum checks for coaxial bores), verifies `shell_count` (catching closed internal cavities), computes bidirectional Boolean symmetric difference (`BRepAlgoAPI_Cut`), and measures bidirectional on-surface sampled point-to-boundary-face distances (`BRepExtrema_DistShapeShape`, a sampling lower bound on continuous Hausdorff distance).
 3. **Strict World-Coordinate Default** — `brep-witness-bench compare` checks models in native world coordinates by default; rigid alignment (`--allow-rigid-alignment`) is opt-in only and always reports `strict_pass` alongside `aligned_pass`.
 4. **Controlled Adversarial Errors + Equivalent Negative Controls + Private Blind Holdout** — `public_dev_v0.1` provides 27 positive controlled error models + 5 equivalent negative controls; `private_holdout_v0.2` adds 30 unseen standard parts + 20 unseen boundary/adversarial/cross-exporter cases kept strictly outside the public tree to expose real generalization behavior (including threshold-boundary coupling).
-5. **Companion Ecosystem with STEP Witness** — Independent repository linked via [`adapters/step_witness_adapter.py`](adapters/step_witness_adapter.py) supporting both v1 and v2 (`cadparts-witness 0.2.0`) contracts, reporting in-scope accuracy, coverage, full-suite error detection, and no-volume attribution side by side.
+5. **Companion Ecosystem with STEP Witness** — Independent repository linked via [`adapters/step_witness_adapter.py`](adapters/step_witness_adapter.py) supporting both v1 and v2 (`cadparts-witness>=0.3.0` for current scoring) contracts, reporting in-scope accuracy, coverage, full-suite error detection, and no-volume attribution side by side.
 
 ---
 
 ## Baseline Comparison Results (`public_dev_v0.1`, 32 Adversarial & Equivalent Pairs)
 
-Measured live locally with `brep-witness-bench 0.2.0` (`reports/baselines_results.json`, Windows 11, Python 3.11.9, `cadquery-ocp 8.0.1.1.0`, `cadparts-witness 0.2.0`):
+Historical results measured locally with `brep-witness-bench 0.2.0` (`reports/baselines_results.json`, Windows 11, Python 3.11.9, `cadquery-ocp 8.0.1.1.0`, `cadparts-witness 0.2.0`):
 
 | Evaluator / Baseline | Pre-Filtered | Executed | Tool Unsupported | Scored (`In-Scope/32`) | TP | FP | TN | FN | NV | In-Scope P / R / F1 | Full-Suite Error Det (`TP/27`) | Runtime |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -89,7 +89,7 @@ brep-witness-bench inspect path/to/your_part.step
 brep-witness-bench compare path/to/ref.step path/to/candidate.step
 ```
 
-> **Dataset separation note:** The PyPI wheel (`~80 KB`) ships the Python verification engine and CLI only; it does **not** bundle the 12 MB `benchmarks/` dataset. To run `verify-dataset`, `run --suite all`, or `baselines`, either clone this repository or unpack `brep-witness-bench-v0.2.0-source-and-dataset.zip` from [GitHub Releases](https://github.com/xqj0423/brep-witness-bench/releases) and pass `--benchmarks-dir <unpacked>/benchmarks` (or run from the repository root).
+> **Dataset separation note:** The PyPI wheel (`~80 KB`) ships the Python verification engine and CLI only; it does **not** bundle the 12 MB `benchmarks/` dataset. To run `verify-dataset`, `run --suite all`, or `baselines`, clone this repository at the matching release tag and pass `--benchmarks-dir <unpacked>/benchmarks` (or run from the repository root).
 
 ### Option B: Run the full 62-model benchmark suite from a source checkout
 

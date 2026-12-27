@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 · 2026-12-27
+
+- Add the optional `step-witness` extra with `cadparts-witness>=0.3.0` for current scoring. The adapter continues to invoke an external CLI and can use a separate STEP Witness environment.
+- STEP Witness independently classified 24/24 in-scope blind specimens, with 12/12 defective parts detected and zero false positives among 12 good parts. Six separate probes (split planes, multiple chamfers, and split conical faces) all returned unsupported (exit 3). These are CAD verifier results for a single X-directed exterior chamfer on a one-shell planar extruded block, with established Y and Z supports.
+- STEP Witness reports the angle guard `min(1e-9°, angle_tolerance_deg / 100)`. In the synthetic 6-, 9-, 12-, and 15-significant-digit direction sweep, 12 was the lowest tested precision that stayed inside the full 1e-9° guard throughout. Very small tolerances can tighten the guard below readback error. The sweep models direction quantization and excludes exporter-specific geometry and transformation errors.
 
 - Pass optional directed exterior chamfer requirements, including the paired angle fields, through both STEP Witness v2 scoring paths. Verify the frozen public C05 drawing sidecar separately from the released dataset manifest.
 

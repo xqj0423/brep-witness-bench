@@ -227,7 +227,7 @@ def main() -> int:
         "--step-witness-schema",
         default="1",
         choices=["1", "2", "both"],
-        help="STEP Witness schema version to run (1=legacy through-bores, 2=v0.2.0 Z-axis holes, both=run v1 and v2).",
+        help="STEP Witness schema version to run (1=legacy through-bores, 2=Z-axis holes and directed chamfer, both=run v1 and v2).",
     )
     parser.add_argument("--output", default="reports/baselines_results.json", help="Output JSON path.")
     args = parser.parse_args()

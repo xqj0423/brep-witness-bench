@@ -4,8 +4,8 @@ Invokes the external `cadparts verify-batch` CLI in a single subprocess so STEP 
 remains completely independent (separate venv, separate kernel wrapper, MIT license).
 Supports both:
 - `schema_version=1` (legacy unversioned Z-through-bore plate contract, v0.1.x+)
-- `schema_version=2` (versioned Z-axis hole contract, cadparts-witness >=0.2.0:
-  through, flat-bottom blind (+Z/-Z openings), counterbore, and stepped holes)
+- `schema_version=2` (versioned contract, cadparts-witness >=0.3.0 for current scoring:
+  Z-axis holes and opted-in directed exterior chamfers with optional angle checks)
 
 Security & integrity invariants:
 - All candidate and reference paths are strictly confined inside `benchmarks_dir` via `resolve_within_root`.

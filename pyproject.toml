@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "brep-witness-bench"
-version = "0.2.0"
+version = "0.3.0"
 description = "BRep Witness Benchmark — parametric CAD geometry benchmark and independent Open CASCADE verification suite for CAD kernels, STEP translators, and AI CAD Agents."
 readme = "README.md"
 license = "Apache-2.0 AND CC-BY-4.0"
@@ -34,6 +34,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+step-witness = ["cadparts-witness>=0.3.0"]
 solidworks = [
     "pywin32>=305; sys_platform == 'win32'",
     "comtypes>=1.2.0; sys_platform == 'win32'",
