@@ -270,6 +270,7 @@ def cmd_verify_dataset(args: argparse.Namespace) -> int:
 
 def cmd_baselines(args: argparse.Namespace) -> int:
     import sys
+
     from brep_witness_bench.adapters.step_witness_adapter import (
         _adapter_failure,
         _prepare_scoring_inputs,

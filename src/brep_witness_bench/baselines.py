@@ -14,7 +14,6 @@ from typing import Any
 
 from brep_witness_bench.adapters.step_witness_adapter import (
     resolve_cadparts_bin,
-    run_step_witness_adapter,
 )
 from brep_witness_bench.models import PartSpecification, ToleranceSpec, Verdict, resolve_within_root
 from brep_witness_bench.ocp_analyzer import inspect_step_file
@@ -234,8 +233,11 @@ def main() -> int:
     args = parser.parse_args()
 
     import sys
+
     from brep_witness_bench.adapters.step_witness_adapter import (
-        _adapter_failure, _prepare_scoring_inputs, _run_sealed_step_witness_adapter,
+        _adapter_failure,
+        _prepare_scoring_inputs,
+        _run_sealed_step_witness_adapter,
     )
     from brep_witness_bench.scoring_inputs import ScoringInputError
 

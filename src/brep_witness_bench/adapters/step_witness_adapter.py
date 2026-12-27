@@ -282,8 +282,11 @@ def _checked_reference_chamfer(value: Any) -> dict[str, Any]:
 def _prepare_scoring_inputs(root: Path, *, require_public: bool) -> dict[str, bytes]:
     """Preflight before scoring. The returned bytes are outputs of verification, never inputs."""
     import stat
+
     from brep_witness_bench.runner import (
-        EXPECTED_ADVERSARIAL_COUNT, EXPECTED_STANDARD_COUNT, STANDARD_CATEGORIES,
+        EXPECTED_ADVERSARIAL_COUNT,
+        EXPECTED_STANDARD_COUNT,
+        STANDARD_CATEGORIES,
         verify_dataset_integrity,
     )
     from brep_witness_bench.scoring_inputs import ScoringInputError, verify_scoring_sidecars

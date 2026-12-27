@@ -16,7 +16,6 @@ from brep_witness_bench.cli import main as cli_main
 from brep_witness_bench.runner import verify_dataset_integrity
 from brep_witness_bench.scoring_inputs import ScoringInputError, verify_scoring_sidecars
 
-
 BENCH = Path(__file__).resolve().parents[1] / "benchmarks"
 NAME = "step_witness_chamfer.json"
 REL = "fillets/C05_asymmetric_chamfer/" + NAME
