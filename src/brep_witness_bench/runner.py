@@ -114,8 +114,12 @@ def _resolve_within_root(root: Path, rel: Any, *, allow_benchmarks_prefix: bool 
     return candidate, None
 
 
-def verify_dataset_integrity(benchmarks_dir: Path | str) -> dict[str, Any]:
+def verify_dataset_integrity(
+    benchmarks_dir: Path | str, *, sealed_scoring_inputs: dict[str, bytes] | None = None
+) -> dict[str, Any]:
     """Strictly verify frozen dataset_manifest.json schema, counts, labels, hashes, discovered set, and three-source truth."""
+    if sealed_scoring_inputs is not None:
+        sealed_scoring_inputs.clear()  # output only, including all early-failure paths
     root = Path(benchmarks_dir).resolve()
     manifest_path = (root / "dataset_manifest.json").resolve(strict=False)
     errors: list[str] = []
@@ -567,6 +571,16 @@ def verify_dataset_integrity(benchmarks_dir: Path | str) -> dict[str, Any]:
             f"checked_three_source_mismatch:expected={EXPECTED_STANDARD_COUNT},actual={checked_three_source}"
         )
 
+    from .scoring_inputs import ScoringInputError, verify_scoring_sidecars
+
+    scoring_inputs: dict[str, bytes] = {}
+    try:
+        scoring_inputs = verify_scoring_sidecars(benchmarks_dir, strict=True)
+    except ScoringInputError as exc:
+        errors.append(str(exc))
+    if sealed_scoring_inputs is not None and not errors:
+        sealed_scoring_inputs.update(scoring_inputs)
+
     return {
         "ok": len(errors) == 0,
         "benchmarks_dir": root.name,
@@ -582,6 +596,7 @@ def verify_dataset_integrity(benchmarks_dir: Path | str) -> dict[str, Any]:
         "manifest_positive_count": pos_count,
         "manifest_negative_count": neg_count,
         "checked_hashes": checked_hashes,
+        "checked_scoring_inputs": len(scoring_inputs),
         "checked_three_source_parts": checked_three_source,
         "error_count": len(errors),
         "errors": errors,

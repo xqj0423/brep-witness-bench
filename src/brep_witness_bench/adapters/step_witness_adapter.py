@@ -221,11 +221,192 @@ def _group_z_holes_v2(spec: PartSpecification) -> tuple[list[dict[str, Any]] | N
     return v2_holes, None
 
 
+class _InvalidReferenceChamfer(ValueError):
+    """An explicit drawing sidecar exists but cannot be used safely."""
+
+
+def _checked_reference_chamfer(value: Any) -> dict[str, Any]:
+    """Validate the narrow drawing language; never infer dimensions from the candidate."""
+    import math
+
+    if type(value) is not dict or set(value) != {"chamfer", "chamfer_tolerance_mm"}:
+        raise _InvalidReferenceChamfer("expected chamfer and chamfer_tolerance_mm")
+    drawing = value["chamfer"]
+    required = {"edge_start_mm", "edge_end_mm", "y_normal", "z_normal", "d_y_mm", "d_z_mm"}
+    angle_fields = {"angle_deg", "angle_tolerance_deg"}
+    if type(drawing) is not dict or set(drawing) not in (required, required | angle_fields):
+        raise _InvalidReferenceChamfer("invalid external chamfer drawing fields")
+
+    def number(v: Any, field: str, *, positive: bool = False) -> int | float:
+        if (type(v) not in (int, float) or abs(v) > 1e15 or not math.isfinite(v)
+                or (positive and v <= 0)):
+            raise _InvalidReferenceChamfer(f"invalid {field}")
+        return v
+
+    def point(field: str) -> list[int | float]:
+        p = drawing[field]
+        if type(p) is not list or len(p) != 3:
+            raise _InvalidReferenceChamfer(f"invalid {field}")
+        return [number(item, field) for item in p]
+
+    p0 = point("edge_start_mm")
+    p1 = point("edge_end_mm")
+    if not p0[0] < p1[0] or p0[1:] != p1[1:]:
+        raise _InvalidReferenceChamfer("expected a directed positive-X edge")
+    if drawing["y_normal"] not in ("-Y", "+Y") or drawing["z_normal"] not in ("-Z", "+Z"):
+        raise _InvalidReferenceChamfer("invalid named support normal")
+    angle = {}
+    if "angle_deg" in drawing:
+        nominal = number(drawing["angle_deg"], "angle_deg", positive=True)
+        tolerance = drawing["angle_tolerance_deg"]
+        if nominal >= 90:
+            raise _InvalidReferenceChamfer("angle_deg must be below 90 degrees")
+        if (type(tolerance) not in (int, float) or tolerance <= 0
+                or (type(tolerance) is float and not math.isfinite(tolerance))):
+            raise _InvalidReferenceChamfer("invalid angle_tolerance_deg")
+        angle = {"angle_deg": nominal, "angle_tolerance_deg": tolerance}
+    return {
+        "chamfer": {
+            "edge_start_mm": p0, "edge_end_mm": p1,
+            "y_normal": drawing["y_normal"], "z_normal": drawing["z_normal"],
+            "d_y_mm": number(drawing["d_y_mm"], "d_y_mm", positive=True),
+            "d_z_mm": number(drawing["d_z_mm"], "d_z_mm", positive=True),
+            **angle,
+        },
+        "chamfer_tolerance_mm": number(
+            value["chamfer_tolerance_mm"], "chamfer_tolerance_mm", positive=True
+        ),
+    }
+
+
+def _prepare_scoring_inputs(root: Path, *, require_public: bool) -> dict[str, bytes]:
+    """Preflight before scoring. The returned bytes are outputs of verification, never inputs."""
+    import stat
+    from brep_witness_bench.runner import (
+        EXPECTED_ADVERSARIAL_COUNT, EXPECTED_STANDARD_COUNT, STANDARD_CATEGORIES,
+        verify_dataset_integrity,
+    )
+    from brep_witness_bench.scoring_inputs import ScoringInputError, verify_scoring_sidecars
+
+    try:
+        entry = (root / "dataset_manifest.json").lstat()
+    except FileNotFoundError:
+        entry = None
+    if entry is None:
+        if require_public:
+            raise ScoringInputError("missing public dataset_manifest.json")
+        # A full public checkout cannot become a generic dataset by losing its manifest,
+        # even if the drawing was removed too. A small no-sidecar subset stays usable.
+        cats = [root / name for name in STANDARD_CATEGORIES]
+        public_shape = (
+            all(p.is_dir() for p in [*cats, root / "adversarial", root / "agent_tasks"])
+            and (
+                sum(1 for p in cats for _ in p.glob("*/specification.json")) >= EXPECTED_STANDARD_COUNT
+                or sum(1 for p in (root / "adversarial", root / "discrimination")
+                       for _ in p.rglob("case_meta.json")) >= EXPECTED_ADVERSARIAL_COUNT
+            )
+        )
+        if public_shape:
+            raise ScoringInputError("missing public dataset_manifest.json")
+        return verify_scoring_sidecars(root, strict=False)
+    if (not stat.S_ISREG(entry.st_mode) or
+            getattr(entry, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)):
+        raise ScoringInputError("public dataset_manifest.json is not a regular local file")
+
+    sealed: dict[str, bytes] = {}
+    try:
+        check = verify_dataset_integrity(root, sealed_scoring_inputs=sealed)
+    except (OSError, KeyError, TypeError, ValueError, AttributeError, RecursionError) as exc:
+        raise ScoringInputError(f"unreadable or malformed public dataset: {exc}") from exc
+    if check.get("ok") is not True or not sealed:
+        raise ScoringInputError(f"public dataset rejected: {check.get('errors', [])[:8]}")
+    return sealed
+
+
+def _adapter_failure(report: dict[str, Any]) -> str | None:
+    if report.get("error") or not report.get("available") or "in_scope_metrics" not in report:
+        return str(report.get("error") or "STEP Witness did not return scores")
+    if report.get("error_cases", 0):
+        return f"{report['error_cases']} adapter error case(s)"
+    return None
+
+
+def _read_reference_chamfer(
+    reference_spec_path, *, schema_version: int,
+    benchmark_root: Path | None = None, sealed_inputs: dict[str, bytes] | None = None,
+) -> dict[str, Any] | None:
+    """An opt-in belongs ONLY to the reference drawing directory, never the candidate."""
+    import stat
+
+    if schema_version != 2 or reference_spec_path.name != "specification.json":
+        return None
+    sidecar = reference_spec_path.with_name("step_witness_chamfer.json")
+
+    def unique_pairs(entries):
+        obj = {}
+        for key, item in entries:
+            if key in obj:
+                raise _InvalidReferenceChamfer("duplicate drawing key")
+            obj[key] = item
+        return obj
+
+    try:
+        limit = 8192
+        if sealed_inputs is not None:
+            if benchmark_root is None:
+                raise _InvalidReferenceChamfer("missing sealed dataset root")
+            key = reference_spec_path.relative_to(benchmark_root).with_name(sidecar.name).as_posix()
+            if key not in sealed_inputs:
+                return None
+            raw = sealed_inputs[key]
+        else:
+            # Standalone drawing-translation helper only; real scorers always pass a snapshot.
+            try:
+                observed = sidecar.lstat()
+            except FileNotFoundError:
+                return None
+            if (not stat.S_ISREG(observed.st_mode) or
+                    getattr(observed, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)):
+                raise _InvalidReferenceChamfer("expected a regular local drawing sidecar")
+            with sidecar.open("rb") as stream:
+                raw = stream.read(limit + 1)
+        if len(raw) > limit:
+            raise _InvalidReferenceChamfer("drawing sidecar too large")
+        return _checked_reference_chamfer(
+            json.loads(raw.decode("utf-8"), object_pairs_hook=unique_pairs)
+        )
+    except _InvalidReferenceChamfer:
+        raise
+    except (OSError, ValueError, RecursionError) as exc:
+        raise _InvalidReferenceChamfer("unreadable or malformed drawing sidecar") from exc
+
+
+def _translate_reference_pair(
+    spec, reference_spec_path, *, schema_version: int, include_holes_only: bool,
+    benchmark_root: Path | None = None, sealed_inputs: dict[str, bytes] | None = None,
+):
+    """Use one read of independent reference evidence for both benchmark arms."""
+    drawing = _read_reference_chamfer(
+        reference_spec_path, schema_version=schema_version,
+        benchmark_root=benchmark_root, sealed_inputs=sealed_inputs,
+    )
+    primary, reason = translate_spec_for_step_witness(
+        spec, schema_version=schema_version, include_volume=True, reference_chamfer=drawing
+    )
+    no_volume = None
+    if primary is not None and schema_version == 2 and include_holes_only:
+        no_volume, _ = translate_spec_for_step_witness(
+            spec, schema_version=2, include_volume=False, reference_chamfer=drawing
+        )
+    return primary, reason, no_volume
+
+
 def translate_spec_for_step_witness(
     spec: PartSpecification,
     *,
     schema_version: int = 1,
     include_volume: bool = True,
+    reference_chamfer: dict[str, Any] | None = None,
 ) -> tuple[dict[str, Any] | None, str | None]:
     """Translate a BRep Witness specification.json into STEP Witness's schema (v1 or v2)."""
     if schema_version not in (1, 2):
@@ -267,9 +448,16 @@ def translate_spec_for_step_witness(
             None,
         )
 
-    v2_holes, skip_reason = _group_z_holes_v2(spec)
-    if v2_holes is None:
-        return None, skip_reason
+    if reference_chamfer is None:
+        v2_holes, skip_reason = _group_z_holes_v2(spec)
+        if v2_holes is None:
+            return None, skip_reason
+        extension = {}
+    else:
+        extension = _checked_reference_chamfer(reference_chamfer)
+        if spec.expected_holes:
+            return None, "reference_chamfer_with_holes_out_of_scope"
+        v2_holes = []
 
     payload: dict[str, Any] = {
         "version": 2,
@@ -280,6 +468,7 @@ def translate_spec_for_step_witness(
         "depth_tolerance_mm": round(float(tol.hole_depth_mm), 6),
         "angle_tolerance_deg": round(float(tol.hole_axis_deg), 6),
         "holes": v2_holes,
+        **extension,
     }
     if include_volume and spec.expected_volume_mm3 is not None:
         vol_tol = max(tol.volume_abs_mm3, abs(spec.expected_volume_mm3) * tol.volume_rel)
@@ -359,6 +548,28 @@ def run_step_witness_adapter(
     include_holes_only: bool = False,
 ) -> dict[str, Any]:
     """Run STEP Witness (`cadparts verify-batch`) across all adversarial/discrimination/equivalent pairs."""
+    from brep_witness_bench.scoring_inputs import ScoringInputError
+
+    try:
+        root = Path(benchmarks_dir).resolve()
+        sealed = _prepare_scoring_inputs(root, require_public=False)
+    except (OSError, RuntimeError, ScoringInputError) as exc:
+        return {
+            "tool": "STEP Witness", "schema_version": schema_version, "available": False,
+            "integrity_failed": True, "error": f"dataset integrity: {exc}",
+        }
+    return _run_sealed_step_witness_adapter(
+        root, sealed, cadparts_bin=cadparts_bin, schema_version=schema_version,
+        include_holes_only=include_holes_only,
+    )
+
+
+def _run_sealed_step_witness_adapter(
+    benchmarks_dir: Path, sealed_inputs: dict[str, bytes], *, cadparts_bin: str | None,
+    schema_version: int, include_holes_only: bool = False,
+) -> dict[str, Any]:
+    """Score only with the in-memory result of this invocation's integrity preflight."""
+    root = benchmarks_dir
     t0 = time.perf_counter()
     tool_label = (
         f"STEP Witness (cadparts-witness schema v{schema_version})"
@@ -375,7 +586,6 @@ def run_step_witness_adapter(
         }
 
     detected_version = _detect_cadparts_version(exe)
-    root = Path(benchmarks_dir).resolve()
     manifest_paths = sorted(
         list((root / "adversarial").rglob("case_meta.json"))
         + list((root / "discrimination").rglob("case_meta.json"))
@@ -423,9 +633,17 @@ def run_step_witness_adapter(
             continue
 
         spec = PartSpecification.model_validate(json.loads(ref_spec_path.read_text(encoding="utf-8")))
-        sw_spec, skip_reason = translate_spec_for_step_witness(
-            spec, schema_version=schema_version, include_volume=True
-        )
+        try:
+            sw_spec, skip_reason, nv_spec = _translate_reference_pair(
+                spec, ref_spec_path, schema_version=schema_version,
+                include_holes_only=include_holes_only, benchmark_root=root, sealed_inputs=sealed_inputs,
+            )
+        except _InvalidReferenceChamfer as exc:
+            # No scores or prefiltered record may escape after a reference integrity error.
+            return {
+                "tool": tool_label, "schema_version": schema_version, "available": False,
+                "integrity_failed": True, "error": f"invalid_reference_chamfer: {exc}",
+            }
         if sw_spec is None:
             prefilter_reasons[str(skip_reason)] += 1
             records.append(
@@ -441,12 +659,8 @@ def run_step_witness_adapter(
             )
         else:
             batch_items.append((meta, cand_step, sw_spec))
-            if schema_version == 2 and include_holes_only:
-                nv_spec, _ = translate_spec_for_step_witness(
-                    spec, schema_version=2, include_volume=False
-                )
-                if nv_spec is not None:
-                    batch_items_no_vol.append((meta, cand_step, nv_spec))
+            if nv_spec is not None:
+                batch_items_no_vol.append((meta, cand_step, nv_spec))
 
     by_stem, batch_elapsed_ms, err_msg = _run_verify_batch_cli(exe, batch_items)
     if err_msg is not None or by_stem is None:
@@ -461,7 +675,7 @@ def run_step_witness_adapter(
     by_stem_no_vol: dict[str, dict[str, Any]] | None = None
     holes_only_elapsed_ms: float | None = None
     holes_only_err: str | None = None
-    if schema_version == 2 and include_holes_only and batch_items_no_vol:
+    if schema_version == 2 and include_holes_only:
         by_stem_no_vol, holes_only_elapsed_ms, holes_only_err = _run_verify_batch_cli(exe, batch_items_no_vol)
 
     attribution: Counter[str] = Counter()

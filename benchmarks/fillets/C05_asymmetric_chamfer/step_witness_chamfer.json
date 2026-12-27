@@ -1,0 +1,11 @@
+{
+  "chamfer": {
+    "edge_start_mm": [0, 0, 20],
+    "edge_end_mm": [70, 0, 20],
+    "y_normal": "-Y",
+    "z_normal": "+Z",
+    "d_y_mm": 8,
+    "d_z_mm": 4
+  },
+  "chamfer_tolerance_mm": 0.05
+}
